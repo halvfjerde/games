@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Цинит</title>
+<meta name="description" content="차샤-하제크 문화의 2인용 추상 전략 게임">
+<!-- 라틴 문자: Newsreader (블로그와 같다) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
+<!-- 한글: 은바탕·은돋움 (한글만 든 판) -->
+<link rel="stylesheet" href="https://halv.kr/fonts/un/unbatang.css?v=1">
+<link rel="stylesheet" href="https://halv.kr/fonts/un/undotum.css?v=1">
+<!-- 고딕 자리의 라틴·키릴은 Halv Sans, 明朝 자리의 키릴은 Garamond Cyr (Ылодысъ 와 같은 파일) -->
+<link rel="stylesheet" href="../ilodici/fonts-sans/sans.css?v=13">
+<link rel="stylesheet" href="../ilodici/fonts-cyr/cyr.css?v=1">
+<!-- 漢字·가나: 寫硏 書體 (TypeSquare, 登錄한 도메인에서만 나온다) -->
+<script type="text/javascript" src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="mast">
+  <h1>Цинит <small>진</small></h1>
+  <nav class="bar">
+    <span id="info"></span>
+    <button type="button" id="formsBtn">진형</button>
+    <a href="https://w.halv.kr/%EA%B2%8C%EC%9E%84:%EC%A7%84" target="_blank" rel="noopener">규칙</a>
+    <a href="../">목록</a>
+  </nav>
+</header>
+
+<main id="table" class="play" hidden>
+  <div class="who-row" id="whoTop"></div>
+  <div class="board-wrap"><svg id="board" viewBox="0 14 408 394" role="group" aria-label="판"></svg></div>
+  <div class="who-row" id="whoBottom"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="acts" id="acts"></div>
+  <details class="log"><summary>기록</summary><ol id="log"></ol></details>
+</main>
+
+<section id="start" class="title-page">
+  <p class="lead">차샤-하제크 문화의 2인용 추상 전략 게임.<br>돌은 모두 똑같이 생겼지만,<br>같은 편과 붙은 모양에 따라 행마가 달라진다.</p>
+  <p class="choose"><button type="button" data-mode="b">흑으로 시작</button><span>·</span><button type="button" data-mode="w">백으로 시작</button><span>·</span><button type="button" data-mode="2">둘이서</button></p>
+  <div class="forms-wrap" id="startForms"></div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
+<!-- TypeSquare 는 처음 읽을 때 문서에 있는 글자만 받아 오므로, 나중에 그려지는 漢字를 미리 적어 둔다 -->
+<div class="ts-glyphs" aria-hidden="true">陣孤對直曲丁閉王行着捕入城判定封鎖持石形黑白勝</div>
+<div class="ts-glyphs g" aria-hidden="true">陣孤對直曲丁閉王行着捕入城判定封鎖持石形黑白勝</div>
+<div class="ts-glyphs r" aria-hidden="true">陣孤對直曲丁閉王行着捕入城判定封鎖持石形黑白勝</div>
+
+<script type="module" src="ui.js?v=1"></script>
+</body>
+</html>

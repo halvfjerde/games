@@ -105,13 +105,26 @@ a:focus-visible { outline: 2px solid oklch(var(--accent-l) var(--accent-c) 141);
 .meta span + span::before { content: "/"; margin: 0 var(--s-2); color: var(--rule); }
 .desc { margin: var(--s-3) 0 0; max-width: 30em; word-break: keep-all; }
 
+/* 판 한 조각과 돌: 흑 돌이 갈 수 있는 점(강조색)으로 옮겨 간다. 돌의 색은 게임 화면(jin/)과 같다 */
+.art .tile { filter: drop-shadow(0 1px 0 var(--shade)); }
+.art .tile > g { transform: rotate(-4deg); transform-origin: 70px 75px; }
+.art .grid { fill: none; stroke: #4a4740; stroke-width: .7; }
+.art .stone .body { stroke-width: .9; }
+.art .stone.b .body { fill: #23221f; stroke: #23221f; }
+.art .stone.w .body { fill: #fffefb; stroke: #8a8478; }
+.art .stone .ring { fill: none; stroke: #b0302a; stroke-width: 1; }
+.art .stone text { font-family: "IshiiGothic B", "UnDotum", "Hiragino Sans", sans-serif; font-weight: 700; font-size: 10px; text-anchor: middle; fill: #b0302a; }
+.art .aim { fill: var(--c); }
+.art .mover { transition: transform .28s cubic-bezier(.3, .7, .3, 1); }
+.game a:hover .art .mover, .game a:focus-visible .art .mover { transform: translate(24px, -24px); }
+
 @media (max-width: 480px) {
   body { padding-top: var(--s-6); }
   .game a { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s-4); }
   .name { font-size: 1.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .art .card { transition: none; }
+  .art .card, .art .mover { transition: none; }
 }
 
 /* TypeSquare 가 미리 받아 둘 글자 (보이지 않게) */
@@ -153,6 +166,24 @@ a:focus-visible { outline: 2px solid oklch(var(--accent-l) var(--accent-c) 141);
       </div>
     </a>
   </li>
+  <li class="game" style="--h: 321">
+    <a href="jin/" aria-label="Цинит (진) 시작하기">
+      <svg class="art" viewBox="0 0 140 150" aria-hidden="true">
+        <g class="tile"><g>
+          <rect x="22" y="27" width="96" height="96" rx="3" class="face"/>
+          <path class="grid" d="M34 27v96M58 27v96M82 27v96M106 27v96M22 39h96M22 63h96M22 87h96M22 111h96"/>
+          <circle class="aim" cx="58" cy="87" r="3.2"/>
+          <g class="stone w king" transform="translate(82 63)"><circle class="body" r="10.5"/><circle class="ring" r="8"/><text y="3.6">王</text></g>
+          <g class="mover"><g class="stone b" transform="translate(34 111)"><circle class="body" r="10.5"/></g></g>
+        </g></g>
+      </svg>
+      <div>
+        <h2 class="name">Цинит</h2>
+        <p class="meta"><span>진</span><span>2인</span></p>
+        <p class="desc">차샤-하제크 문화의 추상 전략 게임</p>
+      </div>
+    </a>
+  </li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -163,7 +194,7 @@ a:focus-visible { outline: 2px solid oklch(var(--accent-l) var(--accent-c) 141);
   </pattern>
 </svg>
 
-<div class="ts b" aria-hidden="true">遊戲</div>
+<div class="ts b" aria-hidden="true">遊戲王</div>
 <div class="ts r" aria-hidden="true">遊戲</div>
 </body>
 </html>
