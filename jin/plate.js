@@ -1,34 +1,19 @@
-/*
- * 진 — 판면: 자리에 앉아서 본 판의 가운데. 흑이 아래.
- * 진형은 engine.js 로 셈하므로 돌 위의 글자는 규칙 그대로다. 고른 돌(曲)이 대각선의 孤 를 잡을 수 있는 장면.
- */
-import { CELLS, SIZE, at, formOf, targetsOf } from './engine.js';
-import { stoneSVG, R } from './stones.js';
+/* 진 — 표지: 여섯 진형(孤 對 直 / 曲 丁 閉). 가운데 돌은 먹색, 붙은 같은 편은 종이색 */
+import { stoneSVG } from './stones.js';
 
-const C = 56, TOP = 28, ROWS = 5, ROW0 = 2;   // 판의 3–7째 줄만 보인다
-const K = C / 40;
-const xy = (i) => [320 + ((i % SIZE) - 4) * C, TOP + (((i / SIZE) | 0) - ROW0) * C];
-
-const SCENE = [
-  [0, 3, -1], [0, 4, -1], [0, 5, -2], [1, 4, -1], [1, 2, -1],
-  [4, 2, 1], [4, 3, 1], [4, 4, 1], [4, 5, 1], [3, 5, 1], [3, 7, 1],
-];
+const FORMS = [[], ['u'], ['l', 'r'], ['u', 'r'], ['u', 'l', 'r'], ['u', 'd', 'l', 'r']];
+const STEP = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 
 export function drawPlate(el) {
-  const B = new Int8Array(CELLS);
-  for (const [r, c, v] of SCENE) B[at(r + ROW0, c)] = v;
-  const me = at(ROW0 + 4, 5), prey = at(ROW0 + 1, 2);
+  const D = 38, R = 17.5;   // 돌과 돌 사이, 돌의 반지름
   let s = '<svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
-  for (let c = 0; c < SIZE; c++) { const x = 320 + (c - 4) * C; s += `<path class="${c % 8 ? 'line' : 'edge'}" d="M${x} -40V320"/>`; }
-  for (let r = 0; r < ROWS; r++) s += `<path class="line" d="M96 ${TOP + r * C}H544"/>`;
-  const stone = (i) => { const [x, y] = xy(i); return `<g transform="translate(${x} ${y}) scale(${K})">${stoneSVG(B[i], formOf(B, i))}</g>`; };
-  for (let i = 0; i < CELLS; i++) if (B[i] && i !== me) s += stone(i);
-  for (const j of targetsOf(B, me)) {
-    const [x, y] = xy(j);
-    s += j === prey ? `<circle class="take" cx="${x}" cy="${y}" r="${(R + 3.4) * K}"/>` : `<circle class="to" cx="${x}" cy="${y}" r="7"/>`;
-  }
-  const [mx, my] = xy(me), [px, py] = xy(prey);
-  s += `<g class="mover" style="--dx:${px - mx}px; --dy:${py - my}px"><circle class="sel" cx="${mx}" cy="${my}" r="${(R + 3.4) * K}"/>${stone(me)}</g>`;
+  FORMS.forEach((f, n) => {
+    // 모양의 한가운데가 칸의 한가운데에 오도록
+    const mid = (k) => (Math.min(0, ...f.map((d) => STEP[d][k])) + Math.max(0, ...f.map((d) => STEP[d][k]))) / 2 * D;
+    const x = 320 + ((n % 3) - 1) * 150 - mid(0), y = 140 + (n < 3 ? -66 : 66) - mid(1);
+    s += f.map((d) => `<circle class="p" cx="${x + STEP[d][0] * D}" cy="${y + STEP[d][1] * D}" r="${R}"/>`).join('')
+      + `<circle class="k" cx="${x}" cy="${y}" r="${R}"/>`;
+  });
   el.innerHTML = s + '</svg>';
 }
 

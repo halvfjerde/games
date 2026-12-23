@@ -67,8 +67,8 @@ function buildBoard() {
   for (let k = 0; k < 9; k++) {
     // 아래쪽에 열(a–i), 왼쪽에 줄(1–9). 기보와 같은 좌표
     const [x] = pos(E.at(8, k)), [, y] = pos(E.at(k, 0));
-    s += `<text class="coord" x="${x}" y="${PAD + SPAN + 31}">${'abcdefghi'[k]}</text>`;
-    s += `<text class="coord" x="${PAD - 27.5}" y="${y + 3.2}">${9 - k}</text>`;
+    s += `<text class="coord" x="${x}" y="${PAD + SPAN + 31.5}">${'abcdefghi'[k]}</text>`;
+    s += `<text class="coord" x="${PAD - 27}" y="${y + 4}">${9 - k}</text>`;
   }
   s += '<g id="gMarks"></g><g id="gStones"></g><g id="gTargets"></g><g id="gHits">';
   for (let i = 0; i < E.CELLS; i++) {

@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="ilodici/fonts-sans/sans.css?v=13">
 <link rel="stylesheet" href="ilodici/fonts-cyr/cyr.css?v=1">
 <script type="text/javascript" src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
-<link rel="stylesheet" href="common.css?v=1">
+<link rel="stylesheet" href="common.css?v=4">
 <style>
-/* 목록: 게임마다 판면 하나와, 그 아래 目次 한 줄 (이름 …… 인원) */
+/* 목록: 게임마다 표지 하나와, 그 아래 目次 한 줄 (이름 …… 인원) */
 .head { display: flex; align-items: baseline; gap: var(--s-3); padding: var(--s-6) 0 var(--s-4); }
 .head h1 { margin: 0; font-family: var(--gothic-b); font-size: var(--t-title); font-weight: 700; font-synthesis: none; line-height: 1.2; }
 .head p { margin: 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); }
@@ -23,11 +23,9 @@
 .game { --accent: oklch(var(--accent-l) var(--accent-c) var(--h)); }   /* :root 에서 셈한 값 대신 게임의 색상으로 다시 */
 .game a { display: block; color: inherit; }
 .game .cap { display: flex; align-items: baseline; gap: var(--s-2); margin-top: var(--s-4); }
-.game .count { color: var(--muted); font-family: var(--gothic); font-size: var(--t-ui); }
+.game .count { white-space: nowrap; color: var(--muted); font-family: var(--gothic); font-size: var(--t-ui); }
 .game .desc { margin: var(--s-1) 0 0; color: var(--text); }
 .game a:hover .name, .game a:focus-visible .name { color: var(--accent); }
-.game a:hover .mine, .game a:focus-visible .mine { --open: 1.12; }
-.game a:hover .mover, .game a:focus-visible .mover { transform: translate(var(--dx), var(--dy)); }
 </style>
 </head>
 <body>
@@ -52,14 +50,20 @@
       <p class="desc">차샤-하제크 문화의 추상 전략 게임</p>
     </a>
   </li>
+  <li class="game" style="--h: 166">
+    <a href="chips/">
+      <div class="table plate" data-plate="chips"></div>
+      <div class="cap"><h2 class="name">칩 <small>베팅</small></h2><span class="lead-dots"></span><span class="count">2~10인</span></div>
+      <p class="desc">포커든 섯다든 고스톱이든, 칩 없이 친다</p>
+    </a>
+  </li>
 </ol>
 
-<div class="ts" aria-hidden="true">孤對直曲丁閉王</div>
-<div class="ts b" aria-hidden="true">遊戲王</div>
+<div class="ts b" aria-hidden="true">遊戲</div>
 <div class="ts r" aria-hidden="true">遊戲</div>
 
 <script type="module">
-// 판면은 게임마다 plate.js 가 그린다 (게임 화면과 같은 패와 돌)
+// 표지는 게임마다 plate.js 가 그린다
 for (const el of document.querySelectorAll('[data-plate]')) {
   import(`./${el.dataset.plate}/plate.js`).then((m) => m.drawPlate(el));
 }

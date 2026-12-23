@@ -1,4 +1,4 @@
-/* 일로디스 — 패 그림. 게임 화면(ui.js)과 판면(plate.js)이 함께 쓴다 */
+/* 일로디스 — 패 그림 */
 import { RED } from './engine.js';
 
 /* 문양(새로 그린 것): 0 끝이 퍼진 십자, 1 돈 같은 원, 2 마름모. 그리고 뒷면 무늬 */
@@ -35,8 +35,8 @@ const oddMid = (c) => c.s === RED && (c.n === 5 || c.n === 9);
 export function faceInner(c, sm = false) {
   const body = sm
     ? `<text class="num big" x="25" y="37">${c.n}</text>${use(c.s, 25, 51, 13, oddMid(c) ? 'alt' : '')}`
-    : `<text class="num" x="7" y="14.5">${c.n}</text>${use(c.s, 7, 20.5, 6)}`
-      + `<g transform="rotate(180 25 35)"><text class="num" x="7" y="14.5">${c.n}</text>${use(c.s, 7, 20.5, 6)}</g>`
+    : `<text class="num" x="7.5" y="16">${c.n}</text>${use(c.s, 7.5, 22.5, 7)}`
+      + `<g transform="rotate(180 25 35)"><text class="num" x="7.5" y="16">${c.n}</text>${use(c.s, 7.5, 22.5, 7)}</g>`
       + PIPS[c.n].map(([x, y, w = 9.2]) => use(c.s, x, y, w, oddMid(c) && x === 25 && y === 35 ? 'alt' : '')).join('');
   return `<rect class="sh" x="0.6" y="2" width="48.8" height="68.8" rx="3"/><rect class="face" x="0.6" y="0.6" width="48.8" height="68.8" rx="3"/>${body}`;
 }
@@ -45,15 +45,3 @@ export const BACK_INNER = '<rect class="sh" x="0.6" y="2" width="48.8" height="6
 const svg = (inner) => `<svg viewBox="0 0 50 70" aria-hidden="true">${inner}</svg>`;
 export const faceSVG = (c, sm) => svg(faceInner(c, sm));
 export const BACK_SVG = svg(BACK_INNER);
-
-/**
- * 부채꼴로 편 패. 회전축 (cx, cy) 에서 r 만큼 떨어진 곳에 패의 윗변이 온다.
- * cards: 패 또는 null(뒷면). step: 한 장마다 도는 각. dir −1 이면 축이 위에 있는 부채 (맞은편 사람)
- */
-export function fan(cards, { cx, cy, r, step, k = 1, dir = 1 }) {
-  return cards.map((c, i) => {
-    const a = (i - (cards.length - 1) / 2) * step;
-    const at = dir > 0 ? `translate(${cx} ${cy - r}) scale(${k}) translate(-25 0)` : `translate(${cx} ${cy + r}) scale(${k}) translate(-25 -70)`;
-    return `<g class="leaf" style="--a:${a}deg; transform-origin:${cx}px ${cy}px"><g class="cf${c && c.s === RED ? ' red' : ''}" transform="${at}">${c ? faceInner(c) : BACK_INNER}</g></g>`;
-  }).join('');
-}

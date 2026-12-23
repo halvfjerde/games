@@ -5,13 +5,13 @@
 :root { --h: 321; }
 
 /* ══ 판: 화면 높이가 모자라면 판이 줄어든다 ══ */
-#table { max-width: min(100%, 36rem, max(20rem, calc(100vh - 15rem))); margin: 0 auto; }
+#table { max-width: min(100%, 36rem, max(20rem, calc(100vh - 16.5rem))); margin: 0 auto; }
 @media (max-width: 41.99rem) { #table { max-width: none; } }
 #board { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 #board .grid line { stroke: var(--grid); stroke-width: .9; }
 #board .grid .edge { fill: none; stroke: var(--grid); stroke-width: 1.6; }
 #board .star { fill: var(--grid); }
-#board .coord { fill: var(--faint); font-family: var(--gothic); font-size: 9.5px; text-anchor: middle; }
+#board .coord { fill: var(--muted); font-family: var(--gothic); font-size: 12px; text-anchor: middle; }
 #board .hit { fill: transparent; }
 #board.pickable .hit.own, #board .hit.go { cursor: pointer; }
 
@@ -54,10 +54,10 @@ button.tray.on i:not(.used) { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.7px var
 .log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }
 
 /* ══ 진형 일람 ══ */
-.forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s-4) var(--s-5); margin: var(--s-6) 0 0; padding: 0; list-style: none; text-align: left; }
+.forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: var(--s-4) var(--s-5); margin: var(--s-6) 0 0; padding: 0; list-style: none; text-align: left; }
 .forms li { display: grid; grid-template-columns: 4.6rem 1fr; gap: var(--s-3); align-items: center; }
 .forms svg { width: 4.6rem; height: 4.6rem; display: block; background: var(--table); border: 1px solid var(--table-edge); border-radius: 3px; }
-.forms .nm { display: block; font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: 1rem; line-height: 1.35; }
+.forms .nm { display: block; font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-sub); line-height: 1.35; }
 .forms .nm small { margin-left: .25em; color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: var(--t-cap); }
 .forms .d { display: block; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: keep-all; }
 .forms-note { margin: var(--s-5) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.65; text-align: left; word-break: keep-all; }

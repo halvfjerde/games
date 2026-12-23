@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>칩</title>
+<meta name="description" content="포커, 섯다, 고스톱을 칩 없이 칠 때 칩을 세는 곳">
+<!-- 글꼴: 라틴 Newsreader·Halv Sans, 한글 은바탕·은돋움, 漢字·가나 寫硏 (TypeSquare, 등록한 도메인에서만) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="https://halv.kr/fonts/un/unbatang.css?v=2">
+<link rel="stylesheet" href="https://halv.kr/fonts/un/undotum.css?v=2">
+<link rel="stylesheet" href="../ilodici/fonts-sans/sans.css?v=13">
+<link rel="stylesheet" href="../ilodici/fonts-cyr/cyr.css?v=1">
+<script type="text/javascript" src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
+<link rel="stylesheet" href="../common.css?v=4">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header class="mast">
+  <a href="../">목록</a>
+  <span class="run">칩</span>
+  <button type="button" class="link" id="settleBtn">정산</button>
+</header>
+
+<section id="start" class="start">
+  <div class="table plate" id="plate"></div>
+  <h1 class="name">칩 <small>베팅</small></h1>
+  <p class="lead">패는 진짜로 치고, 칩은 여기서 센다.<br>전화기 하나를 가운데 두고<br>차례인 사람이 누른다.</p>
+  <p id="resume" hidden><button type="button" class="tb primary" id="resumeBtn">하던 판 이어 하기</button></p>
+  <form id="setup" autocomplete="off">
+    <div class="choose" role="radiogroup" aria-label="놀이">
+      <label><input type="radio" name="game" value="holdem"><span>홀덤</span></label>
+      <label><input type="radio" name="game" value="seven"><span>세븐카드</span></label>
+      <label><input type="radio" name="game" value="sutda"><span>섯다</span></label>
+      <label><input type="radio" name="game" value="gostop"><span>고스톱</span></label>
+      <label><input type="radio" name="game" value="free"><span>직접</span></label>
+    </div>
+    <p id="about" aria-live="polite"></p>
+    <h2>사람 <small>시계 방향으로 앉은 순서대로. 첫 사람이 첫 선(딜러)</small></h2>
+    <ol id="names"></ol>
+    <button type="button" class="tb" id="addName">한 사람 더</button>
+    <h2>칩</h2>
+    <label class="field"><span>한 사람의 칩</span><i></i><input name="stack" inputmode="numeric" value="10,000"></label>
+    <div id="rules"></div>
+    <p class="err" id="setupErr" role="alert"></p>
+    <button type="submit" class="go">시작</button>
+  </form>
+</section>
+
+<main id="table" hidden>
+  <section class="table ring" id="ring"></section>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <div class="foot" id="foot"></div>
+  <details class="log"><summary>기록</summary><ol id="log"></ol></details>
+</main>
+
+<div class="modal" id="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="ui.js?v=2"></script>
+</body>
+</html>

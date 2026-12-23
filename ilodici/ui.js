@@ -117,7 +117,7 @@ function render() {
   mk.innerHTML = '';
   const placeTo = G.mode === 'out' && G.sel != null ? outActsFor(G.sel).filter((a) => a.type === 'place').map((a) => a.kan) : [];
   me.kans.forEach((k, i) => {
-    const el = kanEl(k, { sm: false, idx: i, owner: 0 });
+    const el = kanEl(k, { sm: innerWidth < 512, idx: i, owner: 0 });   // 좁은 화면에서는 수를 크게
     if (placeTo.includes(i)) {
       el.classList.add('target');
       el.onclick = () => doOut(outActsFor(G.sel).find((a) => a.type === 'place' && a.kan === i));

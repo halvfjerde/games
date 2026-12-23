@@ -1,5 +1,5 @@
 /*
- * g.halv.kr 공통: 토큰, 머리, 판면(plate), 글자 단추, 창, 점선 목록, 풀이.
+ * g.halv.kr 공통: 토큰, 머리, 표지(plate), 글자 단추, 창, 점선 목록, 풀이.
  * 종이·글꼴·강조색의 명도와 채도는 블로그·사전·halv.kr 과 같다. 게임마다 색상(--h) 하나만 정한다.
  * 모든 화면은 「자리에 앉아서 본 탁자」: 탁자(--table) 위에 패와 돌이 놓이고, 내 쪽이 아래에 온다.
  */
@@ -27,7 +27,7 @@
   --gothic: "Halv Sans", "IshiiGothic R", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --gothic-b: "Halv Sans B", "IshiiGothic B", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   /* 크기 */
-  --t-game: 2.1rem; --t-title: 1.5rem; --t-m: .926rem; --t-ui: .875rem; --t-cap: .85rem; --t-s: .8rem;
+  --t-game: 2.2rem; --t-title: 1.55rem; --t-sub: 1.15rem; --t-m: 1.06rem; --t-ui: 1rem; --t-cap: .97rem; --t-s: .93rem; --t-xs: .87rem;
   /* 간격 */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 36px; --s-7: 56px;
   --gut: var(--s-4);
@@ -46,6 +46,8 @@
   }
 }
 
+@media (max-width: 359px) { :root { --t-game: 1.85rem; --t-sub: 1.05rem; } }
+
 /* ══ 바탕 ══ */
 * { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
@@ -55,6 +57,8 @@ body {
   font-family: var(--mincho); font-size: var(--t-m); line-height: 1.7; font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
+/* 목록과 처음 화면은 좁은 한 단, 놀이 화면만 넓게 */
+body:not(.playing) { max-width: 32rem; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: var(--accent); text-decoration: none; }
@@ -68,7 +72,7 @@ a { color: var(--accent); text-decoration: none; }
 .mast a { padding: var(--s-3) 0; }
 .mast a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .mast a:last-child { justify-self: end; }
-.mast .run { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: 1rem; }
+.mast .run { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-sub); }
 body:not(.playing) .mast .run { visibility: hidden; }   /* 처음 화면에는 큰 이름이 따로 있다 */
 
 /* ══ 탁자: 좁은 화면에서는 화면 끝까지, 넓으면 단에 맞춘다 ══ */
@@ -78,13 +82,22 @@ body:not(.playing) .mast .run { visibility: hidden; }   /* 처음 화면에는 �
 }
 @media (min-width: 42rem) { .table { margin-inline: 0; border-width: 1px; border-radius: 3px; } }
 
-/* ══ 판면: 탁자의 한 장면. 목록과 처음 화면에서 같은 그림을 쓴다 ══ */
-.plate { height: clamp(12.5rem, 44vw, 17.5rem); overflow: hidden; }
+/* ══ 표지: 게임의 색 한 판에 종이색과 먹색. 목록과 처음 화면에서 같은 그림을 쓴다 ══ */
+.plate { --cover: oklch(0.55 0.10 var(--h)); --cover-paper: #faf8f1; --cover-ink: #1c1b18;
+  height: max(12.5rem, 51vw); overflow: hidden; background: var(--cover); border-color: transparent; }
+@media (prefers-color-scheme: dark) { .plate { --cover: oklch(0.45 0.085 var(--h)); --cover-paper: #ece9e1; --cover-ink: #131316; } }
+@media (min-width: 32rem) { .plate { height: 15.5rem; margin-inline: 0; border-width: 1px; border-radius: 3px; } }
 .plate svg { display: block; width: 100%; height: 100%; }
+.plate .p { fill: var(--cover-paper); }
+.plate .k { fill: var(--cover-ink); }
+.plate .f, .plate .gap { fill: var(--cover); }
+.plate .ring { fill: none; stroke: var(--cover-paper); stroke-width: 11; }
+.plate .edge { fill: none; stroke: var(--cover-paper); stroke-width: 16; stroke-dasharray: 26.9 53.73; }
+.plate .on-p ~ .ring, .plate .on-p ~ .edge { stroke: var(--cover); }
 
 /* ══ 게임 이름: 화면에서 하나뿐인 큰 글자 ══ */
 .name { margin: 0; color: var(--ink); font-family: var(--gothic-b); font-size: var(--t-game); font-weight: 700; font-synthesis: none; line-height: 1.1; letter-spacing: -.01em; }
-.name small { margin-left: .35em; color: var(--muted); font-family: var(--gothic); font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+.name small { white-space: nowrap; margin-left: .35em; color: var(--muted); font-family: var(--gothic); font-size: var(--t-sub); font-weight: 400; letter-spacing: 0; }
 
 /* ══ 처음 화면 ══ */
 .start { text-align: center; }
@@ -154,12 +167,12 @@ body:not(.playing) .mast .run { visibility: hidden; }   /* 처음 화면에는 �
 #tip { position: fixed; z-index: 30; max-width: 16rem; padding: .5rem .7rem .42rem; background: var(--ink); color: var(--bg);
   font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: keep-all; pointer-events: none; }
 
-/* ══ 패 그림 (화면과 판면이 함께 쓴다) ══ */
+/* ══ 패 그림 ══ */
 .cf { color: var(--card-ink); }
 .cf.red { color: var(--card-red); }
 .cf .face { fill: var(--card); stroke: var(--card-edge); stroke-width: 1; }
 .cf .sh { fill: var(--shade); }
-.cf .num { font-family: "Newsreader", var(--mincho); font-weight: 600; font-size: 13.5px; fill: currentColor; text-anchor: middle; font-variant-numeric: lining-nums; }
+.cf .num { font-family: "Newsreader", var(--mincho); font-weight: 600; font-size: 16.5px; fill: currentColor; text-anchor: middle; font-variant-numeric: lining-nums; }
 .cf .num.big { font-size: 30px; }
 .cf .alt { color: var(--card-green); }   /* ◇5·◇9 의 가운데 문양 */
 .cf .lattice { fill: url(#backPat); }
@@ -179,15 +192,6 @@ body:not(.playing) .mast .run { visibility: hidden; }   /* 처음 화면에는 �
 .stone.w.king .lab { fill: var(--king); }
 .stone.b.king .ring { stroke: var(--king-on-b); }
 .stone.b.king .lab { fill: var(--king-on-b); }
-
-/* ══ 판면의 그림 ══ */
-.leaf { transform: rotate(calc(var(--a) * var(--open, 1))); transition: transform .3s var(--ease); }
-.plate .line { stroke: var(--grid); stroke-width: 1; }
-.plate .edge { stroke: var(--grid); stroke-width: 2; }
-.plate .to { fill: var(--accent); }
-.plate .take, .plate .sel { fill: none; stroke: var(--accent); stroke-width: 2.4; }
-.plate .take { stroke-dasharray: 4.4 3.6; }
-.plate .mover { transition: transform .3s var(--ease); }
 
 /* TypeSquare 가 미리 받아 둘 글자 (보이지 않게) */
 .ts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-family: "IshiiMincho Old R"; }

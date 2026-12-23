@@ -1,4 +1,4 @@
-/* 진 — 돌 그림. 게임 화면(ui.js)과 판면(plate.js)이 함께 쓴다 */
+/* 진 — 돌 그림 */
 import { FORM_HANJA, KING_FORM } from './engine.js';
 
 export const R = 18;   // 줄 간격 40 에 놓이는 돌의 반지름
