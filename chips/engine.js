@@ -8,10 +8,11 @@
  *   streets 베팅의 이름들 | null 이면 몇 번 베팅할지 사람이 그때그때 정한다
  *   first   먼저 베팅하는 사람: 'self' 선 | 'next' 선(딜러)의 다음 사람
  *   next    다음 판의 선: 'turn' 시계 방향으로 | 'winner' 이긴 사람
+ *   every   몇 분마다 블라인드와 앤티를 한 단계 올리는가 (0 이면 올리지 않는다)
  * 자리는 시계 방향 순서. 최소 레이즈는 앞의 (온전한) 레이즈만큼이고, 모자란 올인은 이미 둔 사람에게 레이즈할 권리를 다시 주지 않는다.
  */
 
-export const RULES = { kind: 'pot', sb: 0, bb: 0, ante: 0, min: 100, limit: 0, streets: null, first: 'self', next: 'winner' };
+export const RULES = { kind: 'pot', sb: 0, bb: 0, ante: 0, min: 100, limit: 0, streets: null, first: 'self', next: 'winner', every: 0 };
 export const PRESETS = {
   holdem: { sb: 50, bb: 100, min: 100, streets: ['프리플랍', '플랍', '턴', '리버'], first: 'next', next: 'turn' },
   seven: { ante: 100, limit: 0.5 },
@@ -21,7 +22,7 @@ export const PRESETS = {
 };
 
 export function newTable({ names, stack, game = 'free', ...rules }) {
-  return {
+  return setBase({
     game, ...RULES, ...PRESETS[game], ...rules, start: stack,
     players: names.map((name) => ({ name, stack, buyin: stack, away: false })),
     dealer: 0,        // 이번 판(아직 시작 전이면 첫 판)의 선
@@ -29,9 +30,49 @@ export function newTable({ names, stack, game = 'free', ...rules }) {
     carry: 0,         // 비겨서 다음 판으로 넘긴 팟
     hands: 0,
     hand: null,
-    past: [],         // 주고받은 기록: [{ at, delta }]
-  };
+    past: [],         // 지난 판과 주고받은 기록: [{ at 몇째 판, delta 사람마다 늘고 준 칩, side 판과 따로인가 }]
+  });
 }
+
+/* ── 판돈 올리기 ──────────────────────────────────────────────────── */
+
+const STAKES = ['sb', 'bb', 'ante', 'min'];
+const LADDER = [1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1000];
+/** 지금의 판돈을 첫 단계로 삼는다 */
+export function setBase(t) {
+  t.base = Object.fromEntries(STAKES.map((k) => [k, t[k]]));
+  t.level = 0;
+  t.levelAt = null;   // 이 단계가 시작된 때 (ms). 첫 판을 시작할 때 정해진다
+  return t;
+}
+/** 다음 단계의 판돈 */
+export const nextStakes = (t) => Object.fromEntries(STAKES.map((k) => [k, t.base[k] * LADDER[Math.min(t.level + 1, LADDER.length - 1)]]));
+/** 다음 단계까지 남은 ms (올리지 않으면 null) */
+export const timeLeft = (t, now) => (!t.every ? null : t.levelAt == null ? t.every * 60000 : Math.max(0, t.levelAt + t.every * 60000 - now));
+/** 판을 시작하기 직전에: 때가 되었으면 한 단계 올린다 */
+export function tick(t, now) {
+  if (!t.every) return false;
+  if (t.levelAt == null) { t.levelAt = now; return false; }
+  if (timeLeft(t, now) > 0) return false;
+  Object.assign(t, nextStakes(t));
+  t.level++;
+  t.levelAt = now;
+  return true;
+}
+
+/** 앞 버전에서 저장한 탁자에 없는 값을 채운다 */
+export function upgrade(t) {
+  if (!t.base) { t.every = t.every || 0; setBase(t); }
+  if (t.hand && !t.hand.sunk) t.hand.sunk = t.hand.put.map(() => 0);
+  return t;
+}
+
+/** 판이 끝났다: 사람마다 늘고 준 칩을 적어 둔다 */
+function record(t) {
+  const h = t.hand;
+  keep(t, { at: t.hands, delta: t.players.map((_, i) => (h.won[i] || 0) - (h.put[i] || 0) - (h.sunk[i] || 0)) });
+}
+function keep(t, x) { t.past.push(x); if (t.past.length > 100) t.past.shift(); }
 
 /* ── 자리 ─────────────────────────────────────────────────────────── */
 
@@ -75,6 +116,7 @@ export function startHand(t) {
     folded: Array(n).fill(false),
     bet: Array(n).fill(0),       // 이번 베팅에 낸 칩
     put: Array(n).fill(0),       // 이번 판에 낸 칩 (앤티 포함)
+    sunk: Array(n).fill(0),      // 그 가운데 재경기 때 팟에 한데 섞은 것 (carry 에 들어 있다)
     faced: Array(n).fill(null),  // 마지막으로 둘 때의 최고액 (아직 안 두었으면 null)
     high: 0, raise: t.min,
     turn: -1, sbAt: -1, bbAt: -1, won: null, winners: [], drawn: false, log: [],
@@ -178,7 +220,7 @@ function advance(t) {
   }
   refund(t);
   h.turn = -1;
-  if (left.length === 1) { h.phase = 'over'; h.won = give(t, [{ amount: pot(t), who: left }], [left]); return; }
+  if (left.length === 1) { h.phase = 'over'; h.won = give(t, [{ amount: pot(t), who: left }], [left]); record(t); return; }
   if (left.filter((i) => canAct(t, i)).length < 2) { h.phase = 'show'; return; }       // 올인: 더 걸 것이 없다
   if (!t.streets) { h.phase = 'between'; return; }
   if (h.street === t.streets.length - 1) { h.phase = 'show'; return; }
@@ -265,6 +307,7 @@ export function settle(t, winners) {
   ps.forEach((p, k) => { if (!winners[k] || !winners[k].length || winners[k].some((w) => !p.who.includes(w))) throw new Error('bad winners'); });
   h.won = give(t, ps, winners);
   h.phase = 'over';
+  record(t);
   return h.won;
 }
 
@@ -273,8 +316,9 @@ export function carryOver(t) {
   const h = t.hand;
   if (h.phase !== 'show') throw new Error('not showdown');
   t.carry = pot(t);
-  h.put.fill(0); h.bet.fill(0); h.carry = 0;
-  h.won = h.put.slice();
+  h.won = h.put.map(() => 0);
+  record(t);
+  h.put.fill(0); h.bet.fill(0); h.sunk.fill(0); h.carry = 0;
   h.drawn = true;
   h.phase = 'over';
 }
@@ -285,6 +329,27 @@ export function replay(t) {
   h.again = (h.again || 0) + 1;
   // 더 걸 수 있는 사람이 둘이 안 되면 패만 다시 보고 승부
   if (h.put.filter((_, i) => canAct(t, i)).length >= 2) nextStreet(t, t.streets ? 0 : h.street + 1);
+}
+
+/** 재경기에 다시 끼는 값: 팟의 절반 */
+export const rejoinCost = (t) => floorTo(pot(t) / 2, unit(t));
+/** 재경기가 막 시작되었을 때, 폴드했던 사람이 다시 낄 수 있는가. 올인한 사람이 있으면 사이드 팟이 얽히므로 안 된다 */
+export function canRejoin(t, i) {
+  const h = t.hand;
+  return !!h && !!h.again && h.phase === 'bet' && h.faced.every((f) => f == null) && !!h.in[i] && h.folded[i]
+    && t.players[i].stack >= rejoinCost(t) && !seats(t).some((j) => allIn(t, j));
+}
+export function rejoin(t, i) {
+  if (!canRejoin(t, i)) return;
+  const h = t.hand, cost = rejoinCost(t);
+  t.players[i].stack -= cost;
+  h.put[i] += cost;
+  h.folded[i] = false;
+  // 여기까지 낸 칩은 모두의 팟으로 섞는다: 다시 낀 사람도 전부를 놓고 겨룬다
+  h.carry = pot(t);
+  h.put.forEach((x, j) => { h.sunk[j] += x; });
+  h.put.fill(0);
+  h.turn = after(t, opener(t), (j) => canAct(t, j));
 }
 
 /* ── 판 사이 ──────────────────────────────────────────────────────── */
@@ -311,8 +376,7 @@ export function transfer(t, i, dir, list) {
     delta[from] -= x; delta[to] += x;
   }
   if (t.kind === 'pay') t.hands++;
-  t.past.push({ at: t.hands, delta });
-  if (t.past.length > 200) t.past.shift();
+  keep(t, { at: t.hands, delta, side: t.kind === 'pot' });
   return delta;
 }
 
