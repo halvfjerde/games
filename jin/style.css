@@ -1,113 +1,19 @@
 /*
- * Цинит (진) — Ылодысъ 와 같은 종이와 글꼴. 가는 줄 하나로 가르고, 目次의 點線은 그대로.
- * 강조색: 명도·채도는 블로그·사전·halv.kr 과 같고, 색상은 이 게임에 준 321 (쓰지 않던 자리 가운데 가장 넓은 곳).
- * 판: 밝은 모드는 종이보다 조금 짙은 판, 어두운 모드는 어두운 판에 줄을 밝게. 돌은 흑과 백 그대로.
- * 돌 위의 글자는 그 돌의 진형(孤對直曲丁閉), 왕은 王 과 붉은 테.
+ * Цинит (진) — 탁자가 곧 판이다. 판의 위아래 종이에 상대와 나.
+ * 토큰과 공통 부품은 ../common.css. 돌 위의 글자는 그 돌의 진형(孤對直曲丁閉), 왕은 王 과 붉은 테.
  */
-:root {
-  --bg: #fdfcf9; --ink: #1c1b18; --muted: #736e65; --faint: #a19b90;
-  --rule: #bdb6a6; --line: #d5cfc1; --red: #b0302a;
-  --accent-l: 0.56; --accent-c: 0.10; --accent: oklch(var(--accent-l) var(--accent-c) 321);
-  --ink-rule: color-mix(in srgb, var(--ink) 72%, var(--bg));
-  --mincho: "Newsreader", "Garamond Cyr", "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", "AppleMyungjo", serif;
-  --gothic: "Halv Sans", "IshiiGothic R", "UnDotum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --gothic-b: "Halv Sans B", "IshiiGothic B", "UnDotum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  /* 판과 돌 */
-  --board: #f3efe4; --board-edge: #cfc7b4; --grid: #4a4740; --star: #4a4740;
-  --stone-b: #23221f; --stone-b-edge: #23221f; --stone-b-ink: #f1eee6;
-  --stone-w: #fffefb; --stone-w-edge: #8a8478; --stone-w-ink: #1c1b18;
-  --king: #b0302a; --king-on-b: #e2766b;
-  --shade: rgba(70, 60, 40, .22);
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #16161a; --ink: #e7e5e0; --muted: #9a9994; --faint: #6c6b70;
-    --rule: #4a494e; --line: #2c2c30; --red: #e06a5f;
-    --accent-l: 0.78; --accent-c: 0.085;
-    --board: #1f1f24; --board-edge: #34343a; --grid: #8d8b86; --star: #a9a7a1;
-    --stone-b: #3a3940; --stone-b-edge: #55545c; --stone-b-ink: #ece9e1;   /* 어두운 바탕에서도 채운 돌로 보이게 */
-    --stone-w: #ece9e1; --stone-w-edge: #ece9e1; --stone-w-ink: #1c1b18;
-    --king: #b0302a; --king-on-b: #e2766b;
-    --shade: rgba(0, 0, 0, .5); }
-}
+:root { --h: 321; }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { font-family: var(--mincho); font-size: 16px; line-height: 1.6; max-width: 720px; margin: 0 auto; padding: 0 16px 48px;
-  -webkit-tap-highlight-color: transparent; font-variant-numeric: lining-nums; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: .25em; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-/* ── 題字 ── */
-.mast { text-align: center; padding-top: 2.2rem; }
-.mast h1 { margin: 0; color: var(--ink); font-family: var(--gothic-b); font-size: 1.73rem; font-weight: 700; font-synthesis: none; letter-spacing: -.01em; line-height: 1.1; }
-.mast h1 small { margin-left: .3em; color: var(--muted); font-family: var(--gothic); font-size: .5em; font-weight: 400; letter-spacing: 0; }
-.mast .bar { position: relative; display: flex; justify-content: center; gap: .3rem 1.4rem; flex-wrap: wrap;
-  margin-top: 1.1rem; padding-bottom: 1rem; font-family: var(--gothic); font-size: .85rem; }
-.mast .bar::after { content: ""; position: absolute; inset: auto 0 0; border-top: 1px solid var(--line); }
-.mast .bar button { color: var(--accent); }
-.mast .bar button:hover { text-decoration: underline; text-underline-offset: .25em; }
-#info { color: var(--muted); }
-#info:empty { display: none; }
-#info span { color: var(--faint); }
-
-/* ── 扉 ── */
-.title-page { text-align: center; padding: 2.6rem 0 1rem; }
-.title-page .lead { margin: 0 0 1.8rem; line-height: 1.9; }
-.title-page .choose { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: .5rem .9rem; margin: 0; font-size: .95rem; }
-.title-page .choose span { color: var(--faint); }
-.title-page .forms-wrap { margin-top: 2.4rem; }
-.title-page .forms-wrap::before { content: ""; display: block; width: 2.5rem; margin: 0 auto 1.6rem; border-top: 1px solid var(--ink-rule); }
-
-/* 글자 단추: 강조색 글자와 밑줄 */
-.title-page button, .acts button, .box button, .who button.res {
-  color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); padding: 0 0 .04em; line-height: 1.2; }
-.title-page button:hover, .acts button:hover, .box button:hover, .who button.res:hover { border-bottom-color: var(--accent); }
-button.primary { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; border-bottom: 1.5px solid var(--accent); }
-.acts button:disabled { color: var(--faint); border-bottom-color: transparent; cursor: default; }
-
-/* ── 진형 일람 ── */
-.forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.1rem 1.4rem; max-width: 600px; margin: 0 auto; padding: 0; list-style: none; text-align: left; }
-.forms li { display: grid; grid-template-columns: 3.6rem 1fr; gap: .55rem; align-items: center; }
-.forms svg { width: 3.6rem; height: 3.6rem; display: block; }
-.forms .nm { display: block; font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: .95rem; line-height: 1.25; }
-.forms .nm small { margin-left: .25em; color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: .82em; }
-.forms .d { display: block; color: var(--muted); font-family: var(--gothic); font-size: .78rem; line-height: 1.45; word-break: keep-all; }
-.forms-note { max-width: 600px; margin: 1.3rem auto 0; color: var(--muted); font-family: var(--gothic); font-size: .8rem; line-height: 1.6; text-align: left; word-break: keep-all; }
-.mini .g { stroke: var(--rule); stroke-width: .6; }
-.mini .me { fill: #23221f; }
-.mini .mate { fill: #aaa59a; }
-@media (prefers-color-scheme: dark) { .mini .me { fill: #9a9994; } .mini .mate { fill: #4e4d54; } }
-.mini .k { fill: none; stroke: var(--red); stroke-width: .9; }
-.mini .to { fill: var(--accent); }
-
-/* ── 판 ── */
-.play { max-width: 470px; margin: 0 auto; padding-top: 1.1rem; }
-.board-wrap { position: relative; margin: .4rem 0; }
+/* ══ 판: 화면 높이가 모자라면 판이 줄어든다 ══ */
+#table { max-width: min(100%, 36rem, max(20rem, calc(100vh - 15rem))); margin: 0 auto; }
+@media (max-width: 41.99rem) { #table { max-width: none; } }
 #board { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-#board .surface { fill: var(--board); stroke: var(--board-edge); stroke-width: 1; }
 #board .grid line { stroke: var(--grid); stroke-width: .9; }
 #board .grid .edge { fill: none; stroke: var(--grid); stroke-width: 1.6; }
-#board .star { fill: var(--star); }
-#board .coord { fill: var(--faint); font-family: var(--gothic); font-size: 11px; text-anchor: middle; }
+#board .star { fill: var(--grid); }
+#board .coord { fill: var(--faint); font-family: var(--gothic); font-size: 9.5px; text-anchor: middle; }
 #board .hit { fill: transparent; }
-#board.pickable .hit.own { cursor: pointer; }
-#board .hit.go { cursor: pointer; }
-
-.stone .body { stroke-width: 1.1; filter: drop-shadow(0 1.2px 0 var(--shade)); }
-.stone.b .body { fill: var(--stone-b); stroke: var(--stone-b-edge); }
-.stone.w .body { fill: var(--stone-w); stroke: var(--stone-w-edge); }
-.stone .lab { font-family: "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
-.stone.b .lab { fill: var(--stone-b-ink); }
-.stone.w .lab { fill: var(--stone-w-ink); }
-.stone.king .lab { font-family: "IshiiGothic B", "UnDotum", "Hiragino Sans", sans-serif; font-weight: 700; }
-.stone.king .ring { fill: none; stroke: var(--king); stroke-width: 1.5; }
-.stone.b.king .ring { stroke: var(--king-on-b); }
-.stone.b.king .lab { fill: var(--king-on-b); }
-.stone.w.king .lab { fill: var(--king); }
-.stone.dim .body { opacity: .55; }
+#board.pickable .hit.own, #board .hit.go { cursor: pointer; }
 
 /* 고른 것, 갈 수 있는 곳, 방금 둔 수 */
 #board .sel { fill: none; stroke: var(--accent); stroke-width: 2.4; }
@@ -115,78 +21,50 @@ button.primary { font-family: var(--gothic-b); font-weight: 700; font-synthesis:
 #board .to.peek { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .8; }
 #board .hitme { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3.2 2.6; }
 #board .hitme.peek { stroke-width: 1.2; opacity: .8; }
-#board .last { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .85; }
-#board .from { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .85; }
+#board .last, #board .from { fill: none; stroke: var(--accent); stroke-width: 1.3; }
 #board .danger { fill: none; stroke: var(--red); stroke-width: 1.6; stroke-dasharray: 2.6 2.4; }
-.slide { transition: transform .32s cubic-bezier(.3, .7, .3, 1); }
-.pop { transform-box: fill-box; transform-origin: center; animation: pop .26s cubic-bezier(.3, .7, .3, 1); }
+.slide { transition: transform .32s var(--ease); }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .26s var(--ease); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ── 사람 이름: 目次처럼 點線으로 돌 수까지 ── */
-.who { display: flex; align-items: baseline; gap: .5rem; font-family: var(--gothic); font-size: .86rem; padding: 0 .2rem; }
-.who .nm { display: inline-flex; align-items: center; gap: .38em; font-family: var(--gothic-b); font-weight: 700; font-synthesis-style: none; }
-.who .nm svg { width: .82em; height: .82em; overflow: visible; }
-.who .nm .b { fill: var(--stone-b); stroke: var(--stone-b-edge); stroke-width: .8; }
-.who .nm .w { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: .8; }
-.who .ex { color: var(--muted); font-size: .9em; }
-.who .lead { flex: 1; min-width: 1.5rem; border-bottom: 1.5px dotted var(--rule); transform: translateY(-.3em); }
-.who .pt { font-variant-numeric: tabular-nums; color: var(--muted); }
-.who .pt b { color: var(--ink); font-weight: 400; }
-.who .res { font-variant-numeric: tabular-nums; }
-.who button.res.on { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; border-bottom: 1.5px solid var(--accent); }
-.who.turn .nm { color: var(--accent); }
-.who.turn .nm::before { content: "▸"; font-size: .85em; }
+/* ══ 사람: 이름과 수 사이의 점선이 곧 지석이다. 놓은 만큼 돌이 점으로 바뀐다 ══ */
+.who { align-items: center; min-height: 2.6rem; }
+.who .nm svg { width: 1em; height: 1em; overflow: visible; }
+.tray { flex: 1; display: flex; align-items: center; gap: var(--s-3); min-width: 0; min-height: 2.6rem; font-size: var(--t-cap); color: var(--muted); }
+.tray .stones { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; padding-left: var(--s-2); }
+.tray i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--stone-b-edge); background: var(--stone-b); }
+.tray.w i { border-color: var(--stone-w-edge); background: var(--stone-w); }
+.tray i.used { width: 3px; height: 3px; margin: 0 4px; border: 0; background: var(--rule); }
+@media (max-width: 374px) { .tray i { width: 8px; height: 8px; } .tray i.used { margin: 0 2.5px; } }
+.tray .num { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+button.tray .num { color: var(--accent); text-decoration: underline 1px color-mix(in srgb, var(--accent) 50%, transparent); text-underline-offset: .32em; text-decoration-skip-ink: none; }
+button.tray:hover .num { text-decoration-color: var(--accent); }
+button.tray.on .num { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; text-decoration: underline 2px var(--accent); }
+button.tray.on i:not(.used) { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.7px var(--accent); }
 
-/* ── 알림과 단추 ── */
-.msg { margin: .7rem 0 0; min-height: 1.5em; padding: 0 .2rem; font-size: .88rem; color: var(--muted); word-break: keep-all; }
+/* ══ 알림과 단추 ══ */
+.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 var(--s-2); min-height: 3.1em; color: var(--text); font-size: var(--t-m); line-height: 1.55; word-break: keep-all; }
+.msg #msg { flex: 1; }
 .msg .warn { color: var(--red); }
-.acts { display: flex; gap: .6rem 1.15rem; flex-wrap: wrap; align-items: baseline; margin-top: .9rem; padding: 0 .2rem; min-height: 1.6rem; font-size: .9rem; }
-.acts .hint { color: var(--muted); font-family: var(--gothic); font-size: .82rem; }
-.acts .sp { flex: 1; }
-
-/* ── 記錄 ── */
-.log { margin-top: 1.6rem; padding: 0 .2rem; font-family: var(--gothic); font-size: .82rem; color: var(--muted); }
-.log summary { cursor: pointer; list-style: none; }
-.log summary::-webkit-details-marker { display: none; }
-.log summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--faint); }
-.log[open] summary::before { content: "▾"; }
-.log ol { margin: .5rem 0; padding-left: 2.2rem; max-height: 14rem; overflow: auto; columns: 2; column-gap: 2rem; }
+#info { color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); white-space: nowrap; text-align: right; }
+#info span { color: var(--red); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-5); border-top: 1px solid var(--line); }
+.log ol { columns: 12rem 2; column-gap: 2rem; }
 .log li { break-inside: avoid; }
-.log b { color: var(--ink); font-weight: 400; }
 .log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }
-@media (max-width: 420px) { .log ol { columns: 1; } }
 
-/* ── 창 ── */
-.modal { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 30%, transparent); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-.modal[hidden] { display: none; }
-.box { position: relative; background: var(--bg); padding: 1.6rem 1.4rem 1.3rem; max-width: 440px; width: 100%; max-height: 90vh; overflow: auto;
-  border-top: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.box.wide { max-width: 560px; }
-.box h2 { margin: 0; text-align: center; font-size: 1.35rem; font-weight: 400; }
-.box .sub { margin: .3rem 0 0; text-align: center; color: var(--muted); font-family: var(--gothic); font-size: .85rem; }
-.box .sub::after { content: ""; display: block; width: 2.5rem; margin: 1rem auto 0; border-top: 1px solid var(--ink-rule); }
-.box p { margin: .8rem 0; word-break: keep-all; }
-.box .row { display: flex; justify-content: center; gap: 1.4rem; margin-top: 1.3rem; }
-.box .forms { margin-top: 1rem; }
-.toc { list-style: none; margin: .9rem 0 0; padding: 0; font-size: .95rem; }
-.toc li { display: flex; align-items: baseline; gap: .5rem; padding: .18rem .5rem; }
-.toc li i { flex: 1; min-width: 1rem; border-bottom: 1.5px dotted var(--rule); transform: translateY(-.3em); }
-.toc li small { color: var(--muted); font-size: .8em; }
-.toc li > span:not(:first-child) { font-variant-numeric: tabular-nums; }
+/* ══ 진형 일람 ══ */
+.forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s-4) var(--s-5); margin: var(--s-6) 0 0; padding: 0; list-style: none; text-align: left; }
+.forms li { display: grid; grid-template-columns: 4.6rem 1fr; gap: var(--s-3); align-items: center; }
+.forms svg { width: 4.6rem; height: 4.6rem; display: block; background: var(--table); border: 1px solid var(--table-edge); border-radius: 3px; }
+.forms .nm { display: block; font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: 1rem; line-height: 1.35; }
+.forms .nm small { margin-left: .25em; color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: var(--t-cap); }
+.forms .d { display: block; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: keep-all; }
+.forms-note { margin: var(--s-5) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.65; text-align: left; word-break: keep-all; }
+.box .forms { margin-top: var(--s-5); }
+.mini .g { stroke: var(--grid); stroke-width: .35; }
+.mini .to { fill: var(--accent); }
+.mini .mate { opacity: .42; }
 
-/* TypeSquare 가 미리 받아 둘 글자 (보이지 않게) */
-.ts-glyphs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-family: "IshiiMincho Old R"; }
-.ts-glyphs.g { font-family: "IshiiGothic B"; }
-.ts-glyphs.r { font-family: "IshiiGothic R"; }
-
-/* 풀이 */
-[data-tip] { -webkit-touch-callout: none; }
-.hint[data-tip], .pt[data-tip] { cursor: help; }
-#tip { position: fixed; z-index: 30; max-width: 16rem; padding: .5rem .7rem .42rem; background: var(--ink); color: var(--bg);
-  font-family: var(--gothic); font-size: .8rem; line-height: 1.5; word-break: keep-all; pointer-events: none; }
-#tip[hidden] { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .slide { transition: none; }
-  .pop { animation: none; }
-}
+[data-tip] { cursor: help; }
+button[data-tip] { cursor: pointer; }

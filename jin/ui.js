@@ -1,6 +1,8 @@
 /* 진 — 화면. 사람이 맡은 편을 아래에 둔다 (둘이서는 흑이 아래) */
 import * as E from './engine.js';
 import * as AI from './ai.js';
+import { stoneSVG, R } from './stones.js';
+import { drawPlate, sideIcon } from './plate.js';
 
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +45,7 @@ const flipped = () => G.mode === 'w';
 
 /* ── 판의 그림 ────────────────────────────────────────────────────── */
 
-const CELL = 40, PAD = 44, SPAN = CELL * 8, R = 18;
+const CELL = 40, PAD = 34, SPAN = CELL * 8;
 const SVGNS = 'http://www.w3.org/2000/svg';
 function pos(i) {
   let r = E.rowOf(i), c = E.colOf(i);
@@ -55,7 +57,7 @@ const STARS = [E.at(2, 2), E.at(2, 6), E.at(4, 4), E.at(6, 2), E.at(6, 6)];
 /** 판·줄·좌표와 누르는 자리: 판을 시작할 때 한 번 (방향이 바뀔 수 있으므로) */
 function buildBoard() {
   const svg = $('#board');
-  let s = `<rect class="surface" x="${PAD - 24}" y="${PAD - 24}" width="${SPAN + 48}" height="${SPAN + 48}" rx="3"/><g class="grid">`;
+  let s = '<g class="grid">';
   for (let k = 1; k < 8; k++) {
     const p = PAD + k * CELL;
     s += `<line x1="${PAD}" y1="${p}" x2="${PAD + SPAN}" y2="${p}"/><line x1="${p}" y1="${PAD}" x2="${p}" y2="${PAD + SPAN}"/>`;
@@ -65,8 +67,8 @@ function buildBoard() {
   for (let k = 0; k < 9; k++) {
     // 아래쪽에 열(a–i), 왼쪽에 줄(1–9). 기보와 같은 좌표
     const [x] = pos(E.at(8, k)), [, y] = pos(E.at(k, 0));
-    s += `<text class="coord" x="${x}" y="${PAD + SPAN + 24 + 14}">${'abcdefghi'[k]}</text>`;
-    s += `<text class="coord" x="${PAD - 24 - 12}" y="${y + 4}">${9 - k}</text>`;
+    s += `<text class="coord" x="${x}" y="${PAD + SPAN + 31}">${'abcdefghi'[k]}</text>`;
+    s += `<text class="coord" x="${PAD - 27.5}" y="${y + 3.2}">${9 - k}</text>`;
   }
   s += '<g id="gMarks"></g><g id="gStones"></g><g id="gTargets"></g><g id="gHits">';
   for (let i = 0; i < E.CELLS; i++) {
@@ -76,14 +78,11 @@ function buildBoard() {
   svg.innerHTML = s + '</g>';
 }
 
-function stoneSVG(i, v, B) {
-  const s = E.side(v), king = v === 2 || v === -2;
-  const f = E.formOf(B, i);
-  let g = `<circle class="body" r="${R}"/>`;
-  if (king) g += `<circle class="ring" r="13.8"/>`;
-  if (king || G.labels) g += `<text class="lab" dy="6">${E.FORM_HANJA[f]}</text>`;
-  const label = `${E.coord(i)} ${NAME[s]} ${king ? '왕' : `돌 (${E.FORM[f]})`}`;
-  return `<g class="stone ${s > 0 ? 'b' : 'w'}${king ? ' king' : ''}" aria-label="${label}">${g}</g>`;
+/** 판 위의 돌: 그 자리의 진형을 셈해 그린다 */
+function stoneAt(i, B) {
+  const v = B[i], f = E.formOf(B, i);
+  const king = f === E.KING_FORM;
+  return stoneSVG(v, f, { label: G.labels, aria: `${E.coord(i)} ${NAME[E.side(v)]} ${king ? '왕' : `돌 (${E.FORM[f]})`}` });
 }
 
 /** 지금 고른 것이 갈 수 있는 곳 */
@@ -119,7 +118,7 @@ function drawBoard() {
     const [x, y] = pos(i);
     const wrap = document.createElementNS(SVGNS, 'g');
     wrap.setAttribute('transform', `translate(${x} ${y})`);
-    wrap.innerHTML = stoneSVG(i, v, B);
+    wrap.innerHTML = stoneAt(i, B);
     if (anim && anim.to === i) {
       if (anim.from != null) {
         const [fx, fy] = pos(anim.from);
@@ -183,12 +182,14 @@ function whoHTML(s) {
   let onBoard = 0;
   for (let i = 0; i < E.CELLS; i++) if (st.board[i] === s) onBoard++;
   const dropOK = turn && canAct() && res > 0 && E.dropPoints(st.board, s).length > 0;
-  const resHTML = dropOK
-    ? `<button type="button" class="res${G.sel === 'drop' ? ' on' : ''}" data-drop data-tip="눌러서 착: 자기 왕이나 돌의 상하좌우 빈 점에 놓는다">지석 ${res}</button>`
-    : `<span class="res">지석 <b>${res}</b></span>`;
-  return `<div class="who${turn ? ' turn' : ''}"><span class="nm"><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="${s > 0 ? 'b' : 'w'}" cx="5" cy="5" r="4.4"/></svg>${NAME[s]}</span>`
-    + `${extra ? `<span class="ex">${extra}</span>` : ''}<span class="lead"></span>`
-    + `<span class="pt"><span data-tip="판 위의 돌 (왕 제외). 판정 때 지석과 더해 센다">판 <b>${onBoard}</b></span> · ${resHTML}</span></div>`;
+  // 지석: 남은 만큼 돌, 놓은 만큼 점. 착할 수 있으면 통째로 단추가 된다
+  const stones = `<span class="stones" aria-hidden="true">${'<i></i>'.repeat(res)}${'<i class="used"></i>'.repeat(E.RESERVE - res)}</span><span class="num">지석 ${res}</span>`;
+  const cls = `tray ${s > 0 ? 'b' : 'w'}`;
+  const tray = dropOK
+    ? `<button type="button" class="${cls}${G.sel === 'drop' ? ' on' : ''}" data-drop${G.sel === 'drop' ? '' : ' data-tip="눌러서 착: 자기 왕이나 돌의 상하좌우 빈 점에 놓는다"'}>${stones}</button>`
+    : `<span class="${cls}">${stones}</span>`;
+  return `<div class="who${turn ? ' turn' : ''}"><span class="nm"><svg viewBox="-20 -20 40 40" aria-hidden="true">${stoneSVG(s, 0, { label: false })}</svg>${NAME[s]}</span>`
+    + `<span class="ex">${extra ? `${extra} · ` : ''}<span data-tip="판 위의 돌 (왕 제외). 판정 때 지석과 더해 센다">판 ${onBoard}</span></span>${tray}</div>`;
 }
 
 function render() {
@@ -198,7 +199,7 @@ function render() {
   const top = flipped() ? E.BLACK : E.WHITE;
   $('#whoTop').innerHTML = whoHTML(top);
   $('#whoBottom').innerHTML = whoHTML(-top);
-  $('#info').innerHTML = st.result ? `${st.ply}수` : `${st.ply + 1}수째${st.quiet >= 20 ? ` <span>/ 판정까지 ${E.QUIET_LIMIT - st.quiet}수</span>` : ''}`;
+  $('#info').innerHTML = st.result ? `${st.ply}수` : `${st.ply + 1}수째${st.quiet >= 20 ? `<br><span>판정까지 ${E.QUIET_LIMIT - st.quiet}수</span>` : ''}`;
   drawBoard();
   renderMsg();
   renderActs();
@@ -232,7 +233,7 @@ function renderActs() {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = text;
-    if (cls) b.className = cls;
+    b.className = `tb ${cls}`.trim();
     if (tip) b.dataset.tip = tip;
     b.disabled = off;
     b.onclick = fn;
@@ -243,9 +244,7 @@ function renderActs() {
     add('처음으로', toMenu);
   }
   add('무르기', undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? '한 수 무른다' : '내가 둔 수와 CPU 의 수를 무른다' });
-  const sp = document.createElement('span');
-  sp.className = 'sp';
-  box.appendChild(sp);
+  add('진형', showForms);
   add(G.labels ? '진형 글자 끄기' : '진형 글자 켜기', () => {
     G.labels = !G.labels;
     try { localStorage.setItem('jin.labels', G.labels ? '1' : '0'); } catch { /* 없어도 된다 */ }
@@ -285,10 +284,9 @@ function miniSVG({ f, n }) {
     const [x, y] = xy(j);
     s += `<circle class="to" cx="${x}" cy="${y}" r="1.9"/>`;
   }
-  for (const [dr, dc] of n) { const [x, y] = xy(E.at(4 + dr, 4 + dc)); s += `<circle class="mate" cx="${x}" cy="${y}" r="4.3"/>`; }
-  s += '<circle class="me" cx="25" cy="25" r="4.3"/>';
-  if (f === 6) s += '<circle class="k" cx="25" cy="25" r="6.2"/>';
-  return s + '</svg>';
+  const put = (r, c, v) => { const [x, y] = xy(E.at(r, c)); return `<g transform="translate(${x} ${y}) scale(.25)">${stoneSVG(v, f, { label: false })}</g>`; };
+  for (const [dr, dc] of n) s += `<g class="mate">${put(4 + dr, 4 + dc, 1)}</g>`;
+  return `${s}${put(4, 4, B[c0])}</svg>`;
 }
 function formsHTML() {
   return `<ul class="forms">${LEGEND.map((l) => `<li>${miniSVG(l)}<span><span class="nm">${E.FORM_HANJA[l.f]} <small>${E.FORM[l.f]}</small></span>`
@@ -296,7 +294,21 @@ function formsHTML() {
     + '<p class="forms-note">상하좌우에 붙은 같은 편(왕 포함)의 수와 모양으로 정한다. 대각선과 상대의 돌은 세지 않는다. 직·곡·정은 다른 돌을 뛰어넘지 못한다. 착은 지석을 자기 왕이나 돌의 상하좌우 빈 점에 놓는 것.</p>';
 }
 
+function showForms() {
+  modal(`<h2>진형</h2><p class="sub">陣形 · 돌이 움직이는 방법</p>${formsHTML()}<div class="row"><button type="button" class="tb" data-x>닫기</button></div>`,
+    (el) => { el.querySelector('[data-x]').onclick = closeModal; }, true);
+}
+
 /* ── 진행 ─────────────────────────────────────────────────────────── */
+
+/** 처음 화면과 판을 바꾼다 */
+function show(playing) {
+  if ($('#table').hidden === !playing) return;
+  $('#start').hidden = playing;
+  $('#table').hidden = !playing;
+  document.body.classList.toggle('playing', playing);
+  scrollTo(0, 0);
+}
 
 function startGame(mode) {
   closeModal();
@@ -304,8 +316,7 @@ function startGame(mode) {
   G.st = E.newGame();
   G.sel = null; G.hover = null; G.hist = []; G.anim = null; G.busy = false;
   G.token++;
-  $('#start').hidden = true;
-  $('#table').hidden = false;
+  show(true);
   buildBoard();
   next();
 }
@@ -315,9 +326,7 @@ function toMenu() {
   G.token++;
   G.st = null;
   G.busy = false;
-  $('#table').hidden = true;
-  $('#start').hidden = false;
-  $('#info').textContent = '';
+  show(false);
 }
 
 function next() {
@@ -393,7 +402,7 @@ function endGame() {
     html += `<ul class="toc"><li><span>흑</span><i></i><span>${b}</span></li><li><span>백</span><i></i><span>${w}</span></li></ul>`;
     if (b === w) html += '<p>같으면 백이 이긴다.</p>';
   }
-  html += '<div class="row"><button type="button" class="primary" data-again>한 판 더</button><button type="button" data-view>판 보기</button><button type="button" data-menu>처음으로</button></div>';
+  html += '<div class="row"><button type="button" class="tb primary" data-again>한 판 더</button><button type="button" class="tb" data-view>판 보기</button><button type="button" class="tb" data-menu>처음으로</button></div>';
   setTimeout(() => {
     if (G.st !== st) return;
     modal(html, (el) => {
@@ -461,7 +470,7 @@ function showTip(el) {
   tipEl.hidden = false;
   const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
   const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-  const y = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+  const y = r.top - h - 8 < 8 || el.closest('#whoBottom') ? r.bottom + 8 : r.top - h - 8;   // 내 줄의 풀이는 판을 가리지 않게 아래로
   tipEl.style.left = `${x}px`;
   tipEl.style.top = `${y}px`;
 }
@@ -486,10 +495,11 @@ document.addEventListener('scroll', hideTip, true);
 
 /* ── 시작 ─────────────────────────────────────────────────────────── */
 
+drawPlate($('#plate'));
 $('#startForms').innerHTML = formsHTML();
-document.querySelectorAll('#start [data-mode]').forEach((b) => (b.onclick = () => startGame(b.dataset.mode)));
-$('#formsBtn').onclick = () => modal(`<h2>진형</h2><p class="sub">陣形 · 돌이 움직이는 방법</p>${formsHTML()}<div class="row"><button type="button" data-x>닫기</button></div>`,
-  (el) => { el.querySelector('[data-x]').onclick = closeModal; }, true);
-
+document.querySelectorAll('#start [data-mode]').forEach((b) => {
+  b.insertAdjacentHTML('afterbegin', sideIcon(b.dataset.mode));
+  b.onclick = () => startGame(b.dataset.mode);
+});
 // 시험용: 콘솔에서 상태를 볼 수 있게
 window.jin = G;

@@ -1,6 +1,8 @@
 /* 일로디스 — 화면. 사람은 언제나 0번 자리, 나머지는 CPU */
 import * as E from './engine.js';
 import * as AI from './ai.js';
+import { faceSVG, BACK_SVG, addDefs } from './cards.js';
+import { drawPlate, seatsIcon } from './plate.js';
 
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -15,59 +17,29 @@ const G = {
 
 /* ── 그리기 ───────────────────────────────────────────────────────── */
 
-/* 패 앞면: 옛 서양 트럼프처럼 모서리에 수, 가운데에 문양을 수만큼. 작은 패는 수와 문양 하나만 */
-const PIPS = {
-  1: [[25, 35, 17]],
-  2: [[25, 18], [25, 52]],
-  3: [[25, 17], [25, 35], [25, 53]],
-  4: [[18, 18], [32, 18], [18, 52], [32, 52]],
-  5: [[18, 18], [32, 18], [25, 35], [18, 52], [32, 52]],
-  6: [[18, 18], [32, 18], [18, 35], [32, 35], [18, 52], [32, 52]],
-  7: [[18, 17], [32, 17], [25, 26], [18, 35], [32, 35], [18, 53], [32, 53]],
-  8: [[18, 16], [32, 16], [25, 25.5], [18, 35], [32, 35], [25, 44.5], [18, 54], [32, 54]],
-  9: [[17, 15], [33, 15], [17, 28], [33, 28], [25, 35], [17, 42], [33, 42], [17, 55], [33, 55]],
-};
-const use = (s, x, y, w, cls = '') => `<use href="#suit${s}"${cls ? ` class="${cls}"` : ''} x="${x - w / 2}" y="${y - w / 2}" width="${w}" height="${w}"/>`;
-/* ◇ 의 5·9 는 가운데 문양 하나를 초록으로 (마작 녹일색의 5·9삭처럼, 적일색에 들지 않는 패) */
-const oddMid = (c) => c.s === E.RED && (c.n === 5 || c.n === 9);
-function faceSVG(c, sm) {
-  const body = sm
-    ? `<text class="num big" x="25" y="37" text-anchor="middle">${c.n}</text>${use(c.s, 25, 51, 13, oddMid(c) ? 'alt' : '')}`
-    : `<g class="idx"><text class="num" x="7" y="14.5" text-anchor="middle">${c.n}</text>${use(c.s, 7, 20.5, 6)}</g>`
-      + `<g class="idx" transform="rotate(180 25 35)"><text class="num" x="7" y="14.5" text-anchor="middle">${c.n}</text>${use(c.s, 7, 20.5, 6)}</g>`
-      + PIPS[c.n].map(([x, y, w = 9.2]) => use(c.s, x, y, w, oddMid(c) && x === 25 && y === 35 ? 'alt' : '')).join('');
-  return `<svg viewBox="0 0 50 70" aria-hidden="true"><rect class="face" x="0.6" y="0.6" width="48.8" height="68.8" rx="3"/>${body}</svg>`;
-}
-const BACK_SVG = '<svg viewBox="0 0 50 70" aria-hidden="true"><rect class="face" x="0.6" y="0.6" width="48.8" height="68.8" rx="3"/>'
-  + '<rect class="lattice" x="4.5" y="4.5" width="41" height="61" rx="1"/><rect class="frame" x="4.5" y="4.5" width="41" height="61" rx="1"/></svg>';
-
+/** 패 한 장. sm: 수를 크게 (작게 보이는 자리) */
 function cardEl(c, { sm = false, cls = '' } = {}) {
   const el = document.createElement('span');
-  el.className = `card${c.s === E.RED ? ' red' : ''}${sm ? ' sm' : ''} ${cls}`.trim();
+  el.className = `card cf${c.s === E.RED ? ' red' : ''} ${cls}`.trim();
   el.innerHTML = faceSVG(c, sm);
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', `${c.n}${E.SUITS[c.s]}`);
   el.dataset.id = c.id;
   return el;
 }
-function backEl(sm = true) {
+function backEl(cls = '') {
   const el = document.createElement('span');
-  el.className = `card back${sm ? ' sm' : ''}`;
+  el.className = `card cf ${cls}`.trim();
   el.innerHTML = BACK_SVG;
   return el;
 }
 /* 글 속의 패: 수 + 작은 문양 그림 (● 같은 글자는 글꼴마다 크기가 들쭉날쭉해서) */
 const cardText = (c) => `<span class="ct${c.s === E.RED ? ' r' : ''}">${c.n}<svg class="cs" viewBox="0 0 10 10" aria-label="${E.SUITS[c.s]}"><use href="#suit${c.s}"/></svg></span>`;
-const cardsHTML = (cs, sm = true) => {
-  const w = document.createElement('span');
-  w.className = 'kans';
-  cs.forEach((c) => w.appendChild(cardEl(c, { sm })));
-  return w.outerHTML;
-};
+const cardsHTML = (cs, full = false) => `<span class="run3${full ? ' full' : ''}">${cs.map((c) => cardEl(c, { sm: true }).outerHTML).join('')}</span>`;
 
 function kanEl(kan, { sm, idx, owner }) {
   const el = document.createElement('div');
-  el.className = `kan${sm ? ' sm' : ' md'}${kan.length === 3 ? ' full' : ''}`;
+  el.className = `kan${kan.length === 3 ? ' full' : ''}`;
   el.dataset.kan = idx;
   kan.forEach((c) => {
     const ce = cardEl(c, { sm });
@@ -86,11 +58,20 @@ function kanEl(kan, { sm, idx, owner }) {
 const num = (v) => (v < 0 ? `−${-v}` : `${v}`);
 
 /** 目次처럼: 이름 ……… 점수 */
-function whoHTML(p, extra) {
+function whoHTML(p) {
   const st = G.st;
   const turn = st.turn === p && st.phase !== 'end';
   return `<div class="who${turn ? ' turn' : ''}"><span class="nm">${G.names[p]}${st.dealer === p ? '<span class="oya">親</span>' : ''}</span>`
-    + `${extra ? `<span class="ex">${extra}</span>` : ''}<span class="lead"></span><span class="pt">${num(G.scores[p])}점</span></div>`;
+    + `<span class="lead-dots"></span><span class="pt">${num(G.scores[p])}점</span></div>`;
+}
+
+/** 쌓인 패: 장수에 따라 두께가 달라진다 (12장마다 한 겹, 넷까지) */
+function stack(el, count, topCard) {
+  const n = Math.min(4, Math.floor(Math.max(0, count - 1) / 12) + (count > 1 ? 1 : 0));
+  el.innerHTML = '';
+  for (let i = 0; i < n; i++) { const u = backEl('under'); u.style.transform = `translateY(${-2 * i}px)`; el.appendChild(u); }
+  el.style.setProperty('--n', n);
+  el.appendChild(topCard);
 }
 
 /* TypeSquare 는 읽어 들인 때의 글자만 받아 오므로, 새로 그린 뒤 잠시 있다가 다시 부른다 */
@@ -106,15 +87,13 @@ function render() {
   // 상대
   const opps = $('#opps');
   opps.innerHTML = '';
+  opps.style.setProperty('--seats', G.N - 1);
   for (let p = 1; p < G.N; p++) {
     const pl = st.players[p];
     const row = document.createElement('div');
     row.className = 'opp';
-    row.innerHTML = whoHTML(p, `<span data-tip="손에 든 패">폐패 ${pl.closed.length}</span>`);
-    const ks = document.createElement('div');
-    ks.className = 'kans';
-    pl.kans.forEach((k, i) => ks.appendChild(kanEl(k, { sm: true, idx: i, owner: p })));
-    row.appendChild(ks);
+    row.innerHTML = whoHTML(p) + `<div class="backs" data-tip="손에 든 패"><span aria-hidden="true">${'<i></i>'.repeat(pl.closed.length)}</span>폐패 ${pl.closed.length}</div>`;
+    pl.kans.forEach((k, i) => row.appendChild(kanEl(k, { sm: true, idx: i, owner: p })));
     opps.appendChild(row);
   }
 
@@ -122,10 +101,8 @@ function render() {
   $('#wallCnt').textContent = `${st.wall.length}장`;
   $('#riverCnt').textContent = `${st.river.length}장`;
   const top = st.river[st.river.length - 1];
-  const rt = $('#riverTop');
-  rt.innerHTML = '';
-  if (top) rt.appendChild(cardEl(top, { cls: top.id === G.lastRiver ? 'new' : '' }));
-  else { const g = backEl(false); g.classList.add('ghost'); rt.appendChild(g); }
+  stack($('#wall .stack'), st.wall.length, st.wall.length ? backEl('top') : backEl('top ghost'));
+  stack($('#river .stack'), st.river.length, top ? cardEl(top, { cls: `top${top.id === G.lastRiver ? ' new' : ''}` }) : backEl('top ghost'));
   const canWall = G.mode === 'take' && st.wall.length > 0;
   const canRiver = G.mode === 'take' && !!top;
   $('#wall').classList.toggle('click', canWall);
@@ -135,7 +112,7 @@ function render() {
 
   // 나
   const me = st.players[0];
-  $('#meName').innerHTML = whoHTML(0, '');
+  $('#meName').innerHTML = whoHTML(0);
   const mk = $('#myKans');
   mk.innerHTML = '';
   const placeTo = G.mode === 'out' && G.sel != null ? outActsFor(G.sel).filter((a) => a.type === 'place').map((a) => a.kan) : [];
@@ -157,7 +134,10 @@ function render() {
       if (G.sel === c.id) el.classList.add('sel');
       el.onclick = () => { G.sel = G.sel === c.id ? null : c.id; render(); };
     }
-    hand.appendChild(el);
+    const slot = document.createElement('span');
+    slot.className = 'slot';
+    slot.appendChild(el);
+    hand.appendChild(slot);
   });
   renderActs();
   renderLog();
@@ -171,12 +151,12 @@ function renderActs() {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = text;
-    if (cls) b.className = cls;
+    b.className = `tb ${cls}`.trim();
     if (tip) b.dataset.tip = tip;
     b.onclick = fn;
     box.appendChild(b);
   };
-  const hint = (t, tip = '') => { const s = document.createElement('span'); s.className = 'hint'; s.innerHTML = t; if (tip) s.dataset.tip = tip; box.appendChild(s); };
+  const hint = (t, desc = '') => { const s = document.createElement('span'); s.className = 'hint'; s.innerHTML = desc ? `<b>${t}</b> ${desc}` : t; box.appendChild(s); };
 
   if (G.mode === 'take') {
     hint('취', '패산에서 한 장 가져오거나, 점선 테두리의 남의 패를 탈한다. 탈은 패가 놓인 내 칸으로만');
@@ -273,7 +253,7 @@ function askSteal(cardId) {
   modal(`<h2>탈 ${cardText(x)}</h2><p class="sub">놓을 칸</p>` + uniq.map((a, i) => {
     const cs = me.kans[a.kan].concat([x], a.ids.map((id) => me.closed.find((c) => c.id === id)));
     return `<button type="button" class="opt" data-i="${i}">칸 ${a.kan + 1}: ${cardsHTML(cs)}</button>`;
-  }).join('') + '<div class="row"><button type="button" data-x>그만두기</button></div>', (el) => {
+  }).join('') + '<div class="row"><button type="button" class="tb" data-x>그만두기</button></div>', (el) => {
     el.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { closeModal(); doTake(uniq[+b.dataset.i]); }));
     el.querySelector('[data-x]').onclick = closeModal;
   });
@@ -352,7 +332,7 @@ function confirmRon(opt, card) {
     modal(`<h2>영화?</h2><p class="sub">${cardText(card)} · 화료할 수 있다</p>
       <div class="sets">${G.st.players[0].kans.map((k, i) => cardsHTML(k.concat(opt.add[i].map((id) => id === card.id ? card : G.st.players[0].closed.find((c) => c.id === id))))).join('')}</div>
       <p>${opt.ev.yaku.map((y) => y.name).join(' · ')} — ${opt.ev.total}점 × ${G.N - 1}</p>
-      <div class="row"><button type="button" class="primary" data-y>영화</button><button type="button" data-n>넘기기</button></div>`, (el) => {
+      <div class="row"><button type="button" class="tb primary" data-y>영화</button><button type="button" class="tb" data-n>넘기기</button></div>`, (el) => {
       el.querySelector('[data-y]').onclick = () => { closeModal(); res(true); };
       el.querySelector('[data-n]').onclick = () => { closeModal(); res(false); };
     });
@@ -386,14 +366,21 @@ async function step() {
 
 /* ── 국 · 판 ──────────────────────────────────────────────────────── */
 
+/** 처음 화면과 탁자를 바꾼다 */
+function show(playing) {
+  $('#start').hidden = playing;
+  $('#table').hidden = !playing;
+  document.body.classList.toggle('playing', playing);
+  scrollTo(0, 0);
+}
+
 function startMatch(N) {
   G.N = N;
   G.names = ['나', ...Array.from({ length: N - 1 }, (_, i) => `CPU ${i + 1}`)];
   G.scores = Array(N).fill(0);
   G.round = 0;
   G.firstDealer = Math.floor(Math.random() * N);
-  $('#start').hidden = true;
-  $('#table').hidden = false;
+  show(true);
   startRound();
 }
 
@@ -420,13 +407,13 @@ function endRound() {
   if (r.type === 'win') {
     const pl = st.players[r.p];
     html = `<h2>${G.names[r.p]} 화료</h2><p class="sub">${HOW[r.how]}${r.how === 'ron' ? ` · ${G.names[r.from]}에게서` : ''}</p>
-      <div class="sets">${pl.kans.map((k) => `<span class="kan sm full">${k.map((c) => cardEl(c, { sm: true }).outerHTML).join('')}</span>`).join('')}</div>
+      <div class="sets">${pl.kans.map((k) => cardsHTML(k, true)).join('')}</div>
       <ul class="toc">${r.ev.yaku.map((y) => `<li><span>${y.name} <small>${y.hanja}</small>${y.ex ? ' <small>배타역</small>' : ''}</span><i></i><span>${y.pts}</span></li>`).join('')}
       ${r.ev.exclusive ? '' : `<li><span>조 <small>${r.ev.sets.map((t) => E.SET_NAME[t]).join(' · ')}</small></span><i></i><span>${r.ev.setPts}</span></li>`}
       <li class="sum"><span>합계</span><i></i><span>${r.ev.total}점</span></li></ul>`;
   } else html = '<h2>유국</h2>';
   html += `<ul class="toc pay">${G.names.map((n, i) => `<li><span>${n}</span><i></i><span class="${pay[i] > 0 ? 'plus' : pay[i] < 0 ? 'minus' : ''}">${pay[i] > 0 ? '+' : pay[i] < 0 ? '−' : '±'}${Math.abs(pay[i])}</span><span class="tot">${num(G.scores[i])}</span></li>`).join('')}</ul>`;
-  html += `<div class="row"><button type="button" class="primary" data-next>${last ? '판 끝' : '다음 국'}</button></div>`;
+  html += `<div class="row"><button type="button" class="tb primary" data-next>${last ? '판 끝' : '다음 국'}</button></div>`;
   setTimeout(() => modal(html, (el) => {
     el.querySelector('[data-next]').onclick = () => {
       closeModal();
@@ -443,9 +430,9 @@ function showFinal() {
   const winners = order.filter((o) => o.s === top).map((o) => o.n);
   modal(`<h2>판 끝</h2><p class="sub">${winners.join(', ')} 승리</p>
     <ul class="toc">${order.map((o, i) => `<li><span>${i + 1}. ${o.n}</span><i></i><span>${num(o.s)}점</span></li>`).join('')}</ul>
-    <div class="row"><button type="button" class="primary" data-again>한 판 더</button><button type="button" data-menu>처음으로</button></div>`, (el) => {
+    <div class="row"><button type="button" class="tb primary" data-again>한 판 더</button><button type="button" class="tb" data-menu>처음으로</button></div>`, (el) => {
     el.querySelector('[data-again]').onclick = () => { closeModal(); startMatch(G.N); };
-    el.querySelector('[data-menu]').onclick = () => { closeModal(); $('#table').hidden = true; $('#start').hidden = false; $('#info').textContent = ''; };
+    el.querySelector('[data-menu]').onclick = () => { closeModal(); show(false); };
   });
 }
 
@@ -460,7 +447,9 @@ function closeModal() { $('#modal').hidden = true; }
 
 /* ── 시작 ─────────────────────────────────────────────────────────── */
 
-$('#wall .card').innerHTML = BACK_SVG;
+addDefs();
+drawPlate($('#plate'));
+document.querySelectorAll('#start [data-n]').forEach((b) => b.insertAdjacentHTML('afterbegin', seatsIcon(+b.dataset.n)));
 
 /* ── 풀이(툴팁): data-tip. 마우스는 올리면, 손가락은 길게 누르면 ── */
 const tipEl = document.createElement('div');
