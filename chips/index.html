@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="https://halv.kr/fonts/un/undotum.css?v=2">
 <link rel="stylesheet" href="../ilodici/fonts-sans/sans.css?v=13">
 <link rel="stylesheet" href="../ilodici/fonts-cyr/cyr.css?v=1">
-<link rel="stylesheet" href="../common.css?v=4">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="../common.css?v=5">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="mast">
@@ -34,10 +34,9 @@
 <section id="start" class="start">
   <div class="table plate" id="plate"></div>
   <h1 class="name">칩 <small>베팅</small></h1>
-  <p class="lead">패는 진짜로 치고, 칩은 여기서 센다.<br>전화기 하나를 가운데 두고<br>차례인 사람이 누른다.</p>
-  <p id="resume" hidden><button type="button" class="tb primary" id="resumeBtn">하던 판 이어 하기</button></p>
-  <form id="setup" autocomplete="off">
-    <div class="choose" role="radiogroup" aria-label="놀이">
+  <p id="resume" hidden><button type="button" class="tb" id="resumeBtn"></button></p>
+  <form id="setup">
+    <div class="seg" role="radiogroup" aria-label="놀이">
       <label><input type="radio" name="game" value="holdem"><span>홀덤</span></label>
       <label><input type="radio" name="game" value="seven"><span>세븐카드</span></label>
       <label><input type="radio" name="game" value="sutda"><span>섯다</span></label>
@@ -45,16 +44,12 @@
       <label><input type="radio" name="game" value="free"><span>직접</span></label>
     </div>
     <p id="about" aria-live="polite"></p>
-    <h2>사람 <small>시계 방향으로 앉은 순서대로. 첫 사람이 첫 선(딜러)</small></h2>
-    <ol id="names"></ol>
-    <button type="button" class="tb" id="addName">한 사람 더</button>
-    <h2>칩</h2>
-    <label class="field"><span>한 사람의 칩</span><i></i><input name="stack" inputmode="numeric" value="10,000"></label>
-    <div id="rules"></div>
-    <p class="err" id="setupErr" role="alert"></p>
-    <button type="submit" class="go">시작</button>
+    <div id="lines"></div>
+    <div class="pair"><button type="button" class="tb" id="namesBtn">이름 적기</button><button type="button" class="tb" id="rulesBtn">다른 규칙</button></div>
+    <div class="dock"><p class="err" id="setupErr" role="alert"></p><button type="submit" class="go">시작</button></div>
   </form>
-  <p id="install" hidden>홈 화면에 추가해 두면 앱처럼 열리고, 인터넷이 없어도 된다.</p>
+  <p class="lead">패는 진짜로 치고, 칩은 여기서 센다. 전화기 하나를 가운데 두고 차례인 사람이 누른다.</p>
+  <p class="lead" id="install" hidden>홈 화면에 추가해 두면 앱처럼 열리고, 인터넷이 없어도 된다.</p>
 </section>
 
 <main id="table" hidden>
@@ -65,6 +60,6 @@
 
 <div class="modal" id="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
 
-<script type="module" src="ui.js?v=3"></script>
+<script type="module" src="ui.js?v=4"></script>
 </body>
 </html>

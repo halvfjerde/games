@@ -70,7 +70,8 @@
 .card.pick { cursor: pointer; }
 .card.sel { transform: translateY(-.6rem); }
 .card.sel .face { stroke: var(--accent); stroke-width: 2.2; }
-.acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--s-5); min-height: 3.2rem; margin-top: var(--s-1); }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2); min-height: var(--hit); margin-top: var(--s-2); }
+.acts .tb { flex: 1 0 auto; max-width: 14rem; }
 .acts .hint { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; text-align: center; word-break: keep-all; }
 .acts .hint b { color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
 
@@ -91,3 +92,15 @@
 .ct .cs { display: inline-block; width: .62em; height: .62em; margin-left: .08em; vertical-align: .02em; fill: currentColor; --card: var(--bg); }
 
 [data-tip].lbl { cursor: help; }
+
+/* ══ 짧은 전화기: 상대와 패산을 줄여 내 패와 단추가 한 화면에 들게 ══ */
+@media (orientation: portrait) and (max-height: 600px) {
+  .opps { grid-template-columns: repeat(var(--seats, 3), minmax(0, 5.9rem)); padding-top: var(--s-2); }
+  .opp { gap: 3px; }
+  .backs { min-height: 0; margin: 0; }
+  .center { padding: var(--s-2) var(--s-3) 6px; }
+  .stack { width: 2.3rem; }
+  .me { padding-top: var(--s-1); }
+  .me .kans { margin-top: var(--s-1); }
+  .acts { margin-top: 6px; }
+}

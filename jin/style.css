@@ -28,27 +28,29 @@
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ══ 사람: 이름과 수 사이의 점선이 곧 지석이다. 놓은 만큼 돌이 점으로 바뀐다 ══ */
-.who { align-items: center; min-height: 2.6rem; }
+.who { align-items: center; min-height: var(--hit); }
 .who .nm svg { width: 1em; height: 1em; overflow: visible; }
-.tray { flex: 1; display: flex; align-items: center; gap: var(--s-3); min-width: 0; min-height: 2.6rem; font-size: var(--t-cap); color: var(--muted); }
+.tray { flex: 1; display: flex; align-items: center; gap: var(--s-3); min-width: 0; min-height: var(--hit); font-size: var(--t-cap); color: var(--muted); }
 .tray .stones { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; padding-left: var(--s-2); }
 .tray i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--stone-b-edge); background: var(--stone-b); }
 .tray.w i { border-color: var(--stone-w-edge); background: var(--stone-w); }
 .tray i.used { width: 3px; height: 3px; margin: 0 4px; border: 0; background: var(--rule); }
 @media (max-width: 374px) { .tray i { width: 8px; height: 8px; } .tray i.used { margin: 0 2.5px; } }
 .tray .num { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-button.tray .num { color: var(--accent); text-decoration: underline 1px color-mix(in srgb, var(--accent) 50%, transparent); text-underline-offset: .32em; text-decoration-skip-ink: none; }
-button.tray:hover .num { text-decoration-color: var(--accent); }
-button.tray.on .num { font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; text-decoration: underline 2px var(--accent); }
+/* 착할 수 있으면 지석이 단추가 된다 */
+button.tray .num { padding: .3rem .7rem; border: 1px solid var(--rule); border-radius: var(--round); color: var(--accent); }
+button.tray:active .num { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+button.tray.on .num { border-color: var(--accent); background: var(--accent); color: var(--bg); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
 button.tray.on i:not(.used) { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.7px var(--accent); }
 
 /* ══ 알림과 단추 ══ */
-.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 var(--s-2); min-height: 3.1em; color: var(--text); font-size: var(--t-m); line-height: 1.55; word-break: keep-all; }
+.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 var(--s-2); min-height: 3.1em; color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: keep-all; }
 .msg #msg { flex: 1; }
 .msg .warn { color: var(--red); }
 #info { color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); white-space: nowrap; text-align: right; }
 #info span { color: var(--red); }
-.acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-5); border-top: 1px solid var(--line); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.acts .tb { flex: 1 0 auto; }
 .log ol { columns: 12rem 2; column-gap: 2rem; }
 .log li { break-inside: avoid; }
 .log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }

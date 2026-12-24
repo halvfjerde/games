@@ -17,7 +17,10 @@ const G = {
   pay: null,      // 주고받기: 고르는 중인 것
   face: false,    // 차례인 사람 쪽으로 화면을 돌리는가
   flip: false,    // 지금 거꾸로 돌려져 있는가
+  lock: 0,        // 이때까지는 아래쪽 단추를 받지 않는다 (ms)
 };
+/* 한 사람이 두고 나면 같은 자리에 다음 사람의 단추가 온다. 두 번 눌려 남의 차례까지 넘기지 않도록 잠깐 쉰다 */
+const PAUSE = new URLSearchParams(location.search).has('fast') ? 0 : 450;
 
 /* ── 놀이마다 다른 말 ─────────────────────────────────────────────── */
 
@@ -43,8 +46,17 @@ function change(f) {
   G.add = 0;
   G.win = null;
   G.pay = null;
+  G.lock = performance.now() + PAUSE;
   save();
   render();
+  swap();
+}
+/** 자리가 바뀌었다는 표시 */
+function swap() {
+  const el = $('#panel');
+  el.classList.remove('swap');
+  void el.offsetWidth;
+  el.classList.add('swap');
 }
 function undo() {
   if (!G.hist.length) return;
@@ -78,8 +90,8 @@ function eventOf(i) {
   if (P.allIn(t, i)) return '<span class="allin">올인</span>';
   const last = h.log.filter((r) => r.i === i && r.street === h.street).pop();
   if (last) return actName(last.t);
-  if (h.street === 0 && i === h.sbAt) return '스몰 블라인드';
-  if (h.street === 0 && i === h.bbAt) return '빅 블라인드';
+  if (h.street === 0 && i === h.sbAt) return '스몰';
+  if (h.street === 0 && i === h.bbAt) return '빅';
   return '';
 }
 
@@ -120,6 +132,7 @@ function renderRing() {
   const shown = h && (h.phase !== 'over' || t.carry);
   s += `<div class="pot">${shown && heaped ? piles(heaped, ds) : ''}<span class="lbl">${lbl}</span>${shown ? `<b>${fmt(total)}</b>` : ''}${t.every ? '<span class="clock" id="clock"></span>' : ''}</div>`;
   $('#ring').innerHTML = s;
+  $('#ring').dataset.kind = t.kind;
   $('#ring').dataset.crowd = n > 7 ? 'many' : n > 4 ? 'some' : 'few';
   renderClock();
 }
@@ -167,9 +180,9 @@ function renderBet() {
   $('#panel').innerHTML = who(o.i, by ? `${fmt(p.stack - o.call - by)} 남음` : fmt(p.stack))
     + `<div class="tray">${ds.map((d, k) => `<button type="button" data-chip="${d}" aria-label="${fmt(d)} 얹기"${r && by < r.max && d <= r.max ? '' : ' disabled'}>${chipTop(k, d)}</button>`).join('')}</div>`
     + `<div class="quick">${r ? quicks(o).map(([k, label]) => `<button type="button" class="tb" data-by="${k}"${k === 'clear' && !by ? ' disabled' : ''}>${label}</button>`).join('') : ''}</div>`
-    + `<div class="do"><button type="button" data-act="fold">${W().fold}</button><button type="button" data-act="${o.call ? 'call' : 'check'}">${callTxt}</button>`
+    + `<div class="do"><button type="button" data-act="fold">${W().fold}</button><button type="button" data-act="${o.call ? 'call' : 'check'}"${can ? '' : ' class="set"'}>${callTxt}</button>`
     + `<button type="button" data-act="raise"${can ? ' class="set"' : ' disabled'}>${raiseTxt}</button></div>`
-    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p class="note">죽은 사람도 자기 자리를 눌러 다시 낄 수 있다.</p>` : leadable ? '<p class="note">먼저 할 사람이 따로 있으면 그 자리를 누른다.</p>' : '');
+    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p>죽은 사람도 자기 자리를 눌러 다시 낄 수 있다.</p>` : leadable ? '<p>먼저 할 사람이 따로 있으면 그 자리를 누른다.</p>' : '');
 }
 
 /** 승부: 팟마다 이긴 사람을 고른다. 앞의 팟에서 고른 사람은 다음 팟에도 미리 골라 둔다 */
@@ -181,8 +194,8 @@ function renderShow() {
   $('#panel').innerHTML = `<h2>누가 이겼나</h2><p>${runout ? '더 걸 칩이 없다. 남은 공유 카드를 모두 펼친 뒤 고른다. ' : ''}비겼으면 여럿을 고른다.</p>`
     + ps.map((p, k) => `<div class="potpick"><div class="who"><span class="nm">${ps.length === 1 ? '팟' : k ? `사이드 팟${ps.length > 2 ? ` ${k}` : ''}` : '메인 팟'}</span><span class="lead-dots"></span><span class="pt">${fmt(p.amount)}</span></div>`
       + `<div class="winners">${p.who.map((i) => `<button type="button" data-pot="${k}" data-win="${i}" aria-pressed="${G.win[k].set.includes(i)}"${p.who.length === 1 ? ' disabled' : ''}>${nm(i)}</button>`).join('')}</div></div>`).join('')
-    + `<button type="button" class="go" data-do="settle"${ok ? '' : ' disabled'}>팟 가져가기</button>`
-    + (t.game === 'holdem' ? '' : '<div class="quick again"><button type="button" class="tb" data-do="replay">남은 사람끼리 다시</button><button type="button" class="tb" data-do="carry">모두 다시, 팟은 넘긴다</button></div>');
+    + `<button type="button" class="go stay" data-do="settle"${ok ? '' : ' disabled'}>팟 가져가기</button>`
+    + (t.game === 'holdem' ? '' : '<div class="quick"><button type="button" class="tb" data-do="replay">남은 사람끼리 다시</button><button type="button" class="tb" data-do="carry">팟 넘기고 모두 다시</button></div>');
 }
 
 function pickWinner(k, i) {
@@ -205,8 +218,8 @@ function renderIdle() {
     + (!h ? `<p>자리를 누르면 이름과 칩, ${W().obj} 바꿀 수 있다.</p>` : h.drawn ? `<p>팟 ${fmt(t.carry)}은 다음 판으로 넘어간다.</p>` : '')
     + `<ul class="toc">${won.map((i) => `<li><span>${nm(i)}</span><i></i><span class="plus">+${fmt(h.won[i])}</span></li>`).join('')}`
     + `${broke.map((i) => `<li><span>${nm(i)} <small>칩 없음</small></span><i></i><button type="button" class="tb" data-rebuy="${i}">${fmt(t.start)} 더하기</button></li>`).join('')}</ul>`
-    + `<button type="button" class="go" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? '다음 판' : '시작'} · ${W().lead} ${nm(d)}` : '칩이 있는 사람이 둘은 있어야 한다'}</button>`
-    + `<div class="quick again"><button type="button" class="tb" data-do="side">따로 주고받기</button>${h ? '' : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">차례인 사람 쪽으로 화면 돌리기: ${G.face ? '켬' : '끔'}</button>`}</div>`;
+    + `<button type="button" class="go stay" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? '다음 판' : '시작'} · ${W().lead} ${nm(d)}` : '칩이 있는 사람이 둘은 있어야 한다'}</button>`
+    + `<div class="quick">${h ? '<button type="button" class="tb" data-do="side">따로 주고받기</button>' : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">차례인 사람 쪽으로 화면 돌리기: ${G.face ? '켬' : '끔'}</button>`}</div>`;
 }
 
 /**
@@ -227,11 +240,11 @@ function renderPay(el, done) {
   const sum = rest.reduce((a, i) => a + real[i], 0);
   el.innerHTML = `${done ? '<h2>따로 주고받기</h2>' : s.who == null ? '<h2>주고받기</h2>' : ''}
     <div class="winners">${here.map((i) => `<button type="button" data-p="who" data-i="${i}" aria-pressed="${s.who === i}">${nm(i)}</button>`).join('')}</div>
-    ${s.who == null ? '<p class="note">받거나 낼 한 사람을 고른다.</p>' : `
+    ${s.who == null ? '<p>받거나 낼 한 사람을 고른다.</p>' : `
     <div class="do two dir"><button type="button" data-p="dir" data-i="1"${s.dir > 0 ? ' class="set"' : ''}>받는다</button><button type="button" data-p="dir" data-i="-1"${s.dir < 0 ? ' class="set"' : ''}>낸다</button></div>
     <div class="who each"><span class="nm">한 사람당</span><span class="lead-dots"></span><span class="pt">${fmt(s.each)}</span><button type="button" class="tb" data-p="clear"${s.each ? '' : ' disabled'}>지우기</button></div>
     <div class="tray">${ds.map((d, k) => `<button type="button" data-p="chip" data-i="${d}" aria-label="${fmt(d)} 얹기">${chipTop(k, d)}</button>`).join('')}</div>
-    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} ${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : '뺌'}</button>${real[i] < want(i) ? '<small>있는 만큼</small>' : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
+    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} <b>${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : '뺌'}</b></button>${real[i] < want(i) ? '<small>있는 만큼</small>' : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
     <button type="button" class="go stay" data-p="ok"${sum ? '' : ' disabled'}>${sum ? `${nm(s.who)} ${s.dir > 0 ? '+' : '−'}${fmt(sum)}` : '칩을 얹는다'}</button>`}
     ${done ? '<div class="row"><button type="button" class="tb" data-x>닫기</button></div>' : ''}`;
   el.onclick = (e) => {
@@ -269,7 +282,7 @@ function renderPanel() {
 }
 
 function renderFoot() {
-  $('#foot').innerHTML = `<button type="button" class="tb" data-do="undo"${G.hist.length ? '' : ' disabled'}>무르기</button><button type="button" class="tb" data-do="log">기록</button><button type="button" class="tb" data-do="config">설정</button>`;
+  $('#foot').innerHTML = `<button type="button" data-do="undo"${G.hist.length ? '' : ' disabled'}>무르기</button><button type="button" data-do="log">기록</button><button type="button" data-do="config">설정</button>`;
 }
 /** 기록: 이번 판에 둔 것과 지난 판들 */
 function logModal() {
@@ -317,7 +330,7 @@ const DO = {
 
 $('#table').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b || b.disabled || !G.t) return;
+  if (!b || b.disabled || !G.t || (performance.now() < G.lock && b.closest('#panel'))) return;
   const d = b.dataset;
   buzz(d.act ? 20 : 8);
   if (d.do) DO[d.do]();
@@ -334,8 +347,11 @@ $('#table').addEventListener('click', (e) => {
 
 /* ── 창 ───────────────────────────────────────────────────────────── */
 
-function modal(html, bind) {
+/** top: 글자판이 올라오는 창이면 위에 붙인다 */
+function modal(html, bind, top = false) {
+  $('#modal').classList.toggle('top', top);
   $('#modalBox').innerHTML = html;
+  $('#modalBox').scrollTop = 0;
   $('#modal').hidden = false;
   const x = $('#modalBox [data-x]');
   if (x) x.onclick = closeModal;
@@ -346,6 +362,8 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 /** 수를 적는 칸은 벗어날 때 쉼표를 넣는다 */
 document.addEventListener('focusout', (e) => { if (e.target.matches('input[inputmode=numeric]')) e.target.value = fmt(parse(e.target.value)); });
+// 빅은 보통 스몰의 두 배
+$('#modal').addEventListener('change', (e) => { const bb = $('#modal [name=bb]'); if (e.target.name === 'sb' && bb) bb.value = fmt(parse(e.target.value) * 2); });
 document.addEventListener('focusin', (e) => { if (e.target.matches('input[inputmode=numeric]')) e.target.select(); });
 
 const field = (label, name, value, numeric = true) => `<label class="field"><span>${label}</span><i></i><input name="${name}" value="${numeric ? fmt(value) : esc(value)}"${numeric ? ' inputmode="numeric"' : ' maxlength="12"'}></label>`;
@@ -355,26 +373,26 @@ function seatModal(i) {
   const t = G.t, p = t.players[i];
   const playing = !idle() && P.live(t, i);
   const act = (k, label) => `<button type="button" class="tb" data-k="${k}">${label}</button>`;
+  const more = P.canRebuy(t, i) ? [t.start / 2, t.start, t.start * 2].map((x) => Math.round(x)) : [];
   modal(`<h2>${esc(p.name)}</h2><p class="sub">칩 ${fmt(p.stack)}</p>
     ${field('이름', 'name', p.name, false)}
-    ${P.canRebuy(t, i) ? field('더할 칩', 'amount', t.start) : ''}
-    <div class="acts">${P.canRebuy(t, i) ? act('rebuy', '칩 더하기') : ''}${P.canLead(t, i) ? act('lead', '이 사람부터 베팅') : ''}${P.canRejoin(t, i) ? act('rejoin', `${fmt(P.rejoinCost(t))} 내고 다시 낀다`) : ''}
+    ${more.length ? `<h3>칩 더하기</h3><div class="quick">${more.map((x) => `<button type="button" class="tb" data-add="${x}">+${fmt(x)}</button>`).join('')}</div>` : ''}
+    <div class="acts">${P.canLead(t, i) ? act('lead', '이 사람부터 베팅') : ''}${P.canRejoin(t, i) ? act('rejoin', `${fmt(P.rejoinCost(t))} 내고 다시 낀다`) : ''}
       ${t.kind === 'pot' && idle() && !p.away && p.stack && P.dealerNext(t) !== i ? act('dealer', `다음 판의 ${W().to}`) : ''}
       ${playing ? '' : act('away', p.away ? '돌아왔다' : '자리를 비운다')}</div>
     ${playing ? '<p>판이 도는 동안에는 칩을 더하거나 자리를 비울 수 없다.</p>' : ''}
     <div class="row"><button type="button" class="tb primary" data-x>닫기</button></div>`, (el) => {
     // 이름은 칸을 벗어나면 바로 바뀐다 (무르기에는 들지 않는다)
     el.querySelector('[name=name]').onchange = (e) => { p.name = e.target.value.trim() || p.name; save(); render(); };
+    el.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => { closeModal(); change((x) => P.rebuy(x, i, +b.dataset.add)); }));
     el.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
-      const amount = P.canRebuy(t, i) ? parse(val(el, 'amount')) : 0;
       closeModal();
-      if (b.dataset.k === 'rebuy' && !amount) return;
       change((x) => ({
-        rebuy: () => P.rebuy(x, i, amount), lead: () => P.lead(x, i), rejoin: () => P.rejoin(x, i),
+        lead: () => P.lead(x, i), rejoin: () => P.rejoin(x, i),
         dealer: () => { x.nextDealer = i; }, away: () => { x.players[i].away = !x.players[i].away; },
       }[b.dataset.k]()));
     }));
-  });
+  }, true);
 }
 
 /* ── 규칙을 적는 칸: 처음 화면과 설정이 함께 쓴다 ─────────────────── */
@@ -412,7 +430,7 @@ function configModal() {
     ${t.players.length < 10 ? field('새로 앉는 사람', 'join', '', false) : ''}
     ${t.kind === 'pot' ? pick('차례인 사람 쪽으로 화면을', 'face', G.face ? 1 : 0, [[0, '그대로'], [1, '돌린다']]) : ''}
     <p class="err"></p>
-    <div class="row"><button type="button" class="tb primary" data-ok>바꾸기</button><button type="button" class="tb" data-x>닫기</button></div>
+    <div class="row"><button type="button" class="tb" data-x>닫기</button><button type="button" class="tb primary" data-ok>바꾸기</button></div>
     <div class="acts"><button type="button" class="tb" data-end>이 탁자를 끝낸다</button></div>`, (el) => {
     el.querySelector('[data-ok]').onclick = () => {
       const nx = readRules(el, cur);
@@ -428,7 +446,7 @@ function configModal() {
       });
     };
     el.querySelector('[data-end]').onclick = () => settleModal(true);
-  });
+  }, true);
 }
 
 /** 누가 누구에게 얼마: 가장 많이 잃은 사람부터 가장 많이 딴 사람에게. 되도록 적은 번으로 */
@@ -457,7 +475,7 @@ function settleModal(end = false) {
     <ul class="toc">${rows.map((r) => { const d = r.now - r.buyin; return `<li><span>${r.name} <small>${fmt(r.buyin)} → ${fmt(r.now)}</small></span><i></i><span class="${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}</span></li>`; }).join('')}</ul>
     ${pays.length ? `<h3>주고받을 것</h3><ul class="toc">${pays.map((x) => `<li><span>${x.from} → ${x.to}</span><i></i><span>${fmt(x.amount)}</span></li>`).join('')}</ul>
     <div class="acts"><button type="button" class="tb" data-send>정산 보내기</button></div>` : ''}
-    <div class="row">${end ? '<button type="button" class="tb primary" data-end>끝내기</button><button type="button" class="tb" data-x>그만두기</button>' : '<button type="button" class="tb primary" data-x>닫기</button>'}</div>`, (el) => {
+    <div class="row">${end ? '<button type="button" class="tb" data-x>그만두기</button><button type="button" class="tb primary" data-end>끝내기</button>' : '<button type="button" class="tb primary" data-x>닫기</button>'}</div>`, (el) => {
     const send = el.querySelector('[data-send]');
     if (send) send.onclick = async () => {
       const sign = (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}`;
@@ -475,45 +493,93 @@ $('#settleBtn').onclick = () => settleModal();
 
 /* ── 처음 화면 ────────────────────────────────────────────────────── */
 
-const names = store.get('chips.names') || ['', '', '', ''];
-const rows = () => [...document.querySelectorAll('#names input')].map((x) => x.value);
-function renderNames(list) {
-  $('#names').innerHTML = list.map((n, i) => `<li><input value="${esc(n)}" placeholder="${i + 1}번" maxlength="12" aria-label="${i + 1}번째 사람">${list.length > 2 ? `<button type="button" class="rm" data-i="${i}">빼기</button>` : ''}</li>`).join('');
-  $('#addName').hidden = list.length >= 10;
-}
-$('#names').onclick = (e) => { const b = e.target.closest('.rm'); if (b) renderNames(rows().filter((_, i) => i !== +b.dataset.i)); };
-$('#addName').onclick = () => { renderNames([...rows(), '']); $('#names li:last-child input').focus(); };
-
-const form = $('#setup');
-const gameOf = () => form.querySelector('[name=game]:checked').value;
+/* 늘 쓰는 것은 −·+ 로 고르고, 글자판이 필요한 것(이름, 드문 규칙)만 창에서 적는다 */
 const ABOUT = {
   holdem: '블라인드를 내고 네 번 베팅한다.', seven: '앤티를 내고, 몇 번 베팅할지는 그때그때 정한다.',
-  sutda: '앤티를 내고 선부터 베팅한다. 구사로 비기면 팟을 두고 다시 친다. 땡값은 따로 주고받는다.',
-  gostop: '팟 없이, 판이 끝나면 이긴 사람에게 저마다 낸다. 박은 ×2, ×4.', free: '무엇이든. 규칙을 직접 정한다.',
+  sutda: '앤티를 내고 선부터 베팅한다. 구사면 팟을 두고 다시.',
+  gostop: '팟 없이, 판이 끝나면 이긴 사람에게 저마다 낸다.', free: '무엇이든. 다른 규칙에서 직접 정한다.',
 };
-/** 고른 놀이의 규칙을 칸에 채운다 */
-function fillRules(kind) {
-  const game = gameOf(), r = { ...P.RULES, ...P.PRESETS[game], ...(kind ? { kind } : {}) };
-  form.dataset.kind = r.kind;
-  $('#about').textContent = ABOUT[game];
-  $('#rules').innerHTML = (game === 'free' ? pick('칩은', 'kind', r.kind, [['pot', '팟에 모은다'], ['pay', '사람끼리 주고받는다']]) : '') + rulesHTML(game, r);
+const STACKS = [1000, 2000, 3000, 5000, 10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000];
+const BETS = [1, 5, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+
+const was = store.get('chips.setup') || {};
+const S = { game: GAME[was.game] ? was.game : 'holdem', n: 4, stack: 10000, rules: null, ...was, names: Array.from({ length: 10 }, (_, i) => (store.get('chips.names') || [])[i] || '') };
+const preset = (game) => ({ ...P.RULES, ...P.PRESETS[game] });
+if (!S.rules) S.rules = preset(S.game);
+const keepSetup = () => { store.set('chips.setup', { game: S.game, n: S.n, stack: S.stack, rules: S.rules }); store.set('chips.names', S.names); };
+
+/** 사다리에서 다음 값. 끝이면 그대로 */
+const rung = (list, v, d) => (d > 0 ? list.find((x) => x > v) : list.filter((x) => x < v).pop()) ?? v;
+/** 한 줄에 하나: [이름, 보이는 값, 바꾸기(방향) → 바뀌었는가] */
+function lines() {
+  const r = S.rules;
+  const set = (o, k, v) => { const moved = o[k] !== v; o[k] = v; return moved; };
+  const out = {
+    n: ['사람', `${S.n}명`, (d) => set(S, 'n', Math.min(10, Math.max(2, S.n + d)))],
+    stack: ['한 사람의 칩', fmt(S.stack), (d) => set(S, 'stack', rung(STACKS, S.stack, d))],
+  };
+  if (r.kind === 'pay') out.min = ['가장 작은 칩', fmt(r.min), (d) => set(r, 'min', rung(BETS, r.min, d))];
+  else if (S.game === 'holdem') out.sb = ['블라인드', `${fmt(r.sb)} / ${fmt(r.bb)}`, (d) => { const m = set(r, 'sb', rung(BETS, r.sb, d)); r.bb = r.min = r.sb * 2; return m; }];
+  else out.ante = ['앤티', fmt(r.ante), (d) => { const m = set(r, 'ante', rung(S.game === 'free' ? [0, ...BETS] : BETS, r.ante, d)); if (S.game !== 'free') r.min = r.ante; return m; }];
+  return out;
 }
-form.addEventListener('change', (e) => {
-  if (e.target.name === 'game') fillRules();
-  if (e.target.name === 'kind') fillRules(e.target.value);
-  if (e.target.name === 'sb') form.bb.value = fmt(parse(form.sb.value) * 2);   // 빅은 보통 스몰의 두 배
-});
-form.onsubmit = (e) => {
+function renderSetup() {
+  document.querySelector(`[name=game][value=${S.game}]`).checked = true;
+  $('#about').textContent = ABOUT[S.game];
+  $('#lines').innerHTML = Object.entries(lines()).map(([k, [label, value]]) => `<div class="line"><span>${label}</span><i></i><span class="step">`
+    + `<button type="button" data-k="${k}" data-d="-1" aria-label="${label} 줄이기">−</button><output>${value}</output><button type="button" data-k="${k}" data-d="1" aria-label="${label} 늘리기">+</button></span></div>`).join('');
+  $('#setupErr').textContent = '';
+  const saved = store.get(KEY);
+  $('#resume').hidden = !saved;
+  if (saved) $('#resumeBtn').textContent = `하던 판 이어 하기 · ${GAME[saved.t.game]} ${saved.t.players.length}명 ${saved.t.hands}판`;
+}
+$('#lines').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { k, d } = b.dataset;
+  if (!lines()[k][2](+d)) return;
+  buzz(8);
+  keepSetup();
+  // 값만 바꾼다: 단추를 새로 그리면 이어서 누를 때 놓친다
+  b.closest('.step').querySelector('output').textContent = lines()[k][1];
+};
+$('#setup').addEventListener('change', (e) => { if (e.target.name === 'game') { S.game = e.target.value; S.rules = preset(S.game); keepSetup(); renderSetup(); } });
+
+$('#namesBtn').onclick = () => modal(`<h2>이름</h2><p class="sub">시계 방향으로 앉은 순서대로. 첫 사람이 첫 선(딜러)</p>
+  <ol id="namesList">${S.names.slice(0, S.n).map((n, i) => `<li><input value="${esc(n)}" placeholder="${i + 1}번" maxlength="12" enterkeyhint="${i < S.n - 1 ? 'next' : 'done'}" autocomplete="off" aria-label="${i + 1}번째 사람"></li>`).join('')}</ol>
+  <div class="row"><button type="button" class="tb primary" data-x>완료</button></div>`, (el) => {
+  const ins = [...el.querySelectorAll('input')];
+  ins.forEach((x, i) => {
+    x.oninput = () => { S.names[i] = x.value.trim(); keepSetup(); };
+    x.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (ins[i + 1]) ins[i + 1].focus(); else { x.blur(); closeModal(); } } };
+  });
+}, true);
+
+function rulesModal(kind) {
+  const r = kind ? { ...preset(S.game), kind } : S.rules;
+  modal(`<h2>${GAME[S.game]}${S.game === 'free' ? '' : '의'} 규칙</h2>
+    ${S.game === 'free' ? pick('칩은', 'kind', r.kind, [['pot', '팟에 모은다'], ['pay', '사람끼리 주고받는다']]) : ''}
+    ${field('한 사람의 칩', 'stack', S.stack)}${rulesHTML(S.game, r)}
+    <p class="err"></p>
+    <div class="row"><button type="button" class="tb" data-reset>기본값으로</button><button type="button" class="tb primary" data-ok>완료</button></div>`, (el) => {
+    const k = el.querySelector('[name=kind]');
+    if (k) k.onchange = () => rulesModal(k.value);
+    el.querySelector('[data-reset]').onclick = () => { S.rules = preset(S.game); S.stack = 10000; keepSetup(); renderSetup(); rulesModal(); };
+    el.querySelector('[data-ok]').onclick = () => {
+      const nx = readRules(el, r);
+      if (nx.bad) { el.querySelector('.err').textContent = nx.bad; return; }
+      S.rules = nx;
+      S.stack = parse(val(el, 'stack')) || S.stack;
+      keepSetup(); closeModal(); renderSetup();
+    };
+  }, true);
+}
+$('#rulesBtn').onclick = () => rulesModal();
+
+$('#setup').onsubmit = (e) => {
   e.preventDefault();
-  const game = gameOf();
-  const r = readRules(form, { ...P.RULES, ...P.PRESETS[game], kind: form.dataset.kind });
-  const stack = parse(form.stack.value);
-  const bad = r.bad || (stack < Math.max(r.min, r.ante) ? '한 사람의 칩이 첫 베팅보다 적다.' : '');
-  $('#setupErr').textContent = bad;
-  if (bad) return;
-  store.set('chips.names', rows());
-  store.set('chips.game', game);
-  Object.assign(G, { t: P.newTable({ game, ...r, stack, names: rows().map((n, i) => n.trim() || `${i + 1}번`) }), hist: [], next: null, add: 0, win: null, pay: null });
+  if (S.stack < Math.max(S.rules.min, S.rules.ante)) { $('#setupErr').textContent = '한 사람의 칩이 첫 베팅보다 적다.'; return; }
+  Object.assign(G, { t: P.newTable({ game: S.game, ...S.rules, stack: S.stack, names: S.names.slice(0, S.n).map((n, i) => n || `${i + 1}번`) }), hist: [], next: null, add: 0, win: null, pay: null });
   save();
   show(true);
 };
@@ -529,18 +595,14 @@ function show(playing) {
   $('#start').hidden = playing;
   $('#table').hidden = !playing;
   document.body.classList.toggle('playing', playing);
-  $('#resume').hidden = !store.get(KEY);
-  if (playing) { awake(); render(); } else { G.flip = false; document.body.classList.remove('flip'); }
+  if (playing) { awake(); render(); } else { G.flip = false; document.body.classList.remove('flip'); renderSetup(); }
   if (!playing && lock) { lock.release().catch(() => {}); lock = null; }
   scrollTo(0, 0);
 }
 $('#resumeBtn').onclick = () => { Object.assign(G, store.get(KEY), { add: 0, win: null, pay: null }); P.upgrade(G.t); show(true); };
 
 drawPlate($('#plate'));
-renderNames(names);
-(form.querySelector(`[name=game][value=${store.get('chips.game') || 'holdem'}]`) || form.querySelector('[name=game]')).checked = true;
-fillRules();
-$('#resume').hidden = !store.get(KEY);
+renderSetup();
 G.face = !!store.get('chips.face');
 
 /* ── 앱처럼: 한 번 열어 두면 인터넷 없이도 돈다 (sw.js) ─────────────── */
