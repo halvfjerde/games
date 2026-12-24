@@ -38,7 +38,7 @@
 @media (max-width: 374px) { .tray i { width: 8px; height: 8px; } .tray i.used { margin: 0 2.5px; } }
 .tray .num { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 /* 착할 수 있으면 지석이 단추가 된다 */
-button.tray .num { padding: .3rem .7rem; border: 1px solid var(--rule); border-radius: var(--round); color: var(--accent); }
+button.tray .num { padding: .3rem .7rem; border: 1px solid var(--edge); border-radius: var(--round); }
 button.tray:active .num { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
 button.tray.on .num { border-color: var(--accent); background: var(--accent); color: var(--bg); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
 button.tray.on i:not(.used) { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.7px var(--accent); }

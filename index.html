@@ -13,12 +13,12 @@
 <link rel="stylesheet" href="ilodici/fonts-sans/sans.css?v=13">
 <link rel="stylesheet" href="ilodici/fonts-cyr/cyr.css?v=1">
 <script type="text/javascript" src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
-<link rel="stylesheet" href="common.css?v=5">
+<link rel="stylesheet" href="common.css?v=6">
 <style>
 /* 목록: 게임마다 표지 하나와, 그 아래 目次 한 줄 (이름 …… 인원) */
-.head { display: flex; align-items: baseline; gap: var(--s-3); padding: var(--s-6) 0 var(--s-4); }
-.head h1 { margin: 0; font-family: var(--gothic-b); font-size: var(--t-title); font-weight: 700; font-synthesis: none; line-height: 1.2; }
-.head p { margin: 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); }
+/* 柱: 이름은 왼쪽, 돌아갈 곳은 오른쪽 */
+.mast { grid-template-columns: 1fr auto; margin-bottom: var(--s-5); }
+body:not(.playing) .mast .run { visibility: visible; margin: 0; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); }
 .game { --accent: oklch(var(--accent-l) var(--accent-c) var(--h)); }   /* :root 에서 셈한 값 대신 게임의 색상으로 다시 */
 .game a { display: block; color: inherit; }
@@ -30,9 +30,9 @@
 </head>
 <body>
 
-<header class="head">
-  <h1>遊戲</h1>
-  <p>게임</p>
+<header class="mast">
+  <h1 class="run">遊戲</h1>
+  <a href="https://halv.kr/">halv.kr</a>
 </header>
 
 <ol class="games">
