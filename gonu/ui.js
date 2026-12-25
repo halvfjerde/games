@@ -1,0 +1,56 @@
+/* 고누 — 화면. 진행은 ../duel.js. 고르기는 (옮길 말) → 갈 곳 → 꼰이면 떼어 낼 말 */
+import * as E from './engine.js';
+import { duel } from '../duel.js';
+import { $, rules, stone } from '../kit.js';
+import { drawPlate } from './plate.js';
+
+const MID = 200, S = [164, 109, 54];
+const DX = [-1, 0, 1, 1, 1, 0, -1, -1], DY = [-1, -1, -1, 0, 1, 1, 1, 0];
+const xy = (i) => [MID + DX[i & 7] * S[i >> 3], MID + DY[i & 7] * S[i >> 3]];
+
+drawPlate($('#plate'));
+rules(`<ul>
+  <li>놓기: 말 열둘씩을 번갈아 교차점에 하나씩 놓는다.</li>
+  <li>선 위에 내 말 셋이 나란하면 「꼰」이다. 상대의 말 하나를 골라 떼어 낸다.</li>
+  <li>놓는 동안 떼어 낸 자리에는 표를 해 두고, 아무도 놓지 못한다.</li>
+  <li>옮기기: 다 놓았으면 표를 치우고, 선을 따라 한 칸씩 옮긴다. 꼰이 될 때마다 떼어 낸다.</li>
+  <li>상대의 말이 둘만 남거나 옮길 말이 없으면 이긴다. ${E.QUIET}수 동안 떼지 못하면 비긴다.</li>
+</ul>`);
+
+window.gonu = duel({
+  id: 'gonu',
+  names: { 1: '흑', '-1': '백' },
+  ai: new URL('./ai.js', import.meta.url).href,
+  levels: ['쉬움', '보통', '어려움'],
+  setup: E.newGame, clone: E.clone, play: E.play,
+  size: [400, 400], cell: 50, ring: 20,
+  points: () => Array.from({ length: 24 }, (_, i) => xy(i)),
+  grid(_, P) {
+    const l = (a, b) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`;
+    let s = '';
+    for (const d of S) s += `<rect class="edge" x="${MID - d}" y="${MID - d}" width="${2 * d}" height="${2 * d}"/>`;
+    for (let k = 0; k < 8; k++) s += l(k, 16 + k);
+    return s + P.map(([x, y]) => `<circle class="node" cx="${x}" cy="${y}" r="3.4"/>`).join('');
+  },
+  icon: (s) => stone(s),
+  piece: (st, i) => (st.b[i] ? stone(st.b[i], 16.5) : st.x[i] ? '<path class="x" d="M-7 -7L7 7M7 -7L-7 7"/>' : ''),
+  targets(st, sel) {
+    if (sel && sel.to != null) return [...(sel.from < 24 ? [{ i: sel.from, k: 'sel' }] : []), { i: sel.to, k: 'sel' }, ...cells((i) => st.b[i] === -st.turn).map((i) => ({ i, k: 'hit' }))];
+    if (sel) return [{ i: sel.from, k: 'sel' }, ...E.steps(st).filter(([f]) => f === sel.from).map(([, i]) => ({ i, k: 'to' }))];
+    return [];
+  },
+  tap(st, sel, i) {
+    const go = (from) => {
+      if (E.mills(st.b, from, i, st.turn) && cells((c) => st.b[c] === -st.turn).length) return { sel: { from, to: i } };   // 꼰: 떼어 낼 말을 고른다
+      return { move: E.enc(from, i) };
+    };
+    if (sel && sel.to != null) return st.b[i] === -st.turn ? { move: E.enc(sel.from, sel.to, i) } : {};
+    if (st.putting) return !st.b[i] && !st.x[i] ? go(E.HAND) : {};
+    if (sel && E.ADJ[sel.from].includes(i) && !st.b[i]) return go(sel.from);
+    return st.b[i] === st.turn && !(sel && sel.from === i) ? { sel: { from: i } } : {};
+  },
+  who: (st, s) => (st.putting ? `<span class="hand ${s > 0 ? 'b' : 'w'}" aria-hidden="true">${'<i></i>'.repeat(st.hand[s > 0 ? 0 : 1])}</span>` : '') + `<span class="pt">${E.pieces(st.b, s)}<small>판 위</small></span>`,
+  msg: (st, sel) => (sel && sel.to != null ? '꼰이다. 떼어 낼 말을 고른다' : st.putting ? '' : sel ? '선을 따라 한 칸' : ''),
+  log: (r) => `${r.from < 24 ? `${E.coord(r.from)}–` : ''}${E.coord(r.to)}${r.cap < 24 ? ` ×${E.coord(r.cap)}` : ''}`,
+});
+function cells(ok) { const out = []; for (let i = 0; i < 24; i++) if (ok(i)) out.push(i); return out; }

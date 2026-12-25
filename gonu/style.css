@@ -1,0 +1,7 @@
+/* 고누 — 말밭과, 떼어 낸 자리의 표 */
+.board .x { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.board .node { fill: var(--grid); }
+/* 손에 남은 말: 이름과 수 사이의 점선 자리에 */
+.hand { flex: 0 1 auto; display: flex; align-items: center; gap: 3px; min-width: 0; }
+.hand i { flex: none; width: 9px; height: 9px; border: 1px solid var(--stone-b-edge); border-radius: 50%; background: var(--stone-b); }
+.hand.w i { border-color: var(--stone-w-edge); background: var(--stone-w); }

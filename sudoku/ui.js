@@ -1,0 +1,68 @@
+/* 스도쿠 — 화면. 칸을 고르고 수를 누른다. 글자판으로도 된다 */
+import * as E from './engine.js';
+import { solo, mmss } from '../solo.js';
+import { $, $$, rules, buttons } from '../kit.js';
+import { drawPlate } from './plate.js';
+
+drawPlate($('#plate'));
+rules(`<ul>
+  <li>가로줄, 세로줄, 굵은 네모마다 1부터 9까지 한 번씩만 들어가게 채운다.</li>
+  <li>답은 하나뿐이다. 쉬움과 보통은 한 칸씩만 따져도 풀리고, 어려움은 두 칸을 함께 보아야 풀리는 곳이 있다.</li>
+  <li>「메모」를 켜 두면 들어갈 만한 수를 작게 적는다. 수를 넣으면 같은 줄과 네모의 메모는 저절로 지워진다.</li>
+  <li>겹친 수는 붉게 보인다.</li>
+</ul>`);
+
+const NAMES = { 0: '쉬움', 1: '보통', 2: '어려움' };
+const G = { st: null, at: -1, memo: false, hist: [] };
+const S = solo({ id: 'sudoku', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: NAMES });
+const grid = $('#grid');
+grid.innerHTML = Array.from({ length: 81 }, (_, i) => `<i data-i="${i}" role="gridcell"></i>`).join('');
+$('#pad').innerHTML = Array.from({ length: 9 }, (_, k) => `<button type="button" data-n="${k + 1}">${k + 1}<small></small></button>`).join('');
+
+function open(st, level, sec) { G.hist = []; G.at = -1; G.memo = false; G.st = S.open(level, st, sec); $('#level').textContent = NAMES[level]; S.run(true); render(); }
+function begin(level) { const { given, answer } = E.make(+level); open({ given, answer, v: given.slice(), memo: Array(81).fill(0) }, level, 0); }
+function resume(st, level, sec) { open(st, level, sec); }
+
+function render() {
+  const { given, v, memo } = G.st, at = G.at, cur = at >= 0 ? v[at] : 0;
+  const clash = v.map((n, i) => n && E.PEERS[i].some((j) => v[j] === n));
+  const near = at >= 0 ? new Set(E.PEERS[at]) : new Set();
+  [...grid.children].forEach((el, i) => {
+    el.className = [given[i] ? 'given' : '', i === at ? 'at' : near.has(i) ? 'near' : '', cur && v[i] === cur && i !== at ? 'same' : '', clash[i] ? 'clash' : ''].join(' ');
+    el.innerHTML = v[i] ? v[i] : memo[i] ? `<span>${Array.from({ length: 9 }, (_, k) => `<b>${memo[i] >> k & 1 ? k + 1 : ''}</b>`).join('')}</span>` : '';
+  });
+  const left = (n) => 9 - v.filter((x) => x === n).length;
+  $$('#pad button').forEach((b) => { const n = left(+b.dataset.n); b.disabled = n <= 0; $('small', b).textContent = n > 0 ? n : ''; });
+  $('#pad').classList.toggle('memo', G.memo);
+  buttons($('#bar'), [
+    ['무르기', undo, { off: !G.hist.length }],
+    ['지우기', () => put(0), { off: at < 0 || !!given[at] || (!v[at] && !memo[at]) }],
+    ['메모', () => { G.memo = !G.memo; render(); }, { on: G.memo, tip: '들어갈 만한 수를 작게 적는다' }],
+    ['새 판', S.menu],
+  ]);
+}
+function put(n) {
+  const st = G.st, i = G.at;
+  if (i < 0 || st.given[i] || (n === 0 && !st.v[i] && !st.memo[i])) return;
+  G.hist.push([st.v.slice(), st.memo.slice()]);
+  if (n && G.memo) { if (st.v[i]) { G.hist.pop(); return; } st.memo[i] ^= 1 << (n - 1); } else {
+    st.v[i] = st.v[i] === n ? 0 : n;
+    st.memo[i] = 0;
+    if (st.v[i]) for (const j of E.PEERS[i]) st.memo[j] &= ~(1 << (n - 1));
+  }
+  render();
+  if (st.v.every((x, k) => x === st.answer[k])) { G.at = -1; G.hist = []; render(); S.done(true, { title: '다 풀었다' }); } else S.keep(st);
+}
+function undo() { if (!G.hist.length) return; [G.st.v, G.st.memo] = G.hist.pop(); S.keep(G.st); render(); }
+
+grid.addEventListener('pointerdown', (e) => { const el = e.target.closest('[data-i]'); if (!el) return; G.at = +el.dataset.i === G.at ? -1 : +el.dataset.i; render(); });
+$('#pad').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) put(+b.dataset.n); });
+document.addEventListener('keydown', (e) => {
+  if (!document.body.classList.contains('playing') || !$('#modal').hidden || e.metaKey || e.ctrlKey) return;
+  const step = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (step) { G.at = G.at < 0 ? 40 : (G.at + step + 81) % 81; render(); e.preventDefault(); } else if (e.key >= '1' && e.key <= '9') put(+e.key);
+  else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') put(0);
+  else if (e.key === 'm' || e.key === 'ㅡ' || e.key === ' ') { G.memo = !G.memo; render(); e.preventDefault(); }
+});
+
+window.sudoku = Object.assign(G, { put });

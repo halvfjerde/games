@@ -1,0 +1,28 @@
+/* 스도쿠 — 판은 탁자 폭에 맞추고, 수판은 한 줄 아홉 */
+#table { max-width: min(100%, 34rem, max(20rem, calc(100vh - 17rem))); margin: 0 auto; }
+@media (max-width: 41.99rem) { #table { max-width: none; } }
+#table > .table { padding: var(--s-2); container-type: inline-size; }
+#grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border: 2px solid var(--grid); background: var(--bg); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#grid i { display: grid; place-items: center; aspect-ratio: 1; border: solid var(--edge); border-width: 0 1px 1px 0; color: var(--accent); cursor: pointer; line-height: 1;
+  font-family: var(--gothic); font-style: normal; font-size: min(1.7rem, 6.4cqw); font-variant-numeric: lining-nums; }
+#grid i:nth-child(3n) { border-right: 1.5px solid var(--grid); }
+#grid i:nth-child(9n) { border-right: 0; }
+#grid i:nth-child(n + 19):nth-child(-n + 27), #grid i:nth-child(n + 46):nth-child(-n + 54) { border-bottom: 1.5px solid var(--grid); }
+#grid i:nth-child(n + 73) { border-bottom: 0; }
+#grid .given { color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
+#grid .near { background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
+#grid .same { background: color-mix(in srgb, var(--accent) 24%, var(--bg)); }
+#grid .at { background: var(--accent); color: var(--bg); }
+#grid .clash { color: var(--red); }
+#grid .at.clash { background: var(--red); color: var(--bg); }
+#grid span { display: grid; grid-template-columns: repeat(3, 1fr); width: 88%; height: 88%; color: var(--muted); font-size: min(.72rem, 2.7cqw); }
+#grid .at span { color: inherit; }
+#grid b { display: grid; place-items: center; font-weight: 400; }
+#pad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-top: var(--s-3); }
+#pad button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 3.5rem; border: 1px solid var(--edge); border-radius: var(--round); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: 1.35rem; line-height: 1; font-variant-numeric: lining-nums; touch-action: manipulation; }
+#pad button:hover { border-color: var(--accent); color: var(--accent); }
+#pad button:active { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+#pad button:disabled { border-color: var(--line); color: var(--line); cursor: default; }
+#pad small { min-height: 1em; color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: var(--t-xs); }
+/* 메모를 켠 동안은 수판의 수도 작게 */
+#pad.memo button { border-style: dashed; font-family: var(--gothic); font-weight: 400; font-size: 1.05rem; }

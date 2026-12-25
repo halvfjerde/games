@@ -1,12 +1,9 @@
 /* 진 — 화면. 사람이 맡은 편을 아래에 둔다 (둘이서는 흑이 아래) */
 import * as E from './engine.js';
-import * as AI from './ai.js';
 import { stoneSVG, R } from './stones.js';
-import { drawPlate, sideIcon } from './plate.js';
+import { drawPlate } from './plate.js';
+import { $, FAST, wait, show, starts, modal, closeModal, tsReload, sideIcon, thinker } from '../kit.js';
 
-const $ = (s) => document.querySelector(s);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const FAST = new URLSearchParams(location.search).has('fast');
 const THINK = FAST ? 60 : 800;      // CPU 가 생각하는 시간
 const MIN_CPU = FAST ? 0 : 450;     // 너무 빨리 두면 무엇을 두었는지 놓치므로
 
@@ -75,6 +72,7 @@ function buildBoard() {
     const [x, y] = pos(i);
     s += `<rect class="hit" data-i="${i}" x="${x - CELL / 2}" y="${y - CELL / 2}" width="${CELL}" height="${CELL}"><title>${E.coord(i)}</title></rect>`;
   }
+  svg.setAttribute('viewBox', '0 0 388 388');
   svg.innerHTML = s + '</g>';
 }
 
@@ -171,8 +169,6 @@ const canAct = () => !!G.st && !G.st.result && !G.busy && human(G.st.turn);
 
 /* ── 나머지 화면 ──────────────────────────────────────────────────── */
 
-let tsTimer = 0;
-const tsReload = () => { clearTimeout(tsTimer); tsTimer = setTimeout(() => window.Ts && Ts.loadFont && Ts.loadFont(), 900); };
 
 function whoHTML(s) {
   const st = G.st;
@@ -227,29 +223,32 @@ function renderMsg() {
 }
 
 function renderActs() {
-  const box = $('#acts');
-  box.innerHTML = '';
+  $('#acts').innerHTML = '';
+  $('#bar').innerHTML = '';
   const add = (text, fn, { cls = '', off = false, tip = '' } = {}) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = text;
-    b.className = `tb ${cls}`.trim();
+    b.className = cls;
     if (tip) b.dataset.tip = tip;
     b.disabled = off;
     b.onclick = fn;
-    box.appendChild(b);
+    $(cls ? '#acts' : '#bar').appendChild(b);
+    return b;
   };
   if (G.st.result) {
-    add('한 판 더', () => startGame(G.mode), { cls: 'primary' });
-    add('처음으로', toMenu);
+    add('한 판 더', () => startGame(G.mode), { cls: 'tb primary' });
+    add('처음으로', toMenu, { cls: 'tb' });
   }
   add('무르기', undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? '한 수 무른다' : '내가 둔 수와 CPU 의 수를 무른다' });
   add('진형', showForms);
-  add(G.labels ? '진형 글자 끄기' : '진형 글자 켜기', () => {
+  add(G.labels ? '글자 끄기' : '글자 켜기', () => {
     G.labels = !G.labels;
     try { localStorage.setItem('jin.labels', G.labels ? '1' : '0'); } catch { /* 없어도 된다 */ }
     render();
   }, { tip: '돌 위에 그 돌의 진형을 적는다' });
+  const rec = add('기록', () => { $('#log').hidden = !$('#log').hidden; renderActs(); renderLog(); });
+  rec.setAttribute('aria-expanded', !$('#log').hidden);
 }
 
 function logLine(rec) {
@@ -296,19 +295,10 @@ function formsHTML() {
 
 function showForms() {
   modal(`<h2>진형</h2><p class="sub">陣形 · 돌이 움직이는 방법</p>${formsHTML()}<div class="row"><button type="button" class="tb" data-x>닫기</button></div>`,
-    (el) => { el.querySelector('[data-x]').onclick = closeModal; }, true);
+    null, { wide: true });
 }
 
 /* ── 진행 ─────────────────────────────────────────────────────────── */
-
-/** 처음 화면과 판을 바꾼다 */
-function show(playing) {
-  if ($('#table').hidden === !playing) return;
-  $('#start').hidden = playing;
-  $('#table').hidden = !playing;
-  document.body.classList.toggle('playing', playing);
-  scrollTo(0, 0);
-}
 
 function startGame(mode) {
   closeModal();
@@ -350,24 +340,8 @@ function doMove(mv) {
   next();
 }
 
-/* CPU: 될 수 있으면 일꾼에서 (화면이 멈추지 않게), 안 되면 여기서 */
-let worker = null;
-try {
-  worker = new Worker(new URL('./ai-worker.js?v=1', import.meta.url), { type: 'module' });
-  worker.onerror = () => { worker = null; };
-} catch { worker = null; }
-function think(st) {
-  const plain = { board: st.board, reserve: st.reserve, turn: st.turn, quiet: st.quiet, pending: st.pending };
-  const local = () => new Promise((res) => setTimeout(() => res(AI.choose(plain, { ms: THINK })), 30));
-  if (!worker) return local();
-  return new Promise((res) => {
-    let done = false;
-    const w = worker;
-    w.onmessage = (e) => { if (!done) { done = true; res(e.data); } };
-    w.onerror = () => { worker = null; if (!done) { done = true; local().then(res); } };
-    w.postMessage({ st: plain, ms: THINK });
-  });
-}
+const ai = thinker(new URL('./ai.js', import.meta.url).href);
+const think = ({ board, reserve, turn, quiet, pending }) => ai({ board, reserve, turn, quiet, pending }, { ms: THINK });
 
 async function cpuTurn() {
   const token = G.token;
@@ -409,26 +383,11 @@ function endGame() {
       el.querySelector('[data-again]').onclick = () => startGame(G.mode);
       el.querySelector('[data-view]').onclick = closeModal;
       el.querySelector('[data-menu]').onclick = toMenu;
-    });
+    }, { lock: true });
   }, FAST ? 0 : 650);
 }
 
-/* ── 창 ───────────────────────────────────────────────────────────── */
-
-function modal(html, bind, wide = false) {
-  $('#modalBox').className = `box${wide ? ' wide' : ''}`;
-  $('#modalBox').innerHTML = html;
-  $('#modal').hidden = false;
-  bind && bind($('#modalBox'));
-  tsReload();
-}
-function closeModal() { $('#modal').hidden = true; }
-$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && !(G.st && G.st.result && $('#modalBox [data-again]'))) closeModal(); });
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (!$('#modal').hidden) closeModal();
-  else if (G.sel != null) { G.sel = null; render(); }
-});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.sel != null) { G.sel = null; render(); } });
 
 /* ── 누르기 ───────────────────────────────────────────────────────── */
 
@@ -459,47 +418,10 @@ document.addEventListener('click', (e) => {
   render();
 });
 
-/* ── 풀이(툴팁): data-tip. 마우스는 올리면, 손가락은 길게 누르면 ── */
-const tipEl = document.createElement('div');
-tipEl.id = 'tip';
-tipEl.hidden = true;
-document.body.appendChild(tipEl);
-let tipTimer = 0, tipEat = false;
-function showTip(el) {
-  tipEl.textContent = el.dataset.tip;
-  tipEl.hidden = false;
-  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-  const y = r.top - h - 8 < 8 || el.closest('#whoBottom') ? r.bottom + 8 : r.top - h - 8;   // 내 줄의 풀이는 판을 가리지 않게 아래로
-  tipEl.style.left = `${x}px`;
-  tipEl.style.top = `${y}px`;
-}
-const hideTip = () => { clearTimeout(tipTimer); tipEl.hidden = true; };
-document.addEventListener('pointerover', (e) => {
-  const el = e.target.closest('[data-tip]');
-  if (!el || e.pointerType !== 'mouse') return;
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => showTip(el), 250);
-});
-document.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && e.target.closest('[data-tip]')) hideTip(); });
-document.addEventListener('pointerdown', (e) => {
-  hideTip();
-  const el = e.target.closest('[data-tip]');
-  if (!el || e.pointerType === 'mouse') return;
-  tipTimer = setTimeout(() => { showTip(el); tipEat = true; }, 450);
-});
-document.addEventListener('pointerup', () => clearTimeout(tipTimer));
-document.addEventListener('pointercancel', () => clearTimeout(tipTimer));
-document.addEventListener('click', (e) => { if (tipEat) { tipEat = false; e.stopPropagation(); e.preventDefault(); } }, true);
-document.addEventListener('scroll', hideTip, true);
-
 /* ── 시작 ─────────────────────────────────────────────────────────── */
 
 drawPlate($('#plate'));
-$('#startForms').innerHTML = formsHTML();
-document.querySelectorAll('#start [data-mode]').forEach((b) => {
-  b.insertAdjacentHTML('afterbegin', sideIcon(b.dataset.mode));
-  b.onclick = () => startGame(b.dataset.mode);
-});
+$('#more').innerHTML = `<section class="rules"><h2>진형<span>돌이 움직이는 방법</span></h2>${formsHTML()}</section>`;
+starts(startGame, sideIcon());
 // 시험용: 콘솔에서 상태를 볼 수 있게
 window.jin = G;

@@ -1,0 +1,13 @@
+/* 장기 — 여덟모의 말과 궁 */
+:root { --tall: 1.09; --cho: oklch(0.45 0.10 165); --han: #b0302a; }
+.jp .sh { fill: var(--shade); }
+.jp .body { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: 1.1; }
+.jp text { text-anchor: middle; font-family: "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+.jp.cho text { fill: var(--cho); }
+.jp.han text { fill: var(--han); }
+.board .palace { stroke: var(--grid); stroke-width: .9; }
+.board .tick { fill: none; stroke: var(--grid); stroke-width: 1; }
+/* 잡은 말: 이름과 점수 사이에 */
+.took { display: flex; flex: 0 1 auto; gap: 1px; min-width: 0; overflow: hidden; }
+.took svg { flex: none; width: 1.25rem; height: 1.25rem; overflow: visible; }
+.who .pt { font-variant-numeric: lining-nums tabular-nums; }

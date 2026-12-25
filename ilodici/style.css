@@ -2,8 +2,6 @@
  * Ылодысъ (일로디스) — 탁자 위: 위에 상대가 나란히, 가운데 두 패산과 국. 탁자 아래(종이 위)가 나.
  * 토큰과 공통 부품은 ../common.css. 여기에는 이 게임의 색상과 패를 늘어놓는 법만 둔다.
  */
-:root { --h: 98; }
-
 /* ══ 패 한 장: 폭은 놓인 자리가 정한다 ══ */
 .card { position: relative; display: block; flex: none; width: 100%; aspect-ratio: 5 / 7; line-height: 0; user-select: none; -webkit-user-select: none; }
 .card svg { display: block; width: 100%; height: 100%; overflow: visible; }

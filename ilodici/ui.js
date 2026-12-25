@@ -3,10 +3,9 @@ import * as E from './engine.js';
 import * as AI from './ai.js';
 import { faceSVG, BACK_SVG, addDefs } from './cards.js';
 import { drawPlate, seatsIcon } from './plate.js';
+import { $, FAST, wait, show, starts, modal as open, closeModal, tsReload } from '../kit.js';
 
-const $ = (s) => document.querySelector(s);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const DELAY = new URLSearchParams(location.search).has('fast') ? 20 : 650;
+const DELAY = FAST ? 20 : 650;
 
 const G = {
   N: 4, names: [], scores: [], round: 0, firstDealer: 0, st: null,
@@ -75,8 +74,6 @@ function stack(el, count, topCard) {
 }
 
 /* TypeSquare 는 읽어 들인 때의 글자만 받아 오므로, 새로 그린 뒤 잠시 있다가 다시 부른다 */
-let tsTimer = 0;
-const tsReload = () => { clearTimeout(tsTimer); tsTimer = setTimeout(() => window.Ts && Ts.loadFont && Ts.loadFont(), 900); };
 
 function render() {
   const st = G.st;
@@ -366,14 +363,6 @@ async function step() {
 
 /* ── 국 · 판 ──────────────────────────────────────────────────────── */
 
-/** 처음 화면과 탁자를 바꾼다 */
-function show(playing) {
-  $('#start').hidden = playing;
-  $('#table').hidden = !playing;
-  document.body.classList.toggle('playing', playing);
-  scrollTo(0, 0);
-}
-
 function startMatch(N) {
   G.N = N;
   G.names = ['나', ...Array.from({ length: N - 1 }, (_, i) => `CPU ${i + 1}`)];
@@ -438,54 +427,15 @@ function showFinal() {
 
 /* ── 창 ───────────────────────────────────────────────────────────── */
 
-function modal(html, bind) {
-  $('#modalBox').innerHTML = html;
-  $('#modal').hidden = false;
-  bind && bind($('#modalBox'));
-}
-function closeModal() { $('#modal').hidden = true; }
+/** 여기의 창은 모두 골라야 닫힌다 */
+const modal = (html, bind) => open(html, bind, { lock: true });
 
 /* ── 시작 ─────────────────────────────────────────────────────────── */
 
 addDefs();
 drawPlate($('#plate'));
-document.querySelectorAll('#start [data-n]').forEach((b) => b.insertAdjacentHTML('afterbegin', seatsIcon(+b.dataset.n)));
 
-/* ── 풀이(툴팁): data-tip. 마우스는 올리면, 손가락은 길게 누르면 ── */
-const tipEl = document.createElement('div');
-tipEl.id = 'tip';
-tipEl.hidden = true;
-document.body.appendChild(tipEl);
-let tipTimer = 0, tipEat = false;
-function showTip(el) {
-  tipEl.textContent = el.dataset.tip;
-  tipEl.hidden = false;
-  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-  const y = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
-  tipEl.style.left = `${x}px`;
-  tipEl.style.top = `${y}px`;
-}
-const hideTip = () => { clearTimeout(tipTimer); tipEl.hidden = true; };
-document.addEventListener('pointerover', (e) => {
-  const el = e.target.closest('[data-tip]');
-  if (!el || e.pointerType !== 'mouse') return;
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => showTip(el), 250);
-});
-document.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse' && e.target.closest('[data-tip]')) hideTip(); });
-document.addEventListener('pointerdown', (e) => {
-  hideTip();
-  const el = e.target.closest('[data-tip]');
-  if (!el || e.pointerType === 'mouse') return;
-  tipTimer = setTimeout(() => { showTip(el); tipEat = true; }, 450);
-});
-document.addEventListener('pointerup', () => clearTimeout(tipTimer));
-document.addEventListener('pointercancel', () => clearTimeout(tipTimer));
-// 길게 눌러 풀이를 본 뒤의 누름은 행동으로 치지 않는다
-document.addEventListener('click', (e) => { if (tipEat) { tipEat = false; e.stopPropagation(); e.preventDefault(); } }, true);
-document.addEventListener('scroll', hideTip, true);
-document.querySelectorAll('#start [data-n]').forEach((b) => (b.onclick = () => startMatch(+b.dataset.n)));
+starts((n) => startMatch(+n), (n) => seatsIcon(+n));
 $('#wall').onclick = () => G.mode === 'take' && doTake({ type: 'wall' });
 $('#river').onclick = () => G.mode === 'take' && G.st.river.length && doTake({ type: 'river' });
 

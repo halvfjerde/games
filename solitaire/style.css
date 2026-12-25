@@ -1,0 +1,30 @@
+/* 솔리테어 — 탁자 위의 일곱 줄. 카드의 폭(--w)이 모든 간격을 정한다 */
+#felt { --gap: clamp(3px, 1.1vw, 10px); --w: calc((100cqw - 6 * var(--gap)) / 7); --step: calc(var(--w) * .36);
+  container-type: inline-size; padding: var(--s-3) var(--s-2) var(--s-4); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#felt > div { --w: calc((100cqw - 6 * var(--gap)) / 7); --step: calc(var(--w) * .36); }
+@media (min-width: 42rem) { #felt { padding: var(--s-4); } }
+.top { display: grid; grid-template-columns: repeat(7, var(--w)); gap: var(--gap); margin-bottom: var(--s-4); }
+#waste { grid-column: 2 / 4; display: flex; }
+#waste .card + .card { margin-left: calc(var(--w) * -.58); }
+#homes { grid-column: 4 / 8; display: grid; grid-template-columns: repeat(4, var(--w)); gap: var(--gap); }
+.card, .hole { position: relative; flex: none; width: var(--w); aspect-ratio: 5 / 7; line-height: 0; }
+.card { cursor: pointer; }
+.card svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.card.under { cursor: default; }
+.card.lifted { visibility: hidden; }
+.card.tip, .hole.tip { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+.cardback { fill: oklch(0.56 0.10 var(--h)); }
+.cardlines { fill: none; stroke: var(--card); stroke-width: .6; opacity: .5; }
+.hole { display: grid; place-items: center; border: 1px dotted var(--rule); border-radius: 4px; }
+.hole svg { width: 42%; fill: var(--table-edge); }
+#stock { position: relative; }
+#stock .hole { cursor: pointer; }
+#stock .hole svg { fill: none; stroke: var(--rule); stroke-width: 1.6; }
+#stock .n { position: absolute; left: 0; right: 0; top: calc(100% + 1px); color: var(--muted); font-family: var(--gothic); font-size: var(--t-xs); line-height: 1; text-align: center; }
+/* 줄: 뒷면은 바짝, 앞면은 수가 보일 만큼 */
+#cols { display: grid; grid-template-columns: repeat(7, var(--w)); gap: var(--gap); align-items: start; min-height: calc(var(--w) * 4.6); }
+.col { --s: min(var(--step), calc(var(--room, 60vh) / var(--n))); min-height: calc(var(--w) * 1.4); }
+.col .card + .card { margin-top: calc(var(--w) * -1.4 + var(--s)); }
+.col .card.down + .card { margin-top: calc(var(--w) * -1.4 + var(--s) * .45); }
+.ghost { position: fixed; z-index: 20; pointer-events: none; }
+.ghost .card { position: absolute; left: 0; visibility: visible; }

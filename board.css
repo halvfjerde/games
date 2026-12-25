@@ -1,0 +1,52 @@
+/*
+ * 두 사람이 두는 판놀이의 화면 (duel.js 와 진이 함께 쓴다): 탁자가 곧 판이고, 판의 위아래 종이에 상대와 나.
+ */
+
+/* ══ 판: 화면 높이가 모자라면 판이 줄어든다 ══ */
+#table { max-width: min(100%, 36rem, max(20rem, calc((100vh - 16.5rem) / var(--tall, 1)))); margin: 0 auto; }
+@media (max-width: 41.99rem) { #table { max-width: none; } }
+.board { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.board .grid line { stroke: var(--grid); stroke-width: .9; }
+.board .grid .edge { fill: none; stroke: var(--grid); stroke-width: 1.6; }
+.board .star { fill: var(--grid); }
+.board .coord { fill: var(--muted); font-family: var(--gothic); font-size: 12px; text-anchor: middle; }
+.board .hit { fill: transparent; }
+.board.pickable .hit.own, .board .hit.go { cursor: pointer; }
+
+/* 고른 것, 갈 수 있는 곳, 방금 둔 수 */
+.board .sel { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.board .to { fill: var(--accent); }
+.board .to.peek { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .8; }
+.board .hitme { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3.2 2.6; }
+.board .hitme.peek { stroke-width: 1.2; opacity: .8; }
+.board .last, .board .from { fill: none; stroke: var(--accent); stroke-width: 1.3; }
+.board .danger { fill: none; stroke: var(--red); stroke-width: 1.6; stroke-dasharray: 2.6 2.4; }
+.board .slide { transition: transform .32s var(--ease); }
+.board .pop { transform-box: fill-box; transform-origin: center; animation: pop .26s var(--ease); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ══ 알림과 단추 ══ */
+.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 0; min-height: var(--msg, 1.6em); color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: keep-all; }
+.msg #msg { flex: 1; }
+.msg .warn { color: var(--red); }
+#info { color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); white-space: nowrap; text-align: right; }
+#info span { color: var(--red); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.acts .tb { flex: 1 0 auto; }
+.acts:empty { display: none; }
+.log { columns: 12rem 2; column-gap: 2rem; }
+.log li { break-inside: avoid; }
+.log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }
+
+/* 뒤집히는 돌, 놓기 전에 보는 자리 */
+.board .turned { transform-box: fill-box; transform-origin: center; animation: turned .32s var(--ease); }
+@keyframes turned { from { transform: scaleX(.05); } to { transform: none; } }
+.board .ghost { opacity: .55; }
+.board .no { stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; }
+
+/* 사람: 이름 …… 수. 사람이 두는 판은 이름 줄이 낮아도 된다 */
+.who { align-items: center; min-height: var(--hit); }
+.who .nm svg { width: 1.15em; height: 1.15em; overflow: visible; }
+.who .lead-dots { transform: none; }
+.who .pt { color: var(--ink); }
+.who .pt small { margin-left: .3em; color: var(--muted); font-size: var(--t-s); }

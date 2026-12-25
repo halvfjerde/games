@@ -1,0 +1,41 @@
+/* 혼자 하는 놀이의 틀: 시계, 기록(이긴 판·가장 빠른 때), 하던 판 이어 하기, 끝난 창 */
+import { $, store, modal, closeModal, show, starts, FAST } from './kit.js';
+
+export const mmss = (s) => `${(s / 60) | 0}:${String((s | 0) % 60).padStart(2, '0')}`;
+
+/** id 는 저장하는 이름. tick(초): 시계가 갈 때마다 */
+export function solo({ id, begin, resume, tick, names }) {
+  let sec = 0, on = false, level = '0', timer = 0;
+  const key = (l) => `${id}.best.${l}`;
+  const api = {
+    get sec() { return sec; },
+    get level() { return level; },
+    run(yes) { on = yes; },
+    /** 하던 판을 남긴다. 끝났으면 null */
+    keep(st) { store.set(`${id}.now`, st && { st, sec, level }); },
+    open(l, st, t = 0) { level = l; sec = t; on = false; closeModal(); show(true); clearInterval(timer); timer = setInterval(() => { if (on && !document.hidden) { sec++; tick(sec); } }, 1000); tick(sec); return st; },
+    menu() { on = false; closeModal(); show(false); offer(); },
+    best: (l = level) => store.get(key(l), { n: 0, win: 0, t: 0 }),
+    /** 끝: 이겼으면 기록하고 창을 연다 */
+    done(win, { title, sub = '', body = '' }) {
+      on = false;
+      api.keep(null);
+      const b = api.best(), first = win && (!b.t || sec < b.t);
+      store.set(key(level), { n: b.n + 1, win: b.win + (win ? 1 : 0), t: win ? (b.t ? Math.min(b.t, sec) : sec) : b.t });
+      const now = api.best();
+      setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>걸린 때</span><i></i><span>${mmss(sec)}</span></li>` : ''}
+        ${now.t ? `<li><span>가장 빠른 때${first && b.t ? ' <small>새 기록</small>' : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} 이긴 판</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
+        <div class="row"><button type="button" class="tb primary" data-again>한 판 더</button><button type="button" class="tb" data-x>판 보기</button><button type="button" class="tb" data-menu>처음으로</button></div>`,
+      (el) => { $('[data-again]', el).onclick = () => begin(level); $('[data-menu]', el).onclick = api.menu; }, { lock: true }), FAST ? 0 : 500);
+    },
+  };
+  /** 처음 화면에 「이어 하기」 */
+  function offer() {
+    const was = store.get(`${id}.now`), box = $('#opts');
+    box.innerHTML = was ? `<button type="button" class="tb wide">이어 하기 <small>${names[was.level] || ''} ${mmss(was.sec)}</small></button>` : '';
+    if (was) $('button', box).onclick = () => { try { resume(was.st, was.level, was.sec); } catch { store.set(`${id}.now`, null); api.menu(); } };
+  }
+  starts(begin);
+  offer();
+  return api;
+}

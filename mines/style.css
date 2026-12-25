@@ -1,0 +1,20 @@
+/* 지뢰찾기 — 닫힌 칸은 종이, 연 칸은 탁자. 숫자의 색은 명도와 채도가 같고 색상만 다르다 */
+@media (min-width: 60rem) { body.playing.broad { max-width: 58rem; } }
+.field { padding: var(--s-2); }
+@media (min-width: 42rem) { .field { padding: var(--s-4); } }
+#grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 2.6rem)); justify-content: center; gap: 2px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; container-type: inline-size; }
+#grid i { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--edge); border-radius: 2px; background: var(--bg); cursor: pointer; line-height: 1;
+  font-family: var(--gothic-b); font-style: normal; font-weight: 700; font-synthesis: none; font-size: min(1.25rem, calc(60cqw / var(--cols))); font-variant-numeric: lining-nums; }
+#grid i:not(.open):hover { border-color: var(--accent); }
+#grid .open { border-color: transparent; background: none; cursor: default; }
+#grid svg { width: 72%; pointer-events: none; }
+.pole { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.cloth { fill: var(--accent); }
+.spike { stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+#grid circle { fill: var(--ink); }
+#grid .hit { background: var(--red); }
+#grid .hit .spike { stroke: var(--bg); }
+#grid .hit circle { fill: var(--bg); }
+#grid .wrong { background: color-mix(in srgb, var(--red) 22%, var(--bg)); }
+.n1 { color: oklch(var(--accent-l) .11 250); } .n2 { color: oklch(var(--accent-l) .11 150); } .n3 { color: oklch(var(--accent-l) .14 27); } .n4 { color: oklch(var(--accent-l) .12 300); }
+.n5 { color: oklch(var(--accent-l) .11 60); } .n6 { color: oklch(var(--accent-l) .10 200); } .n7 { color: var(--ink); } .n8 { color: var(--muted); }

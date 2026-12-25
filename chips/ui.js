@@ -2,8 +2,8 @@
 import * as P from './engine.js';
 import { chipTop, piles, count } from './art.js';
 import { drawPlate } from './plate.js';
+import { $, store, modal as open, closeModal } from '../kit.js';
 
-const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => n.toLocaleString('en-US');
 const parse = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
@@ -31,10 +31,6 @@ const W = () => (G.t.game === 'holdem' ? POKER : KO);
 /* ── 저장: 화면을 닫아도 이어서 할 수 있게 ───────────────────────── */
 
 const KEY = 'chips.v1';
-const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장하지 못해도 판은 돈다 */ } },
-};
 const save = () => store.set(KEY, G.t && { t: G.t, hist: G.hist, next: G.next });
 
 /** 탁자를 바꾸는 일은 모두 여기로: 앞의 상태를 남기고, 저장하고, 다시 그린다 */
@@ -348,18 +344,7 @@ $('#table').addEventListener('click', (e) => {
 /* ── 창 ───────────────────────────────────────────────────────────── */
 
 /** top: 글자판이 올라오는 창이면 위에 붙인다 */
-function modal(html, bind, top = false) {
-  $('#modal').classList.toggle('top', top);
-  $('#modalBox').innerHTML = html;
-  $('#modalBox').scrollTop = 0;
-  $('#modal').hidden = false;
-  const x = $('#modalBox [data-x]');
-  if (x) x.onclick = closeModal;
-  bind && bind($('#modalBox'));
-}
-function closeModal() { $('#modal').hidden = true; $('#modalBox').onclick = null; }
-$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+const modal = (html, bind, top = false) => open(html, bind, { top });
 /** 수를 적는 칸은 벗어날 때 쉼표를 넣는다 */
 document.addEventListener('focusout', (e) => { if (e.target.matches('input[inputmode=numeric]')) e.target.value = fmt(parse(e.target.value)); });
 // 빅은 보통 스몰의 두 배

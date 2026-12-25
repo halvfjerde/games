@@ -12,24 +12,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="칩">
 <title>칩</title>
-<meta name="description" content="포커, 섯다, 고스톱을 칩 없이 칠 때 칩을 세는 곳">
-<!-- 글꼴: 라틴 Newsreader·Halv Sans, 한글 은바탕·은돋움. 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
-<link rel="stylesheet" href="https://halv.kr/fonts/un/unbatang.css?v=2">
-<link rel="stylesheet" href="https://halv.kr/fonts/un/undotum.css?v=2">
-<link rel="stylesheet" href="../ilodici/fonts-sans/sans.css?v=13">
-<link rel="stylesheet" href="../ilodici/fonts-cyr/cyr.css?v=1">
-<link rel="stylesheet" href="../common.css?v=6">
-<link rel="stylesheet" href="style.css?v=5">
+<!-- 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
+<script src="../games.js?v=1"></script>
+<script src="../shell.js?v=1" data-game="chips" data-ts="no"></script>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<header class="mast">
-  <a href="../">목록</a>
-  <span class="run">칩</span>
-  <button type="button" class="link" id="settleBtn">정산</button>
-</header>
+<script>Shell.mast('<button type="button" class="side end" id="settleBtn">정산</button>')</script>
 
 <section id="start" class="start">
   <div class="table plate" id="plate"></div>
@@ -55,11 +44,10 @@
 <main id="table" hidden>
   <section class="table ring" id="ring"></section>
   <section class="panel" id="panel" aria-live="polite"></section>
-  <div class="foot" id="foot"></div>
+  <div class="bar" id="foot"></div>
 </main>
 
-<div class="modal" id="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
-
-<script type="module" src="ui.js?v=4"></script>
+<script>Shell.end()</script>
+<script type="module" src="ui.js?v=5"></script>
 </body>
 </html>

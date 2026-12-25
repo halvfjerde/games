@@ -3,7 +3,6 @@
  * 토큰과 공통 부품은 ../common.css.
  */
 :root {
-  --h: 166;
   /* 칩의 색: 명도와 채도는 강조색과 같고 색상만 다르다 */
   --c0: #fffefb; --c1: oklch(0.52 0.13 27); --c2: oklch(0.5 0.10 250); --c3: oklch(0.52 0.10 150); --c4: #23221f;
   --chip-edge: #8a8478;
@@ -20,7 +19,8 @@ body.playing {
 body.flip { transform: rotate(180deg); }
 .playing .mast { flex: none; }
 #table { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow: hidden auto; }
-@media (display-mode: standalone) { .mast a { visibility: hidden; } }
+/* 앱으로 열면 다른 곳으로 나가는 줄은 없앤다 */
+@media (display-mode: standalone) { body:not(.playing) .mast { display: none; } .mast .back { visibility: hidden; } }
 
 /* ══ 칩 그림 ══ */
 .c0 { --c: var(--c0); --m: #1c1b18; } .c1 { --c: var(--c1); --m: #fffefb; } .c2 { --c: var(--c2); --m: #fffefb; }
@@ -38,26 +38,16 @@ body.flip { transform: rotate(180deg); }
 .piles .mark { stroke: var(--m); stroke-width: 2.6; opacity: .85; }
 
 /* ══ 처음 화면: 스크롤하지 않고 시작할 수 있게. 표지는 화면 높이에 맞춰 줄이고 시작은 늘 아래에 ══ */
-.mast .link { justify-self: end; min-height: var(--hit); margin-right: calc(-1 * var(--gut)); padding: 0 var(--gut) 0 var(--s-5); }
-.mast .link:hover { color: var(--accent); }
-body:not(.playing) .mast .link { visibility: hidden; }
-#start .plate { height: clamp(5rem, 100vh - 34rem, 13rem); height: clamp(5rem, 100svh - 33rem, 13rem); }
+body:not(.playing) .mast .side.end { visibility: hidden; }   /* 정산은 판이 있을 때만 */
+#start .plate { height: clamp(4.5rem, 100vh - 36.5rem, 12rem); height: clamp(4.5rem, 100svh - 35.5rem, 12rem); }
 #start .name { margin: var(--s-4) 0 var(--s-3); }
 #start .lead { margin: var(--s-4) 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.7; }
 #resume { margin: 0 0 var(--s-3); }
 #resume .tb { width: 100%; border-color: var(--accent); }
-/* 놀이 고르기: 이어 붙인 칸 */
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--edge); border-radius: var(--round); overflow: hidden; }
-.seg label { display: grid; place-items: center; min-height: var(--hit); cursor: pointer; font-family: var(--gothic); font-size: var(--t-ui); letter-spacing: -.02em; white-space: nowrap; }
-.seg label + label { border-left: 1px solid var(--edge); }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label:has(:checked) { background: var(--accent); color: var(--bg); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
-.seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 359px) { .seg label { font-size: var(--t-xs); } }
+#setup .seg > * { padding: 0; }
+@media (max-width: 359px) { #setup .seg > * { font-size: var(--t-xs); } }
 #about { display: grid; place-content: center; min-height: 3.1em; margin: var(--s-1) 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; word-break: keep-all; }
-/* 한 줄에 하나씩: 이름 …… − 값 + */
-.line { display: flex; align-items: center; gap: var(--s-3); padding: 3px 0; font-family: var(--gothic); font-size: var(--t-m); }
-.line > i { flex: 1; border-bottom: 1.5px dotted var(--rule); }
+/* 이름 …… − 값 + */
 .step { display: grid; grid-template-columns: var(--hit) 6.4rem var(--hit); align-items: center; border: 1px solid var(--edge); border-radius: var(--round); }
 .step button { min-height: var(--hit); font-size: 1.35rem; line-height: 1; touch-action: manipulation; }
 .step button:active { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
@@ -159,21 +149,16 @@ select option { background: var(--bg); color: var(--ink); }
 .plus { color: var(--accent); }
 .minus { color: var(--red); }
 
-/* ══ 맨 아래: 셋으로 나눈 칸 전체가 눌린다 ══ */
-.foot { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); margin: var(--s-2) calc(-1 * var(--gut)) 0; border-top: 1px solid var(--line); }
-.foot button { min-height: 3rem; color: var(--muted); font-family: var(--gothic); font-size: var(--t-ui); touch-action: manipulation; }
-.foot button + button { border-left: 1px solid var(--line); }
-.foot button:active { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
-.foot button:disabled { color: var(--faint); background: none; }
-@media (min-width: 42rem) { .foot { margin-inline: 0; } }
+/* ══ 맨 아래 줄은 화면 끝에 붙는다 ══ */
+.bar { flex: none; margin-top: var(--s-2); border-bottom: 0; }
 
 /* ══ 짧은 전화기: 간격만 줄인다. 누르는 자리는 그대로 ══ */
 @media (orientation: portrait) and (max-height: 600px) {
   .panel { min-height: 13.4rem; gap: 6px; padding-top: 6px; }
   .tray { max-width: 18.5rem; }
   .do button { min-height: 3.3rem; }
-  .foot { margin-top: 6px; }
-  .foot button { min-height: var(--hit); }
+  .bar { margin-top: 6px; }
+  .bar button { min-height: var(--hit); }
 }
 
 /* ══ 눕힌 전화기: 왼쪽에 탁자, 오른쪽에 차례인 사람 ══ */
@@ -183,7 +168,7 @@ select option { background: var(--bg); color: var(--ink); }
   .ring, .ring[data-crowd] { grid-row: 1 / 3; min-height: 0; margin-inline: 0; margin-bottom: var(--s-2); border-width: 1px; border-radius: 3px; }
   .panel { min-height: 0; padding-top: 0; }
   .tray { max-width: 18rem; }
-  .foot { margin-inline: 0; }
+  .bar { margin-inline: 0; }
   #start .plate { display: none; }
   .dock { position: static; }
 }
