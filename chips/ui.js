@@ -24,8 +24,10 @@ const PAUSE = new URLSearchParams(location.search).has('fast') ? 0 : 450;
 
 /* ── 놀이마다 다른 말 ─────────────────────────────────────────────── */
 
-const GAME = { holdem: '홀덤', seven: '세븐카드', sutda: '섯다', gostop: '고스톱', free: '직접' };
-const POKER = { lead: '딜러', obj: '딜러를', to: '딜러로', mark: 'D', fold: '폴드' }, KO = { lead: '선', obj: '선을', to: '선으로', mark: '선', fold: '다이' };
+const GAME = L({ holdem: '홀덤', seven: '세븐카드', sutda: '섯다', gostop: '고스톱', free: '직접' },
+  { holdem: 'ホールデム', seven: 'セブン', sutda: 'ソッタ', gostop: 'ゴーストップ', free: '自由' });
+const POKER = L({ lead: '딜러', obj: '딜러를', to: '딜러로', mark: 'D', fold: '폴드' }, { lead: 'ディーラー', obj: 'ディーラーを', to: 'ディーラーに', mark: 'D', fold: 'フォールド' });
+const KO = L({ lead: '선', obj: '선을', to: '선으로', mark: '선', fold: '다이' }, { lead: '親', obj: '親を', to: '親に', mark: '親', fold: '降りる' });
 const W = () => (G.t.game === 'holdem' ? POKER : KO);
 
 /* ── 저장: 화면을 닫아도 이어서 할 수 있게 ───────────────────────── */
@@ -64,10 +66,10 @@ function undo() {
 
 /* ── 말 ───────────────────────────────────────────────────────────── */
 
-const ACT = { check: '체크', call: '콜', bet: '벳', raise: '레이즈' };
+const ACT = L({ check: '체크', call: '콜', bet: '벳', raise: '레이즈' }, { check: 'チェック', call: 'コール', bet: 'ベット', raise: 'レイズ' });
 const nm = (i) => esc(G.t.players[i].name);
 const actName = (k) => ACT[k] || W().fold;
-const streetName = (n) => (G.t.streets ? G.t.streets[n] : `${n + 1}번째 베팅`);
+const streetName = (n) => (G.t.streets ? P.PRESETS.holdem.streets[n] : L(`${n + 1}번째 베팅`, `${n + 1}回目のベット`));
 const idle = () => !G.t.hand || G.t.hand.phase === 'over';
 
 /* ── 탁자 ─────────────────────────────────────────────────────────── */
@@ -77,17 +79,17 @@ const deltaHTML = (d) => (d ? `<span class="${d > 0 ? 'plus' : 'minus'}">${d > 0
 /** 자리 옆에 적는 말: 이번 베팅에서 한 것, 블라인드, 올인 */
 function eventOf(i) {
   const t = G.t, h = t.hand, p = t.players[i];
-  if (p.away) return '자리 비움';
-  if (t.kind === 'pay') return deltaHTML(t.past.length ? t.past[t.past.length - 1].delta[i] : 0) || (p.stack ? '' : '칩 없음');
+  if (p.away) return L('자리 비움', '離席中');
+  if (t.kind === 'pay') return deltaHTML(t.past.length ? t.past[t.past.length - 1].delta[i] : 0) || (p.stack ? '' : L('칩 없음', 'チップなし'));
   if (!h) return '';
-  if (h.phase === 'over') return h.won[i] ? `<span class="plus">+${fmt(h.won[i])}</span>` : p.stack ? '' : '칩 없음';
-  if (!h.in[i]) return p.stack ? '다음 판부터' : '칩 없음';
+  if (h.phase === 'over') return h.won[i] ? `<span class="plus">+${fmt(h.won[i])}</span>` : p.stack ? '' : L('칩 없음', 'チップなし');
+  if (!h.in[i]) return p.stack ? L('다음 판부터', '次の回から') : L('칩 없음', 'チップなし');
   if (h.folded[i]) return W().fold;
-  if (P.allIn(t, i)) return '<span class="allin">올인</span>';
+  if (P.allIn(t, i)) return `<span class="allin">${L('올인', 'オールイン')}</span>`;
   const last = h.log.filter((r) => r.i === i && r.street === h.street).pop();
   if (last) return actName(last.t);
-  if (h.street === 0 && i === h.sbAt) return '스몰';
-  if (h.street === 0 && i === h.bbAt) return '빅';
+  if (h.street === 0 && i === h.sbAt) return L('스몰', 'スモール');
+  if (h.street === 0 && i === h.bbAt) return L('빅', 'ビッグ');
   return '';
 }
 
@@ -122,9 +124,9 @@ function renderRing() {
   // 가운데: 앞의 베팅까지 모인 팟을 더미로, 수는 지금 낸 것까지 모두
   const total = t.carry || P.pot(t);
   const heaped = h && h.phase === 'bet' ? total - h.bet.reduce((a, b) => a + b, 0) : total;
-  const forced = [t.bb && `블라인드 ${fmt(t.sb)} / ${fmt(t.bb)}`, t.ante && `앤티 ${fmt(t.ante)}`].filter(Boolean).join(' · ');
-  const lbl = t.kind === 'pay' ? (t.hands ? `${t.hands}판` : GAME[t.game]) : !h ? (t.every ? GAME[t.game] : forced || GAME[t.game])
-    : h.phase === 'over' ? (t.carry ? '넘어온 팟' : `${t.hands}번째 판 끝`) : h.phase === 'show' ? '승부' : `${h.again ? '재경기 · ' : ''}${streetName(h.street)}`;
+  const forced = [t.bb && `${L('블라인드', 'ブラインド')} ${fmt(t.sb)} / ${fmt(t.bb)}`, t.ante && `${L('앤티', 'アンティ')} ${fmt(t.ante)}`].filter(Boolean).join(' · ');
+  const lbl = t.kind === 'pay' ? (t.hands ? L(`${t.hands}판`, `${t.hands}回`) : GAME[t.game]) : !h ? (t.every ? GAME[t.game] : forced || GAME[t.game])
+    : h.phase === 'over' ? (t.carry ? L('넘어온 팟', '持ち越しのポット') : L(`${t.hands}번째 판 끝`, `${t.hands}回目が終了`)) : h.phase === 'show' ? L('승부', '勝負') : `${h.again ? L('재경기 · ', '再戦 · ') : ''}${streetName(h.street)}`;
   const shown = h && (h.phase !== 'over' || t.carry);
   s += `<div class="pot">${shown && heaped ? piles(heaped, ds) : ''}<span class="lbl">${lbl}</span>${shown ? `<b>${fmt(total)}</b>` : ''}${t.every ? '<span class="clock" id="clock"></span>' : ''}</div>`;
   $('#ring').innerHTML = s;
@@ -134,21 +136,21 @@ function renderRing() {
 }
 
 /** 판돈이 오르기까지 남은 시간. 때가 되면 다음 판부터 오른다 */
-const stakesText = (x) => (x.bb ? `${fmt(x.sb)} / ${fmt(x.bb)}` : `앤티 ${fmt(x.ante || x.min)}`);
+const stakesText = (x) => (x.bb ? `${fmt(x.sb)} / ${fmt(x.bb)}` : `${L('앤티', 'アンティ')} ${fmt(x.ante || x.min)}`);
 function renderClock() {
   const el = $('#clock'), t = G.t;
   if (!el || !t) return;
   const s = Math.ceil(P.timeLeft(t, Date.now()) / 1000);
-  el.textContent = s ? `${stakesText(t)} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `다음 판부터 ${stakesText(P.nextStakes(t))}`;
+  el.textContent = s ? `${stakesText(t)} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${L('다음 판부터', '次の回から')} ${stakesText(P.nextStakes(t))}`;
 }
 setInterval(renderClock, 1000);
 
 /** 한 번에 얹기. 한국식 놀이는 삥·따당·쿼터·하프, 홀덤은 최소·하프·팟 */
 function quicks(o) {
   const t = G.t, r = o.raise;
-  const list = t.game === 'holdem' ? [['min', '최소'], ['half', '하프'], ['pot', '팟']]
-    : [o.bet ? ['double', '따당'] : ['min', '삥'], ['quarter', '쿼터'], ['half', '하프'], ...(t.limit === 0.5 ? [] : [['pot', '팟']])];
-  return [...list, ...(r.all ? [['all', '올인']] : []), ['clear', '지우기']];
+  const list = t.game === 'holdem' ? [['min', L('최소', '最小')], ['half', L('하프', 'ハーフ')], ['pot', L('팟', 'ポット')]]
+    : [o.bet ? ['double', L('따당', '倍')] : ['min', L('삥', '最小')], ['quarter', L('쿼터', '1/4')], ['half', L('하프', 'ハーフ')], ...(t.limit === 0.5 ? [] : [['pot', L('팟', 'ポット')]])];
+  return [...list, ...(r.all ? [['all', L('올인', 'オールイン')]] : []), ['clear', L('지우기', '消す')]];
 }
 /** 얹을 칩. 비율은 콜한 뒤의 팟, 따당은 지금 최고액의 두 배 */
 function sizeOf(k, o) {
@@ -166,19 +168,20 @@ function renderBet() {
   const ds = P.denoms(t);
   const by = r ? Math.min(G.add, r.max) : 0;
   const all = r && r.all && by === r.max;
-  const callTxt = o.call ? `<span>${o.callAllIn ? '올인 콜' : '콜'}</span><small>${fmt(o.call)}</small>` : '<span>체크</span>';
+  const callTxt = o.call ? `<span>${o.callAllIn ? L('올인 콜', 'オールインコール') : ACT.call}</span><small>${fmt(o.call)}</small>` : `<span>${ACT.check}</span>`;
   const to = h.bet[o.i] + o.call + by;
-  let raiseTxt = `<span>${o.bet ? '레이즈' : '벳'}</span><small>${r ? `${fmt(r.min)}부터` : '할 수 없음'}</small>`;
-  if (by) raiseTxt = by < r.min ? `<span>${o.bet ? '레이즈' : '벳'}</span><small>+${fmt(by)} · ${fmt(r.min)}부터</small>`
-    : `<span>${all ? '올인' : o.bet ? '레이즈' : '벳'}</span><small>${o.bet ? `+${fmt(by)} · 모두 ${fmt(to)}` : fmt(by)}</small>`;
+  const up = o.bet ? ACT.raise : ACT.bet, from = (n) => L(`${fmt(n)}부터`, `${fmt(n)}から`);
+  let raiseTxt = `<span>${up}</span><small>${r ? from(r.min) : L('할 수 없음', 'できない')}</small>`;
+  if (by) raiseTxt = by < r.min ? `<span>${up}</span><small>+${fmt(by)} · ${from(r.min)}</small>`
+    : `<span>${all ? L('올인', 'オールイン') : up}</span><small>${o.bet ? `+${fmt(by)} · ${L('모두', '計')} ${fmt(to)}` : fmt(by)}</small>`;
   const can = r && by >= r.min;
   const leadable = t.game !== 'sutda' && t.players.some((_, i) => P.canLead(t, i));
-  $('#panel').innerHTML = who(o.i, by ? `${fmt(p.stack - o.call - by)} 남음` : fmt(p.stack))
-    + `<div class="tray">${ds.map((d, k) => `<button type="button" data-chip="${d}" aria-label="${fmt(d)} 얹기"${r && by < r.max && d <= r.max ? '' : ' disabled'}>${chipTop(k, d)}</button>`).join('')}</div>`
+  $('#panel').innerHTML = who(o.i, by ? L(`${fmt(p.stack - o.call - by)} 남음`, `残り ${fmt(p.stack - o.call - by)}`) : fmt(p.stack))
+    + `<div class="tray">${ds.map((d, k) => `<button type="button" data-chip="${d}" aria-label="${L(`${fmt(d)} 얹기`, `${fmt(d)}を足す`)}"${r && by < r.max && d <= r.max ? '' : ' disabled'}>${chipTop(k, d)}</button>`).join('')}</div>`
     + `<div class="quick">${r ? quicks(o).map(([k, label]) => `<button type="button" class="tb" data-by="${k}"${k === 'clear' && !by ? ' disabled' : ''}>${label}</button>`).join('') : ''}</div>`
     + `<div class="do"><button type="button" data-act="fold">${W().fold}</button><button type="button" data-act="${o.call ? 'call' : 'check'}"${can ? '' : ' class="set"'}>${callTxt}</button>`
     + `<button type="button" data-act="raise"${can ? ' class="set"' : ' disabled'}>${raiseTxt}</button></div>`
-    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p>죽은 사람도 자기 자리를 눌러 다시 낄 수 있다.</p>` : leadable ? '<p>먼저 할 사람이 따로 있으면 그 자리를 누른다.</p>' : '');
+    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p>${L('죽은 사람도 자기 자리를 눌러 다시 낄 수 있다.', '降りた人も、自分の席を押せばまた入れる。')}</p>` : leadable ? `<p>${L('먼저 할 사람이 따로 있으면 그 자리를 누른다.', '先に賭ける人が別にいれば、その席を押す。')}</p>` : '');
 }
 
 /** 승부: 팟마다 이긴 사람을 고른다. 앞의 팟에서 고른 사람은 다음 팟에도 미리 골라 둔다 */
@@ -187,11 +190,11 @@ function renderShow() {
   if (!G.win) G.win = ps.map((p) => ({ set: p.who.length === 1 ? p.who.slice() : [], own: false }));
   const ok = G.win.every((w) => w.set.length);
   const runout = t.streets && h.street < t.streets.length - 1;
-  $('#panel').innerHTML = `<h2>누가 이겼나</h2><p>${runout ? '더 걸 칩이 없다. 남은 공유 카드를 모두 펼친 뒤 고른다. ' : ''}비겼으면 여럿을 고른다.</p>`
-    + ps.map((p, k) => `<div class="potpick"><div class="who"><span class="nm">${ps.length === 1 ? '팟' : k ? `사이드 팟${ps.length > 2 ? ` ${k}` : ''}` : '메인 팟'}</span><span class="lead-dots"></span><span class="pt">${fmt(p.amount)}</span></div>`
+  $('#panel').innerHTML = `<h2>${L('누가 이겼나', '勝ったのは誰')}</h2><p>${runout ? L('더 걸 칩이 없다. 남은 공유 카드를 모두 펼친 뒤 고른다. ', 'もう賭けるチップがない。残りの共通カードをすべて開いてから選ぶ。') : ''}${L('비겼으면 여럿을 고른다.', '引き分けなら何人か選ぶ。')}</p>`
+    + ps.map((p, k) => `<div class="potpick"><div class="who"><span class="nm">${ps.length === 1 ? L('팟', 'ポット') : k ? `${L('사이드 팟', 'サイドポット')}${ps.length > 2 ? ` ${k}` : ''}` : L('메인 팟', 'メインポット')}</span><span class="lead-dots"></span><span class="pt">${fmt(p.amount)}</span></div>`
       + `<div class="winners">${p.who.map((i) => `<button type="button" data-pot="${k}" data-win="${i}" aria-pressed="${G.win[k].set.includes(i)}"${p.who.length === 1 ? ' disabled' : ''}>${nm(i)}</button>`).join('')}</div></div>`).join('')
-    + `<button type="button" class="go stay" data-do="settle"${ok ? '' : ' disabled'}>팟 가져가기</button>`
-    + (t.game === 'holdem' ? '' : '<div class="quick"><button type="button" class="tb" data-do="replay">남은 사람끼리 다시</button><button type="button" class="tb" data-do="carry">팟 넘기고 모두 다시</button></div>');
+    + `<button type="button" class="go stay" data-do="settle"${ok ? '' : ' disabled'}>${L('팟 가져가기', 'ポットを渡す')}</button>`
+    + (t.game === 'holdem' ? '' : `<div class="quick"><button type="button" class="tb" data-do="replay">${L('남은 사람끼리 다시', '残った人でやり直す')}</button><button type="button" class="tb" data-do="carry">${L('팟 넘기고 모두 다시', '持ち越して全員で')}</button></div>`);
 }
 
 function pickWinner(k, i) {
@@ -210,12 +213,12 @@ function renderIdle() {
   const d = P.dealerNext(t), ok = P.canStart(t);
   const won = h ? h.winners : [];
   const broke = t.players.map((_, i) => i).filter((i) => !t.players[i].stack && !t.players[i].away);
-  $('#panel').innerHTML = `<h2>${!h ? '첫 판' : h.drawn ? '무승부' : `${won.map(nm).join(', ')} 승리`}</h2>`
-    + (!h ? `<p>자리를 누르면 이름과 칩, ${W().obj} 바꿀 수 있다.</p>` : h.drawn ? `<p>팟 ${fmt(t.carry)}은 다음 판으로 넘어간다.</p>` : '')
+  $('#panel').innerHTML = `<h2>${!h ? L('첫 판', '最初の回') : h.drawn ? L('무승부', '引き分け') : L(`${won.map(nm).join(', ')} 승리`, `${won.map(nm).join('、')}の勝ち`)}</h2>`
+    + (!h ? `<p>${L(`자리를 누르면 이름과 칩, ${W().obj} 바꿀 수 있다.`, `席を押すと、名前とチップと${W().obj}変えられる。`)}</p>` : h.drawn ? `<p>${L(`팟 ${fmt(t.carry)}은 다음 판으로 넘어간다.`, `ポット ${fmt(t.carry)}は次の回に持ち越す。`)}</p>` : '')
     + `<ul class="toc">${won.map((i) => `<li><span>${nm(i)}</span><i></i><span class="plus">+${fmt(h.won[i])}</span></li>`).join('')}`
-    + `${broke.map((i) => `<li><span>${nm(i)} <small>칩 없음</small></span><i></i><button type="button" class="tb" data-rebuy="${i}">${fmt(t.start)} 더하기</button></li>`).join('')}</ul>`
-    + `<button type="button" class="go stay" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? '다음 판' : '시작'} · ${W().lead} ${nm(d)}` : '칩이 있는 사람이 둘은 있어야 한다'}</button>`
-    + `<div class="quick">${h ? '<button type="button" class="tb" data-do="side">따로 주고받기</button>' : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">차례인 사람 쪽으로 화면 돌리기: ${G.face ? '켬' : '끔'}</button>`}</div>`;
+    + `${broke.map((i) => `<li><span>${nm(i)} <small>${L('칩 없음', 'チップなし')}</small></span><i></i><button type="button" class="tb" data-rebuy="${i}">${L(`${fmt(t.start)} 더하기`, `${fmt(t.start)}を足す`)}</button></li>`).join('')}</ul>`
+    + `<button type="button" class="go stay" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? L('다음 판', '次の回') : L('시작', '開始')} · ${W().lead} ${nm(d)}` : L('칩이 있는 사람이 둘은 있어야 한다', 'チップのある人が二人は必要')}</button>`
+    + `<div class="quick">${h ? `<button type="button" class="tb" data-do="side">${L('따로 주고받기', '別にやり取りする')}</button>` : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">${L('차례인 사람 쪽으로 화면 돌리기', '番の人へ画面を向ける')}: ${G.face ? L('켬', 'オン') : L('끔', 'オフ')}</button>`}</div>`;
 }
 
 /**
@@ -234,15 +237,15 @@ function renderPay(el, done) {
   let purse = s.who == null ? 0 : t.players[s.who].stack;
   const real = Object.fromEntries(rest.map((i) => { const x = Math.min(want(i), s.dir > 0 ? t.players[i].stack : purse); if (s.dir < 0) purse -= x; return [i, x]; }));
   const sum = rest.reduce((a, i) => a + real[i], 0);
-  el.innerHTML = `${done ? '<h2>따로 주고받기</h2>' : s.who == null ? '<h2>주고받기</h2>' : ''}
+  el.innerHTML = `${done ? `<h2>${L('따로 주고받기', '別のやり取り')}</h2>` : s.who == null ? `<h2>${L('주고받기', 'やり取り')}</h2>` : ''}
     <div class="winners">${here.map((i) => `<button type="button" data-p="who" data-i="${i}" aria-pressed="${s.who === i}">${nm(i)}</button>`).join('')}</div>
-    ${s.who == null ? '<p>받거나 낼 한 사람을 고른다.</p>' : `
-    <div class="do two dir"><button type="button" data-p="dir" data-i="1"${s.dir > 0 ? ' class="set"' : ''}>받는다</button><button type="button" data-p="dir" data-i="-1"${s.dir < 0 ? ' class="set"' : ''}>낸다</button></div>
-    <div class="who each"><span class="nm">한 사람당</span><span class="lead-dots"></span><span class="pt">${fmt(s.each)}</span><button type="button" class="tb" data-p="clear"${s.each ? '' : ' disabled'}>지우기</button></div>
-    <div class="tray">${ds.map((d, k) => `<button type="button" data-p="chip" data-i="${d}" aria-label="${fmt(d)} 얹기">${chipTop(k, d)}</button>`).join('')}</div>
-    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} <b>${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : '뺌'}</b></button>${real[i] < want(i) ? '<small>있는 만큼</small>' : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
-    <button type="button" class="go stay" data-p="ok"${sum ? '' : ' disabled'}>${sum ? `${nm(s.who)} ${s.dir > 0 ? '+' : '−'}${fmt(sum)}` : '칩을 얹는다'}</button>`}
-    ${done ? '<div class="row"><button type="button" class="tb" data-x>닫기</button></div>' : ''}`;
+    ${s.who == null ? `<p>${L('받거나 낼 한 사람을 고른다.', '受け取る、または払う人を一人選ぶ。')}</p>` : `
+    <div class="do two dir"><button type="button" data-p="dir" data-i="1"${s.dir > 0 ? ' class="set"' : ''}>${L('받는다', '受け取る')}</button><button type="button" data-p="dir" data-i="-1"${s.dir < 0 ? ' class="set"' : ''}>${L('낸다', '払う')}</button></div>
+    <div class="who each"><span class="nm">${L('한 사람당', '一人あたり')}</span><span class="lead-dots"></span><span class="pt">${fmt(s.each)}</span><button type="button" class="tb" data-p="clear"${s.each ? '' : ' disabled'}>${L('지우기', '消す')}</button></div>
+    <div class="tray">${ds.map((d, k) => `<button type="button" data-p="chip" data-i="${d}" aria-label="${L(`${fmt(d)} 얹기`, `${fmt(d)}を足す`)}">${chipTop(k, d)}</button>`).join('')}</div>
+    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} <b>${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : L('뺌', '除く')}</b></button>${real[i] < want(i) ? `<small>${L('있는 만큼', 'ある分だけ')}</small>` : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
+    <button type="button" class="go stay" data-p="ok"${sum ? '' : ' disabled'}>${sum ? `${nm(s.who)} ${s.dir > 0 ? '+' : '−'}${fmt(sum)}` : L('칩을 얹는다', 'チップを足す')}</button>`}
+    ${done ? `<div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button></div>` : ''}`;
   el.onclick = (e) => {
     const b = e.target.closest('[data-p]');
     if (!b || b.disabled) return;
@@ -270,15 +273,15 @@ function renderPanel() {
   if (idle()) return renderIdle();
   if (h.phase === 'show') return renderShow();
   if (h.phase === 'between') {
-    $('#panel').innerHTML = `<h2>${streetName(h.street)} 끝</h2><p>패를 돌렸으면 다음 베팅으로, 다 돌렸으면 승부로.</p>`
-      + '<div class="do two"><button type="button" data-do="next">다음 베팅</button><button type="button" data-do="show">승부</button></div>';
+    $('#panel').innerHTML = `<h2>${L(`${streetName(h.street)} 끝`, `${streetName(h.street)}が終了`)}</h2><p>${L('패를 돌렸으면 다음 베팅으로, 다 돌렸으면 승부로.', '札を配ったら次のベットへ、配り終えたら勝負へ。')}</p>`
+      + `<div class="do two"><button type="button" data-do="next">${L('다음 베팅', '次のベット')}</button><button type="button" data-do="show">${L('승부', '勝負')}</button></div>`;
     return;
   }
   renderBet();
 }
 
 function renderFoot() {
-  $('#foot').innerHTML = `<button type="button" data-do="undo"${G.hist.length ? '' : ' disabled'}>무르기</button><button type="button" data-do="log">기록</button><button type="button" data-do="config">설정</button>`;
+  $('#foot').innerHTML = `<button type="button" data-do="undo"${G.hist.length ? '' : ' disabled'}>${L('무르기', '戻す')}</button><button type="button" data-do="log">${L('기록', '記録')}</button><button type="button" data-do="config">${L('설정', '設定')}</button>`;
 }
 /** 기록: 이번 판에 둔 것과 지난 판들 */
 function logModal() {
@@ -287,15 +290,15 @@ function logModal() {
   const now = h && t.kind === 'pot' ? h.log.map((r) => {
     const head = r.street !== st ? `<li class="st">${streetName(r.street)}</li>` : '';
     st = r.street;
-    const amt = r.t === 'raise' ? ` +${fmt(r.amount)} · 모두 ${fmt(r.to)}` : r.amount ? ` ${fmt(r.amount)}` : '';
-    return `${head}<li><b>${nm(r.i)}</b> ${actName(r.t)}${amt}${r.allin ? ' · 올인' : ''}</li>`;
+    const amt = r.t === 'raise' ? ` +${fmt(r.amount)} · ${L('모두', '計')} ${fmt(r.to)}` : r.amount ? ` ${fmt(r.amount)}` : '';
+    return `${head}<li><b>${nm(r.i)}</b> ${actName(r.t)}${amt}${r.allin ? ` · ${L('올인', 'オールイン')}` : ''}</li>`;
   }).join('') : '';
-  const past = t.past.slice().reverse().map((x) => `<li><span class="at">${x.side ? '따로' : x.at}</span><span>${x.delta.map((d, i) => (d ? `<b>${nm(i)}</b>&nbsp;${deltaHTML(d)}` : '')).filter(Boolean).join(' ') || '±0'}</span></li>`).join('');
-  modal(`<h2>기록</h2>
-    ${now ? `<h3>${idle() ? '마지막 판' : '이번 판'}</h3><ul class="hist">${now}</ul>` : ''}
-    ${past ? `<h3>지난 판</h3><ul class="hist past">${past}</ul>` : ''}
-    ${now || past ? '' : '<p>아직 아무것도 없다.</p>'}
-    <div class="row"><button type="button" class="tb primary" data-x>닫기</button></div>`);
+  const past = t.past.slice().reverse().map((x) => `<li><span class="at">${x.side ? L('따로', '別') : x.at}</span><span>${x.delta.map((d, i) => (d ? `<b>${nm(i)}</b>&nbsp;${deltaHTML(d)}` : '')).filter(Boolean).join(' ') || '±0'}</span></li>`).join('');
+  modal(`<h2>${L('기록', '記録')}</h2>
+    ${now ? `<h3>${idle() ? L('마지막 판', '最後の回') : L('이번 판', 'この回')}</h3><ul class="hist">${now}</ul>` : ''}
+    ${past ? `<h3>${L('지난 판', '前の回')}</h3><ul class="hist past">${past}</ul>` : ''}
+    ${now || past ? '' : `<p>${L('아직 아무것도 없다.', 'まだ何もない。')}</p>`}
+    <div class="row"><button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button></div>`);
 }
 
 function render() { face(); renderRing(); renderPanel(); renderFoot(); }
@@ -359,14 +362,14 @@ function seatModal(i) {
   const playing = !idle() && P.live(t, i);
   const act = (k, label) => `<button type="button" class="tb" data-k="${k}">${label}</button>`;
   const more = P.canRebuy(t, i) ? [t.start / 2, t.start, t.start * 2].map((x) => Math.round(x)) : [];
-  modal(`<h2>${esc(p.name)}</h2><p class="sub">칩 ${fmt(p.stack)}</p>
-    ${field('이름', 'name', p.name, false)}
-    ${more.length ? `<h3>칩 더하기</h3><div class="quick">${more.map((x) => `<button type="button" class="tb" data-add="${x}">+${fmt(x)}</button>`).join('')}</div>` : ''}
-    <div class="acts">${P.canLead(t, i) ? act('lead', '이 사람부터 베팅') : ''}${P.canRejoin(t, i) ? act('rejoin', `${fmt(P.rejoinCost(t))} 내고 다시 낀다`) : ''}
-      ${t.kind === 'pot' && idle() && !p.away && p.stack && P.dealerNext(t) !== i ? act('dealer', `다음 판의 ${W().to}`) : ''}
-      ${playing ? '' : act('away', p.away ? '돌아왔다' : '자리를 비운다')}</div>
-    ${playing ? '<p>판이 도는 동안에는 칩을 더하거나 자리를 비울 수 없다.</p>' : ''}
-    <div class="row"><button type="button" class="tb primary" data-x>닫기</button></div>`, (el) => {
+  modal(`<h2>${esc(p.name)}</h2><p class="sub">${L('칩', 'チップ')} ${fmt(p.stack)}</p>
+    ${field(L('이름', '名前'), 'name', p.name, false)}
+    ${more.length ? `<h3>${L('칩 더하기', 'チップを足す')}</h3><div class="quick">${more.map((x) => `<button type="button" class="tb" data-add="${x}">+${fmt(x)}</button>`).join('')}</div>` : ''}
+    <div class="acts">${P.canLead(t, i) ? act('lead', L('이 사람부터 베팅', 'この人から賭ける')) : ''}${P.canRejoin(t, i) ? act('rejoin', L(`${fmt(P.rejoinCost(t))} 내고 다시 낀다`, `${fmt(P.rejoinCost(t))}を払ってまた入る`)) : ''}
+      ${t.kind === 'pot' && idle() && !p.away && p.stack && P.dealerNext(t) !== i ? act('dealer', L(`다음 판의 ${W().to}`, `次の回の${W().to}`)) : ''}
+      ${playing ? '' : act('away', p.away ? L('돌아왔다', '戻ってきた') : L('자리를 비운다', '席を外す'))}</div>
+    ${playing ? `<p>${L('판이 도는 동안에는 칩을 더하거나 자리를 비울 수 없다.', '回の途中では、チップを足したり席を外したりできない。')}</p>` : ''}
+    <div class="row"><button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button></div>`, (el) => {
     // 이름은 칸을 벗어나면 바로 바뀐다 (무르기에는 들지 않는다)
     el.querySelector('[name=name]').onchange = (e) => { p.name = e.target.value.trim() || p.name; save(); render(); };
     el.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => { closeModal(); change((x) => P.rebuy(x, i, +b.dataset.add)); }));
@@ -384,14 +387,14 @@ function seatModal(i) {
 
 const pick = (label, name, value, opts) => `<label class="field"><span>${label}</span><i></i><select name="${name}">${opts.map(([v, x]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
 function rulesHTML(game, r) {
-  if (r.kind === 'pay') return field('가장 작은 칩', 'min', r.min);
+  if (r.kind === 'pay') return field(L('가장 작은 칩', '最小のチップ'), 'min', r.min);
   const free = game === 'free', blind = free || game === 'holdem';
-  return (blind ? field('스몰 블라인드', 'sb', r.sb) + field('빅 블라인드', 'bb', r.bb) : '') + field('앤티', 'ante', r.ante)
-    + (free ? field('가장 작은 베팅', 'min', r.min) : '')
-    + pick('한 번에 거는 한도', 'limit', r.limit, [[0, '없음'], [0.5, '하프'], [1, '팟']])
-    + (free ? pick('첫 베팅', 'first', r.first, [['self', '선부터'], ['next', '선 다음 사람부터']]) : '')
-    + (game === 'holdem' ? '' : pick('다음 판의 선', 'next', r.next, [['winner', '이긴 사람'], ['turn', '시계 방향으로']]))
-    + pick(blind ? '블라인드 올리기' : '앤티 올리기', 'every', r.every, [[0, '없음'], ...[10, 15, 20, 30].map((m) => [m, `${m}분마다`])]);
+  return (blind ? field(L('스몰 블라인드', 'スモールブラインド'), 'sb', r.sb) + field(L('빅 블라인드', 'ビッグブラインド'), 'bb', r.bb) : '') + field(L('앤티', 'アンティ'), 'ante', r.ante)
+    + (free ? field(L('가장 작은 베팅', '最小のベット'), 'min', r.min) : '')
+    + pick(L('한 번에 거는 한도', '一度に賭ける上限'), 'limit', r.limit, [[0, L('없음', 'なし')], [0.5, L('하프', 'ハーフ')], [1, L('팟', 'ポット')]])
+    + (free ? pick(L('첫 베팅', '最初のベット'), 'first', r.first, [['self', L('선부터', '親から')], ['next', L('선 다음 사람부터', '親の次の人から')]]) : '')
+    + (game === 'holdem' ? '' : pick(L('다음 판의 선', '次の回の親'), 'next', r.next, [['winner', L('이긴 사람', '勝った人')], ['turn', L('시계 방향으로', '時計回りに')]]))
+    + pick(blind ? L('블라인드 올리기', 'ブラインドを上げる') : L('앤티 올리기', 'アンティを上げる'), 'every', r.every, [[0, L('없음', 'なし')], ...[10, 15, 20, 30].map((m) => [m, L(`${m}분마다`, `${m}分ごと`)])]);
 }
 /** 칸에서 규칙을 읽는다. 말이 안 되면 { bad: 까닭 } */
 function readRules(el, base) {
@@ -400,9 +403,9 @@ function readRules(el, base) {
   for (const k of ['first', 'next']) if (el.querySelector(`[name=${k}]`)) r[k] = val(el, k);
   for (const k of ['limit', 'every']) if (el.querySelector(`[name=${k}]`)) r[k] = Number(val(el, k));
   if (r.kind === 'pot' && !el.querySelector('[name=min]')) r.min = r.bb || r.ante;
-  if (r.bb < r.sb) return { bad: '빅 블라인드는 스몰 블라인드보다 작을 수 없다.' };
+  if (r.bb < r.sb) return { bad: L('빅 블라인드는 스몰 블라인드보다 작을 수 없다.', 'ビッグブラインドはスモールブラインドより小さくできない。') };
   if (r.bb && r.min < r.bb) r.min = r.bb;
-  if (!r.min) return { bad: r.bb === 0 && el.querySelector('[name=sb]') && !el.querySelector('[name=min]') ? '블라인드를 적는다.' : el.querySelector('[name=min]') ? '0보다 큰 수를 적는다.' : '앤티를 적는다.' };
+  if (!r.min) return { bad: r.bb === 0 && el.querySelector('[name=sb]') && !el.querySelector('[name=min]') ? L('블라인드를 적는다.', 'ブラインドを書く。') : el.querySelector('[name=min]') ? L('0보다 큰 수를 적는다.', '0より大きい数を書く。') : L('앤티를 적는다.', 'アンティを書く。') };
   return r;
 }
 const RULE_KEYS = ['sb', 'bb', 'ante', 'min', 'limit', 'first', 'next', 'every'];
@@ -410,13 +413,13 @@ const rulesOf = (t) => Object.fromEntries(RULE_KEYS.map((k) => [k, t[k]]));
 
 function configModal() {
   const t = G.t, cur = { kind: t.kind, ...rulesOf(t), ...G.next };
-  modal(`<h2>설정</h2><p class="sub">다음 판부터</p>
+  modal(`<h2>${L('설정', '設定')}</h2><p class="sub">${L('다음 판부터', '次の回から')}</p>
     ${rulesHTML(t.game, cur)}
-    ${t.players.length < 10 ? field('새로 앉는 사람', 'join', '', false) : ''}
-    ${t.kind === 'pot' ? pick('차례인 사람 쪽으로 화면을', 'face', G.face ? 1 : 0, [[0, '그대로'], [1, '돌린다']]) : ''}
+    ${t.players.length < 10 ? field(L('새로 앉는 사람', '新しく座る人'), 'join', '', false) : ''}
+    ${t.kind === 'pot' ? pick(L('차례인 사람 쪽으로 화면을', '番の人へ画面を'), 'face', G.face ? 1 : 0, [[0, L('그대로', 'そのまま')], [1, L('돌린다', '向ける')]]) : ''}
     <p class="err"></p>
-    <div class="row"><button type="button" class="tb" data-x>닫기</button><button type="button" class="tb primary" data-ok>바꾸기</button></div>
-    <div class="acts"><button type="button" class="tb" data-end>이 탁자를 끝낸다</button></div>`, (el) => {
+    <div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button><button type="button" class="tb primary" data-ok>${L('바꾸기', '変える')}</button></div>
+    <div class="acts"><button type="button" class="tb" data-end>${L('이 탁자를 끝낸다', 'この卓を終える')}</button></div>`, (el) => {
     el.querySelector('[data-ok]').onclick = () => {
       const nx = readRules(el, cur);
       if (nx.bad) { el.querySelector('.err').textContent = nx.bad; return; }
@@ -456,20 +459,20 @@ function settleModal(end = false) {
   const rows = t.players.map((p, i) => ({ name: esc(p.name), buyin: p.buyin, now: p.stack + (h && h.phase !== 'over' ? (h.put[i] || 0) + (h.sunk[i] || 0) : 0) }))
     .sort((a, b) => (b.now - b.buyin) - (a.now - a.buyin));
   const pays = settleUp(rows.map((r) => ({ name: r.name, d: r.now - r.buyin })));
-  modal(`<h2>${end ? '탁자를 끝낸다' : '정산'}</h2><p class="sub">${t.hands}판${idle() ? '' : ' · 도는 판에 낸 칩은 낸 사람의 것으로 셈'}${left ? ` · 넘긴 팟 ${fmt(left)}은 따로` : ''}</p>
+  modal(`<h2>${end ? L('탁자를 끝낸다', '卓を終える') : L('정산', '精算')}</h2><p class="sub">${t.hands}${L('판', '回')}${idle() ? '' : L(' · 도는 판에 낸 칩은 낸 사람의 것으로 셈', ' · 途中の回に出したチップは、出した人の分として数える')}${left ? L(` · 넘긴 팟 ${fmt(left)}은 따로`, ` · 持ち越しのポット ${fmt(left)}は別`) : ''}</p>
     <ul class="toc">${rows.map((r) => { const d = r.now - r.buyin; return `<li><span>${r.name} <small>${fmt(r.buyin)} → ${fmt(r.now)}</small></span><i></i><span class="${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}</span></li>`; }).join('')}</ul>
-    ${pays.length ? `<h3>주고받을 것</h3><ul class="toc">${pays.map((x) => `<li><span>${x.from} → ${x.to}</span><i></i><span>${fmt(x.amount)}</span></li>`).join('')}</ul>
-    <div class="acts"><button type="button" class="tb" data-send>정산 보내기</button></div>` : ''}
-    <div class="row">${end ? '<button type="button" class="tb" data-x>그만두기</button><button type="button" class="tb primary" data-end>끝내기</button>' : '<button type="button" class="tb primary" data-x>닫기</button>'}</div>`, (el) => {
+    ${pays.length ? `<h3>${L('주고받을 것', 'やり取り')}</h3><ul class="toc">${pays.map((x) => `<li><span>${x.from} → ${x.to}</span><i></i><span>${fmt(x.amount)}</span></li>`).join('')}</ul>
+    <div class="acts"><button type="button" class="tb" data-send>${L('정산 보내기', '精算を送る')}</button></div>` : ''}
+    <div class="row">${end ? `<button type="button" class="tb" data-x>${L('그만두기', 'やめる')}</button><button type="button" class="tb primary" data-end>${L('끝내기', '終える')}</button>` : `<button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button>`}</div>`, (el) => {
     const send = el.querySelector('[data-send]');
     if (send) send.onclick = async () => {
       const sign = (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}`;
       const plain = (s) => { const x = document.createElement('i'); x.innerHTML = s; return x.textContent; };
-      const text = plain([`칩 정산 · ${GAME[t.game] === '직접' ? '' : `${GAME[t.game]} `}${t.hands}판`, ...rows.map((r) => `${r.name} ${sign(r.now - r.buyin)}`), '', ...pays.map((x) => `${x.from} → ${x.to} ${fmt(x.amount)}`)].join('\n'));
+      const text = plain([`${L('칩 정산', 'チップの精算')} · ${t.game === 'free' ? '' : `${GAME[t.game]} `}${t.hands}${L('판', '回')}`, ...rows.map((r) => `${r.name} ${sign(r.now - r.buyin)}`), '', ...pays.map((x) => `${x.from} → ${x.to} ${fmt(x.amount)}`)].join('\n'));
       try {
         if (navigator.share) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); send.textContent = '복사했다'; }
-      } catch (e) { if (e.name !== 'AbortError') send.textContent = '보내지 못했다'; }
+        else { await navigator.clipboard.writeText(text); send.textContent = L('복사했다', 'コピーした'); }
+      } catch (e) { if (e.name !== 'AbortError') send.textContent = L('보내지 못했다', '送れなかった'); }
     };
     if (end) el.querySelector('[data-end]').onclick = () => { closeModal(); Object.assign(G, { t: null, hist: [], next: null, pay: null }); save(); show(false); };
   });
@@ -479,11 +482,15 @@ $('#settleBtn').onclick = () => settleModal();
 /* ── 처음 화면 ────────────────────────────────────────────────────── */
 
 /* 늘 쓰는 것은 −·+ 로 고르고, 글자판이 필요한 것(이름, 드문 규칙)만 창에서 적는다 */
-const ABOUT = {
+const ABOUT = L({
   holdem: '블라인드를 내고 네 번 베팅한다.', seven: '앤티를 내고, 몇 번 베팅할지는 그때그때 정한다.',
   sutda: '앤티를 내고 선부터 베팅한다. 구사면 팟을 두고 다시.',
   gostop: '팟 없이, 판이 끝나면 이긴 사람에게 저마다 낸다.', free: '무엇이든. 다른 규칙에서 직접 정한다.',
-};
+}, {
+  holdem: 'ブラインドを出して、四回ベットする。', seven: 'アンティを出し、何回ベットするかはその都度決める。',
+  sutda: 'アンティを出し、親から賭ける。九四（クサ）ならポットを残してやり直す。',
+  gostop: 'ポットはなく、終わったら勝った人にそれぞれが払う。', free: '何でも。「ほかのルール」で自分で決める。',
+});
 const STACKS = [1000, 2000, 3000, 5000, 10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000];
 const BETS = [1, 5, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
 
@@ -500,23 +507,23 @@ function lines() {
   const r = S.rules;
   const set = (o, k, v) => { const moved = o[k] !== v; o[k] = v; return moved; };
   const out = {
-    n: ['사람', `${S.n}명`, (d) => set(S, 'n', Math.min(10, Math.max(2, S.n + d)))],
-    stack: ['한 사람의 칩', fmt(S.stack), (d) => set(S, 'stack', rung(STACKS, S.stack, d))],
+    n: [L('사람', '人数'), L(`${S.n}명`, `${S.n}人`), (d) => set(S, 'n', Math.min(10, Math.max(2, S.n + d)))],
+    stack: [L('한 사람의 칩', '一人のチップ'), fmt(S.stack), (d) => set(S, 'stack', rung(STACKS, S.stack, d))],
   };
-  if (r.kind === 'pay') out.min = ['가장 작은 칩', fmt(r.min), (d) => set(r, 'min', rung(BETS, r.min, d))];
-  else if (S.game === 'holdem') out.sb = ['블라인드', `${fmt(r.sb)} / ${fmt(r.bb)}`, (d) => { const m = set(r, 'sb', rung(BETS, r.sb, d)); r.bb = r.min = r.sb * 2; return m; }];
-  else out.ante = ['앤티', fmt(r.ante), (d) => { const m = set(r, 'ante', rung(S.game === 'free' ? [0, ...BETS] : BETS, r.ante, d)); if (S.game !== 'free') r.min = r.ante; return m; }];
+  if (r.kind === 'pay') out.min = [L('가장 작은 칩', '最小のチップ'), fmt(r.min), (d) => set(r, 'min', rung(BETS, r.min, d))];
+  else if (S.game === 'holdem') out.sb = [L('블라인드', 'ブラインド'), `${fmt(r.sb)} / ${fmt(r.bb)}`, (d) => { const m = set(r, 'sb', rung(BETS, r.sb, d)); r.bb = r.min = r.sb * 2; return m; }];
+  else out.ante = [L('앤티', 'アンティ'), fmt(r.ante), (d) => { const m = set(r, 'ante', rung(S.game === 'free' ? [0, ...BETS] : BETS, r.ante, d)); if (S.game !== 'free') r.min = r.ante; return m; }];
   return out;
 }
 function renderSetup() {
   document.querySelector(`[name=game][value=${S.game}]`).checked = true;
   $('#about').textContent = ABOUT[S.game];
   $('#lines').innerHTML = Object.entries(lines()).map(([k, [label, value]]) => `<div class="line"><span>${label}</span><i></i><span class="step">`
-    + `<button type="button" data-k="${k}" data-d="-1" aria-label="${label} 줄이기">−</button><output>${value}</output><button type="button" data-k="${k}" data-d="1" aria-label="${label} 늘리기">+</button></span></div>`).join('');
+    + `<button type="button" data-k="${k}" data-d="-1" aria-label="${label} ${L('줄이기', '減らす')}">−</button><output>${value}</output><button type="button" data-k="${k}" data-d="1" aria-label="${label} ${L('늘리기', '増やす')}">+</button></span></div>`).join('');
   $('#setupErr').textContent = '';
   const saved = store.get(KEY);
   $('#resume').hidden = !saved;
-  if (saved) $('#resumeBtn').textContent = `하던 판 이어 하기 · ${GAME[saved.t.game]} ${saved.t.players.length}명 ${saved.t.hands}판`;
+  if (saved) $('#resumeBtn').textContent = L(`하던 판 이어 하기 · ${GAME[saved.t.game]} ${saved.t.players.length}명 ${saved.t.hands}판`, `続きから · ${GAME[saved.t.game]} ${saved.t.players.length}人 ${saved.t.hands}回`);
 }
 $('#lines').onclick = (e) => {
   const b = e.target.closest('button');
@@ -530,9 +537,9 @@ $('#lines').onclick = (e) => {
 };
 $('#setup').addEventListener('change', (e) => { if (e.target.name === 'game') { S.game = e.target.value; S.rules = preset(S.game); keepSetup(); renderSetup(); } });
 
-$('#namesBtn').onclick = () => modal(`<h2>이름</h2><p class="sub">시계 방향으로 앉은 순서대로. 첫 사람이 첫 선(딜러)</p>
-  <ol id="namesList">${S.names.slice(0, S.n).map((n, i) => `<li><input value="${esc(n)}" placeholder="${i + 1}번" maxlength="12" enterkeyhint="${i < S.n - 1 ? 'next' : 'done'}" autocomplete="off" aria-label="${i + 1}번째 사람"></li>`).join('')}</ol>
-  <div class="row"><button type="button" class="tb primary" data-x>완료</button></div>`, (el) => {
+$('#namesBtn').onclick = () => modal(`<h2>${L('이름', '名前')}</h2><p class="sub">${L('시계 방향으로 앉은 순서대로. 첫 사람이 첫 선(딜러)', '時計回りに座った順。最初の人が最初の親（ディーラー）')}</p>
+  <ol id="namesList">${S.names.slice(0, S.n).map((n, i) => `<li><input value="${esc(n)}" placeholder="${i + 1}${L('번', '番')}" maxlength="12" enterkeyhint="${i < S.n - 1 ? 'next' : 'done'}" autocomplete="off" aria-label="${i + 1}${L('번째 사람', '人目')}"></li>`).join('')}</ol>
+  <div class="row"><button type="button" class="tb primary" data-x>${L('완료', '完了')}</button></div>`, (el) => {
   const ins = [...el.querySelectorAll('input')];
   ins.forEach((x, i) => {
     x.oninput = () => { S.names[i] = x.value.trim(); keepSetup(); };
@@ -542,11 +549,11 @@ $('#namesBtn').onclick = () => modal(`<h2>이름</h2><p class="sub">시계 방�
 
 function rulesModal(kind) {
   const r = kind ? { ...preset(S.game), kind } : S.rules;
-  modal(`<h2>${GAME[S.game]}${S.game === 'free' ? '' : '의'} 규칙</h2>
-    ${S.game === 'free' ? pick('칩은', 'kind', r.kind, [['pot', '팟에 모은다'], ['pay', '사람끼리 주고받는다']]) : ''}
-    ${field('한 사람의 칩', 'stack', S.stack)}${rulesHTML(S.game, r)}
+  modal(`<h2>${GAME[S.game]}${L(S.game === 'free' ? ' 규칙' : '의 규칙', S.game === 'free' ? 'ルール' : 'のルール')}</h2>
+    ${S.game === 'free' ? pick(L('칩은', 'チップは'), 'kind', r.kind, [['pot', L('팟에 모은다', 'ポットに集める')], ['pay', L('사람끼리 주고받는다', '人どうしでやり取りする')]]) : ''}
+    ${field(L('한 사람의 칩', '一人のチップ'), 'stack', S.stack)}${rulesHTML(S.game, r)}
     <p class="err"></p>
-    <div class="row"><button type="button" class="tb" data-reset>기본값으로</button><button type="button" class="tb primary" data-ok>완료</button></div>`, (el) => {
+    <div class="row"><button type="button" class="tb" data-reset>${L('기본값으로', '初期値に')}</button><button type="button" class="tb primary" data-ok>${L('완료', '完了')}</button></div>`, (el) => {
     const k = el.querySelector('[name=kind]');
     if (k) k.onchange = () => rulesModal(k.value);
     el.querySelector('[data-reset]').onclick = () => { S.rules = preset(S.game); S.stack = 10000; keepSetup(); renderSetup(); rulesModal(); };
@@ -563,8 +570,8 @@ $('#rulesBtn').onclick = () => rulesModal();
 
 $('#setup').onsubmit = (e) => {
   e.preventDefault();
-  if (S.stack < Math.max(S.rules.min, S.rules.ante)) { $('#setupErr').textContent = '한 사람의 칩이 첫 베팅보다 적다.'; return; }
-  Object.assign(G, { t: P.newTable({ game: S.game, ...S.rules, stack: S.stack, names: S.names.slice(0, S.n).map((n, i) => n || `${i + 1}번`) }), hist: [], next: null, add: 0, win: null, pay: null });
+  if (S.stack < Math.max(S.rules.min, S.rules.ante)) { $('#setupErr').textContent = L('한 사람의 칩이 첫 베팅보다 적다.', '一人のチップが最初のベットより少ない。'); return; }
+  Object.assign(G, { t: P.newTable({ game: S.game, ...S.rules, stack: S.stack, names: S.names.slice(0, S.n).map((n, i) => n || L(`${i + 1}번`, `${i + 1}番`)) }), hist: [], next: null, add: 0, win: null, pay: null });
   save();
   show(true);
 };

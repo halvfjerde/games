@@ -37,9 +37,9 @@ export function starts(fn, icon) {
 }
 /** 規則: 처음 화면 아래의 절과, 놀이 가운데 여는 창 */
 export function rules(html) {
-  $('#more').insertAdjacentHTML('beforeend', `<section class="rules"><h2>규칙</h2>${html}</section>`);
+  $('#more').insertAdjacentHTML('beforeend', `<section class="rules"><h2>${L('규칙', 'ルール')}</h2>${html}</section>`);
   $('#rulesBtn').onclick = () => (document.body.classList.contains('playing')
-    ? modal(`<h2>규칙</h2><div class="rules">${html}</div><div class="row"><button type="button" class="tb" data-x>닫기</button></div>`, null, { wide: true })
+    ? modal(`<h2>${L('규칙', 'ルール')}</h2><div class="rules">${html}</div><div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button></div>`, null, { wide: true })
     : $('.rules').scrollIntoView({ behavior: FAST ? 'auto' : 'smooth' }));
 }
 
@@ -50,7 +50,7 @@ document.addEventListener('click', (e) => {
   const k = +b.dataset.score, s = GAMES.scores[k], now = Shell.game.score[k];
   modal(`<h2>${s.name}</h2><p class="sub">${s.what}</p><ol class="grade">${s.means.map((m, n) =>
     `<li${n === now ? ' class="on"' : ''}><b>${n}</b><span>${m}${s.more ? ` <small>${s.more[n]}</small>` : ''}</span></li>`).join('')}</ol>${s.note ? `<p class="hint">※ ${s.note}</p>` : ''}
-    <div class="row"><button type="button" class="tb" data-x>닫기</button></div>`);
+    <div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button></div>`);
 });
 
 /** 이어 붙인 칸으로 하나를 고르는 설정 줄. 고른 것은 key 로 남는다 */

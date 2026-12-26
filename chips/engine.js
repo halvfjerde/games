@@ -11,10 +11,11 @@
  *   every   몇 분마다 블라인드와 앤티를 한 단계 올리는가 (0 이면 올리지 않는다)
  * 자리는 시계 방향 순서. 최소 레이즈는 앞의 (온전한) 레이즈만큼이고, 모자란 올인은 이미 둔 사람에게 레이즈할 권리를 다시 주지 않는다.
  */
+import '../lang.js';
 
 export const RULES = { kind: 'pot', sb: 0, bb: 0, ante: 0, min: 100, limit: 0, streets: null, first: 'self', next: 'winner', every: 0 };
 export const PRESETS = {
-  holdem: { sb: 50, bb: 100, min: 100, streets: ['프리플랍', '플랍', '턴', '리버'], first: 'next', next: 'turn' },
+  holdem: { sb: 50, bb: 100, min: 100, streets: L(['프리플랍', '플랍', '턴', '리버'], ['プリフロップ', 'フロップ', 'ターン', 'リバー']), first: 'next', next: 'turn' },
   seven: { ante: 100, limit: 0.5 },
   sutda: { ante: 100, limit: 0.5 },
   gostop: { kind: 'pay' },

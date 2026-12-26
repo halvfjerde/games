@@ -6,6 +6,7 @@
  *   옮기기: 다 놓았으면 표를 치우고, 선을 따라 한 칸씩 옮기며 꼰을 만든다.
  *   상대의 말이 둘만 남으면 이긴다. 옮길 말이 없으면 진다.
  */
+import '../lang.js';
 export const HANDS = 12, QUIET = 80, HAND = 24, NONE = 24;
 const at = (r, k) => r * 8 + ((k + 8) % 8);   // r 겉(0)에서 안(2), k 왼쪽 위에서 시계 방향으로 여덟
 export const ADJ = Array.from({ length: 24 }, (_, i) => {
@@ -63,10 +64,10 @@ export function step(st, m) {
 export function verdict(st) {
   if (st.putting) return null;
   const t = st.turn;
-  if (pieces(st.b, t) < 3) return { winner: -t, how: '말이 둘만 남았다' };
-  if (!steps(st).length) return steps(st, -t).length ? { winner: -t, how: '옮길 말이 없다' } : { winner: 0, how: '둘 다 옮길 수 없다' };
-  if (pieces(st.b, -t) < 3) return { winner: t, how: '말이 둘만 남았다' };
-  if (st.quiet >= QUIET) return { winner: 0, how: `${QUIET}수 동안 떼지 못했다` };
+  if (pieces(st.b, t) < 3) return { winner: -t, how: L('말이 둘만 남았다', '駒が二つだけになった') };
+  if (!steps(st).length) return steps(st, -t).length ? { winner: -t, how: L('옮길 말이 없다', '動かせる駒がない') } : { winner: 0, how: L('둘 다 옮길 수 없다', '二人とも動かせない') };
+  if (pieces(st.b, -t) < 3) return { winner: t, how: L('말이 둘만 남았다', '駒が二つだけになった') };
+  if (st.quiet >= QUIET) return { winner: 0, how: L(`${QUIET}수 동안 떼지 못했다`, `${QUIET}手のあいだ取れなかった`) };
   return null;
 }
 export function play(st, m) {

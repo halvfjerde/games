@@ -1,4 +1,5 @@
 /* 리버시 — 규칙: 상대의 돌을 사이에 끼울 수 있는 자리에만 놓고, 끼운 돌은 모두 뒤집는다. 놓을 곳이 없으면 차례를 넘긴다 */
+import '../lang.js';
 export const N = 8, CELLS = 64;
 const DIR = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 /* 자리마다 여덟 방향으로 뻗은 줄 */
@@ -51,6 +52,6 @@ export function play(st, i) {
   else if (moves(st.b, s).length) { st.passed = -s; st.log.push({ s: -s, pass: true }); }   // 상대는 놓을 곳이 없다
   else {
     const d = count(st.b, 1) - count(st.b, -1);
-    st.result = { winner: Math.sign(d), how: `${count(st.b, 1)} 대 ${count(st.b, -1)}` };
+    st.result = { winner: Math.sign(d), how: L(`${count(st.b, 1)} 대 ${count(st.b, -1)}`, `${count(st.b, 1)}対${count(st.b, -1)}`) };
   }
 }

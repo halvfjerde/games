@@ -6,16 +6,22 @@ import { face, back, nameOf, SHAPE } from '../cards.js';
 import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
-rules(`<ul>
+rules(L(`<ul>
   <li>쌓는 곳에는 무늬마다 A부터 K까지 차례로 올린다. 넷을 다 쌓으면 이긴다.</li>
   <li>일곱 줄에는 색을 번갈아 하나씩 작은 수를 붙인다. 앞면이 이어진 카드는 한꺼번에 옮길 수 있다.</li>
   <li>빈 줄에는 K만 놓는다.</li>
   <li>남은 패는 눌러서 넘긴다. 다 넘기면 처음부터 다시 넘길 수 있다.</li>
   <li>끌어서 옮기거나, 누르면 갈 수 있는 곳으로 간다.</li>
-</ul>`);
+</ul>`, `<ul>
+  <li>組札には、マークごとにAからKまで順に積む。四つともそろえば勝ち。</li>
+  <li>七つの列には、色を交互にして一つずつ小さい数を重ねる。表向きに続いたカードはまとめて動かせる。</li>
+  <li>空いた列にはKだけを置ける。</li>
+  <li>山札は押してめくる。最後までめくったら、もう一度はじめからめくれる。</li>
+  <li>引っぱって動かすか、押せば置ける所へ動く。</li>
+</ul>`));
 
 const G = { st: null, hist: [], drag: null, tip: null, busy: false };
-const S = solo({ id: 'solitaire', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { 1: '한 장씩', 3: '세 장씩' } });
+const S = solo({ id: 'solitaire', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { 1: L('한 장씩', '1枚ずつ'), 3: L('세 장씩', '3枚ずつ') } });
 
 function begin(level) { G.hist = []; G.st = S.open(level, E.deal(+level)); render(); }
 function resume(st, level, sec) { G.hist = []; G.st = S.open(level, st, sec); render(); }
@@ -26,7 +32,7 @@ const hole = (at, inner = '') => `<div class="hole" data-at="${at}">${inner}</di
 
 function render() {
   const st = G.st;
-  $('#stock').innerHTML = st.stock.length ? `<div class="card" data-at="s" role="button" aria-label="남은 패 ${st.stock.length}장">${back()}</div><span class="n">${st.stock.length}</span>`
+  $('#stock').innerHTML = st.stock.length ? `<div class="card" data-at="s" role="button" aria-label="${L(`남은 패 ${st.stock.length}장`, `山札 ${st.stock.length}枚`)}">${back()}</div><span class="n">${st.stock.length}</span>`
     : hole('s', st.waste.length ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 8.5A7.5 7.5 0 1 0 19.5 12M19 4v5h-5"/></svg>' : '');
   const w = st.waste.slice(-3);
   $('#waste').innerHTML = w.length ? w.map((c, k) => card(c, k === w.length - 1 ? 'w' : '-', null, k === w.length - 1 ? '' : 'under')).join('') : hole('-');
@@ -37,12 +43,12 @@ function render() {
   }).join('');
   if (G.tip) for (const at of [G.tip.from, G.tip.to]) { const els = $$(`[data-at="${at}"]`); const el = at === G.tip.from && G.tip.n != null ? els[G.tip.n] : els[els.length - 1]; if (el) el.classList.add('tip'); }
   G.tip = null;
-  $('#count').textContent = `${st.moves}수`;
+  $('#count').textContent = L(`${st.moves}수`, `${st.moves}手`);
   buttons($('#bar'), [
-    ['무르기', undo, { off: !G.hist.length || G.busy }],
-    ['도움', () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: '옮길 수 있는 카드 하나를 짚어 준다' }],
-    E.open(st) ? ['모두 쌓기', finish, { off: G.busy }] : null,
-    ['새 판', S.menu],
+    [L('무르기', '戻す'), undo, { off: !G.hist.length || G.busy }],
+    [L('도움', 'ヒント'), () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: L('옮길 수 있는 카드 하나를 짚어 준다', '動かせるカードを一つ示す') }],
+    E.open(st) ? [L('모두 쌓기', 'すべて積む'), finish, { off: G.busy }] : null,
+    [L('새 판', '新しく'), S.menu],
   ]);
 }
 
@@ -55,7 +61,7 @@ function act(fn) {
   if (G.hist.length > 400) G.hist.shift();
   S.run(true);
   render();
-  if (E.won(G.st)) { G.hist = []; S.done(true, { title: '다 쌓았다', sub: `${G.st.moves}수` }); render(); } else S.keep(G.st);
+  if (E.won(G.st)) { G.hist = []; S.done(true, { title: L('다 쌓았다', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) }); render(); } else S.keep(G.st);
   return true;
 }
 function undo() { if (!G.hist.length) return; const m = G.st.moves; G.st = G.hist.pop(); G.st.moves = m + 1; S.keep(G.st); render(); }
@@ -72,7 +78,7 @@ async function finish() {
   G.busy = false;
   G.hist = [];
   render();
-  if (E.won(G.st)) S.done(true, { title: '다 쌓았다', sub: `${G.st.moves}수` });
+  if (E.won(G.st)) S.done(true, { title: L('다 쌓았다', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) });
 }
 
 /* ── 누르기와 끌기 ── */

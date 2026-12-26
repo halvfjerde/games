@@ -24,8 +24,8 @@ button.tray.on i:not(.used) { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 2.7px var
 .forms svg { width: 4.6rem; height: 4.6rem; display: block; background: var(--table); border: 1px solid var(--table-edge); border-radius: 3px; }
 .forms .nm { display: block; font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-sub); line-height: 1.35; }
 .forms .nm small { margin-left: .25em; color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: var(--t-cap); }
-.forms .d { display: block; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: keep-all; }
-.forms-note { margin: var(--s-5) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.65; text-align: left; word-break: keep-all; }
+.forms .d { display: block; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: var(--wrap); }
+.forms-note { margin: var(--s-5) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.65; text-align: left; word-break: var(--wrap); }
 .box .forms { margin-top: var(--s-5); }
 .mini .g { stroke: var(--grid); stroke-width: .35; }
 .mini .to { fill: var(--accent); }

@@ -2,27 +2,30 @@
 import * as E from './engine.js';
 import { stoneSVG, R } from './stones.js';
 import { drawPlate } from './plate.js';
-import { $, FAST, wait, show, starts, modal, closeModal, tsReload, sideIcon, thinker } from '../kit.js';
+import { $, FAST, wait, show, starts, rules, modal, closeModal, tsReload, sideIcon, thinker } from '../kit.js';
 
 const THINK = FAST ? 60 : 800;      // CPU 가 생각하는 시간
 const MIN_CPU = FAST ? 0 : 450;     // 너무 빨리 두면 무엇을 두었는지 놓치므로
 
-const NAME = { 1: '흑', '-1': '백' };
+const NAME = { 1: L('흑', '黒'), '-1': L('백', '白') };
+/** 진형과 끝나는 까닭: 日本語에서는 위키의 漢字 그대로 */
+const FORM = L(E.FORM, E.FORM_HANJA);
 const FORM_DESC = [
-  '붙은 같은 편이 없다 · 8방향으로 한 칸',
-  '1개가 붙었다 · 나이트처럼, 다른 돌을 뛰어넘는다',
-  '2개가 일자로 붙었다 · 가로세로로 끝까지',
-  '2개가 ㄱ자로 붙었다 · 대각선으로 끝까지',
-  '3개가 붙었다 · 8방향으로 끝까지',
-  '4개가 붙었다 · 움직이지 못한다',
-  '진형과 관계없이 8방향으로 한 칸',
+  L('붙은 같은 편이 없다 · 8방향으로 한 칸', '味方が付いていない · 8方向に1マス'),
+  L('1개가 붙었다 · 나이트처럼, 다른 돌을 뛰어넘는다', '1個付いている · ナイトの動き、ほかの石を飛び越える'),
+  L('2개가 일자로 붙었다 · 가로세로로 끝까지', '2個がまっすぐ付いている · 縦横にどこまでも'),
+  L('2개가 ㄱ자로 붙었다 · 대각선으로 끝까지', '2個がL字に付いている · 斜めにどこまでも'),
+  L('3개가 붙었다 · 8방향으로 끝까지', '3個付いている · 8方向にどこまでも'),
+  L('4개가 붙었다 · 움직이지 못한다', '4個付いている · 動けない'),
+  L('진형과 관계없이 8방향으로 한 칸', '陣形に関係なく8方向に1マス'),
 ];
 const HOW = {
-  포왕: ['捕王', (w) => `${NAME[w]}이 상대의 왕을 잡았다.`],
-  입성: ['入城', (w) => `${NAME[w]} 왕이 상대 쪽 첫째 줄에 들어가, 바로 다음 상대 차례에 잡히지 않았다.`],
-  판정: ['判定', () => '잡는 수도 착도 없이 양쪽 합쳐 40수가 이어져, 판 위의 돌과 지석을 셌다.'],
-  봉쇄: ['封鎖', (w) => `${NAME[-w]}은 둘 수 있는 수가 없다.`],
+  포왕: ['捕王', (w) => L(`${NAME[w]}이 상대의 왕을 잡았다.`, `${NAME[w]}が相手の王を取った。`)],
+  입성: ['入城', (w) => L(`${NAME[w]} 왕이 상대 쪽 첫째 줄에 들어가, 바로 다음 상대 차례에 잡히지 않았다.`, `${NAME[w]}の王が相手側の一段目に入り、次の相手の番で取られなかった。`)],
+  판정: ['判定', () => L('잡는 수도 착도 없이 양쪽 합쳐 40수가 이어져, 판 위의 돌과 지석을 셌다.', '取る手も着もないまま両者合わせて40手続いたので、盤上の石と持石を数えた。')],
+  봉쇄: ['封鎖', (w) => L(`${NAME[-w]}은 둘 수 있는 수가 없다.`, `${NAME[-w]}は打てる手がない。`)],
 };
+const won = (s) => L(`${NAME[s]} 승리`, `${NAME[s]}の勝ち`), how = (r) => L(r.how, HOW[r.how][0]);
 
 const G = {
   mode: 'b',        // 'b' 사람이 흑, 'w' 사람이 백, '2' 둘이서
@@ -80,7 +83,7 @@ function buildBoard() {
 function stoneAt(i, B) {
   const v = B[i], f = E.formOf(B, i);
   const king = f === E.KING_FORM;
-  return stoneSVG(v, f, { label: G.labels, aria: `${E.coord(i)} ${NAME[E.side(v)]} ${king ? '왕' : `돌 (${E.FORM[f]})`}` });
+  return stoneSVG(v, f, { label: G.labels, aria: `${E.coord(i)} ${NAME[E.side(v)]} ${king ? L('왕', '王') : `${L('돌', '石')} (${FORM[f]})`}` });
 }
 
 /** 지금 고른 것이 갈 수 있는 곳 */
@@ -173,19 +176,19 @@ const canAct = () => !!G.st && !G.st.result && !G.busy && human(G.st.turn);
 function whoHTML(s) {
   const st = G.st;
   const turn = st.turn === s && !st.result;
-  const extra = G.mode === '2' ? '' : human(s) ? '나' : 'CPU';
+  const extra = G.mode === '2' ? '' : human(s) ? L('나', 'あなた') : 'CPU';
   const res = st.reserve[E.sideIdx(s)];
   let onBoard = 0;
   for (let i = 0; i < E.CELLS; i++) if (st.board[i] === s) onBoard++;
   const dropOK = turn && canAct() && res > 0 && E.dropPoints(st.board, s).length > 0;
   // 지석: 남은 만큼 돌, 놓은 만큼 점. 착할 수 있으면 통째로 단추가 된다
-  const stones = `<span class="stones" aria-hidden="true">${'<i></i>'.repeat(res)}${'<i class="used"></i>'.repeat(E.RESERVE - res)}</span><span class="num">지석 ${res}</span>`;
+  const stones = `<span class="stones" aria-hidden="true">${'<i></i>'.repeat(res)}${'<i class="used"></i>'.repeat(E.RESERVE - res)}</span><span class="num">${L('지석', '持石')} ${res}</span>`;
   const cls = `tray ${s > 0 ? 'b' : 'w'}`;
   const tray = dropOK
-    ? `<button type="button" class="${cls}${G.sel === 'drop' ? ' on' : ''}" data-drop${G.sel === 'drop' ? '' : ' data-tip="눌러서 착: 자기 왕이나 돌의 상하좌우 빈 점에 놓는다"'}>${stones}</button>`
+    ? `<button type="button" class="${cls}${G.sel === 'drop' ? ' on' : ''}" data-drop${G.sel === 'drop' ? '' : ` data-tip="${L('눌러서 착: 자기 왕이나 돌의 상하좌우 빈 점에 놓는다', '押して着：自分の王か石の上下左右の空いた点に置く')}"`}>${stones}</button>`
     : `<span class="${cls}">${stones}</span>`;
   return `<div class="who${turn ? ' turn' : ''}"><span class="nm"><svg viewBox="-20 -20 40 40" aria-hidden="true">${stoneSVG(s, 0, { label: false })}</svg>${NAME[s]}</span>`
-    + `<span class="ex">${extra ? `${extra} · ` : ''}<span data-tip="판 위의 돌 (왕 제외). 판정 때 지석과 더해 센다">판 ${onBoard}</span></span>${tray}</div>`;
+    + `<span class="ex">${extra ? `${extra} · ` : ''}<span data-tip="${L('판 위의 돌 (왕 제외). 판정 때 지석과 더해 센다', '盤上の石（王を除く）。判定のとき持石と合わせて数える')}">${L('판', '盤')} ${onBoard}</span></span>${tray}</div>`;
 }
 
 function render() {
@@ -195,7 +198,7 @@ function render() {
   const top = flipped() ? E.BLACK : E.WHITE;
   $('#whoTop').innerHTML = whoHTML(top);
   $('#whoBottom').innerHTML = whoHTML(-top);
-  $('#info').innerHTML = st.result ? `${st.ply}수` : `${st.ply + 1}수째${st.quiet >= 20 ? `<br><span>판정까지 ${E.QUIET_LIMIT - st.quiet}수</span>` : ''}`;
+  $('#info').innerHTML = st.result ? `${st.ply}${L('수', '手')}` : `${st.ply + 1}${L('수째', '手目')}${st.quiet >= 20 ? `<br><span>${L(`판정까지 ${E.QUIET_LIMIT - st.quiet}수`, `判定まで${E.QUIET_LIMIT - st.quiet}手`)}</span>` : ''}`;
   drawBoard();
   renderMsg();
   renderActs();
@@ -205,19 +208,19 @@ function render() {
 function renderMsg() {
   const st = G.st;
   let m = '';
-  if (st.result) m = `${NAME[st.result.winner]} 승리 — ${st.result.how}`;
+  if (st.result) m = `${won(st.result.winner)} — ${how(st.result)}`;
   else if (st.pending === -st.turn) {
-    m = `${NAME[st.pending]} 왕이 입성했다. ${NAME[st.turn]}이 이번 차례에 잡지 못하면 ${NAME[st.pending]} 승리`;
+    m = L(`${NAME[st.pending]} 왕이 입성했다. ${NAME[st.turn]}이 이번 차례에 잡지 못하면 ${NAME[st.pending]} 승리`, `${NAME[st.pending]}の王が入城した。${NAME[st.turn]}がこの番で取れなければ${NAME[st.pending]}の勝ち`);
     if (human(st.turn)) m = `<span class="warn">${m}</span>`;
-  } else if (G.busy) m = `${NAME[st.turn]}이 생각하는 중…`;
+  } else if (G.busy) m = L(`${NAME[st.turn]}이 생각하는 중…`, `${NAME[st.turn]}が考え中…`);
   else if (typeof G.sel === 'number') {
     const f = E.formOf(st.board, G.sel);
-    m = `${E.FORM[f]}(${E.FORM_HANJA[f]}) — ${FORM_DESC[f]}`;
-  } else if (G.sel === 'drop') m = '착 — 자기 왕이나 돌의 상하좌우에 있는 빈 점에 놓는다';
+    m = `${L(`${E.FORM[f]}(${E.FORM_HANJA[f]})`, FORM[f])} — ${FORM_DESC[f]}`;
+  } else if (G.sel === 'drop') m = L('착 — 자기 왕이나 돌의 상하좌우에 있는 빈 점에 놓는다', '着 — 自分の王か石の上下左右にある空いた点に置く');
   else {
-    m = `${NAME[st.turn]}의 차례`;
-    if (dangerKing() >= 0) m += ' — <span class="warn">왕이 노려지고 있다</span>';
-    else if (st.ply < 4) m += ' — 돌을 골라 행하거나, 지석을 눌러 착한다';
+    m = L(`${NAME[st.turn]}의 차례`, `${NAME[st.turn]}の番`);
+    if (dangerKing() >= 0) m += ` — <span class="warn">${L('왕이 노려지고 있다', '王が狙われている')}</span>`;
+    else if (st.ply < 4) m += L(' — 돌을 골라 행하거나, 지석을 눌러 착한다', ' — 石を動かすか、持石を置く');
   }
   $('#msg').innerHTML = m;
 }
@@ -237,23 +240,23 @@ function renderActs() {
     return b;
   };
   if (G.st.result) {
-    add('한 판 더', () => startGame(G.mode), { cls: 'tb primary' });
-    add('처음으로', toMenu, { cls: 'tb' });
+    add(L('한 판 더', 'もう一局'), () => startGame(G.mode), { cls: 'tb primary' });
+    add(L('처음으로', '最初に戻る'), toMenu, { cls: 'tb' });
   }
-  add('무르기', undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? '한 수 무른다' : '내가 둔 수와 CPU 의 수를 무른다' });
-  add('진형', showForms);
-  add(G.labels ? '글자 끄기' : '글자 켜기', () => {
+  add(L('무르기', '待った'), undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? L('한 수 무른다', '一手戻す') : L('내가 둔 수와 CPU 의 수를 무른다', '自分の手とCPUの手を戻す') });
+  add(L('진형', '陣形'), showForms);
+  add(G.labels ? L('글자 끄기', '文字なし') : L('글자 켜기', '文字あり'), () => {
     G.labels = !G.labels;
     try { localStorage.setItem('jin.labels', G.labels ? '1' : '0'); } catch { /* 없어도 된다 */ }
     render();
-  }, { tip: '돌 위에 그 돌의 진형을 적는다' });
-  const rec = add('기록', () => { $('#log').hidden = !$('#log').hidden; renderActs(); renderLog(); });
+  }, { tip: L('돌 위에 그 돌의 진형을 적는다', '石の上にその石の陣形を書く') });
+  const rec = add(L('기록', '棋譜'), () => { $('#log').hidden = !$('#log').hidden; renderActs(); renderLog(); });
   rec.setAttribute('aria-expanded', !$('#log').hidden);
 }
 
 function logLine(rec) {
   const who = `<b>${NAME[rec.s]}</b>`;
-  if (rec.t === 'drop') return `${who} 착 ${E.coord(rec.to)}`;
+  if (rec.t === 'drop') return `${who} ${L('착', '着')} ${E.coord(rec.to)}`;
   return `${who} <span class="f">${E.FORM_HANJA[rec.form]}</span> ${E.coord(rec.from)}${rec.cap ? '×' : '–'}${E.coord(rec.to)}`;
 }
 function renderLog() {
@@ -288,13 +291,13 @@ function miniSVG({ f, n }) {
   return `${s}${put(4, 4, B[c0])}</svg>`;
 }
 function formsHTML() {
-  return `<ul class="forms">${LEGEND.map((l) => `<li>${miniSVG(l)}<span><span class="nm">${E.FORM_HANJA[l.f]} <small>${E.FORM[l.f]}</small></span>`
+  return `<ul class="forms">${LEGEND.map((l) => `<li>${miniSVG(l)}<span><span class="nm">${E.FORM_HANJA[l.f]}${L(` <small>${E.FORM[l.f]}</small>`, '')}</span>`
     + `<span class="d">${FORM_DESC[l.f].replace(' · ', '<br>')}</span></span></li>`).join('')}</ul>`
-    + '<p class="forms-note">상하좌우에 붙은 같은 편(왕 포함)의 수와 모양으로 정한다. 대각선과 상대의 돌은 세지 않는다. 직·곡·정은 다른 돌을 뛰어넘지 못한다. 착은 지석을 자기 왕이나 돌의 상하좌우 빈 점에 놓는 것.</p>';
+    + `<p class="forms-note">${L('상하좌우에 붙은 같은 편(왕 포함)의 수와 모양으로 정한다. 대각선과 상대의 돌은 세지 않는다. 직·곡·정은 다른 돌을 뛰어넘지 못한다. 착은 지석을 자기 왕이나 돌의 상하좌우 빈 점에 놓는 것.', '上下左右に付いた味方（王を含む）の数と形で決まる。斜めの石と相手の石は数えない。直・曲・丁はほかの石を飛び越えられない。着は、持石を自分の王か石の上下左右の空いた点に置くこと。')}</p>`;
 }
 
 function showForms() {
-  modal(`<h2>진형</h2><p class="sub">陣形 · 돌이 움직이는 방법</p>${formsHTML()}<div class="row"><button type="button" class="tb" data-x>닫기</button></div>`,
+  modal(`<h2>${L('진형', '陣形')}</h2><p class="sub">${L('陣形 · 돌이 움직이는 방법', '石の動き方')}</p>${formsHTML()}<div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button></div>`,
     null, { wide: true });
 }
 
@@ -370,13 +373,13 @@ function undo() {
 function endGame() {
   const st = G.st, r = st.result;
   const [hanja, desc] = HOW[r.how];
-  let html = `<h2>${NAME[r.winner]} 승리</h2><p class="sub">${r.how} <small>${hanja}</small>${G.mode === '2' ? '' : ` · ${human(r.winner) ? '나' : 'CPU'}`}</p><p>${desc(r.winner)}</p>`;
+  let html = `<h2>${won(r.winner)}</h2><p class="sub">${L(`${r.how} <small>${hanja}</small>`, hanja)}${G.mode === '2' ? '' : ` · ${human(r.winner) ? L('나', 'あなた') : 'CPU'}`}</p><p>${desc(r.winner)}</p>`;
   if (r.how === '판정') {
     const [b, w] = r.counts;
-    html += `<ul class="toc"><li><span>흑</span><i></i><span>${b}</span></li><li><span>백</span><i></i><span>${w}</span></li></ul>`;
-    if (b === w) html += '<p>같으면 백이 이긴다.</p>';
+    html += `<ul class="toc"><li><span>${NAME[1]}</span><i></i><span>${b}</span></li><li><span>${NAME[-1]}</span><i></i><span>${w}</span></li></ul>`;
+    if (b === w) html += `<p>${L('같으면 백이 이긴다.', '同数なら白の勝ち。')}</p>`;
   }
-  html += '<div class="row"><button type="button" class="tb primary" data-again>한 판 더</button><button type="button" class="tb" data-view>판 보기</button><button type="button" class="tb" data-menu>처음으로</button></div>';
+  html += `<div class="row"><button type="button" class="tb primary" data-again>${L('한 판 더', 'もう一局')}</button><button type="button" class="tb" data-view>${L('판 보기', '盤を見る')}</button><button type="button" class="tb" data-menu>${L('처음으로', '最初に戻る')}</button></div>`;
   setTimeout(() => {
     if (G.st !== st) return;
     modal(html, (el) => {
@@ -421,7 +424,19 @@ document.addEventListener('click', (e) => {
 /* ── 시작 ─────────────────────────────────────────────────────────── */
 
 drawPlate($('#plate'));
-$('#more').innerHTML = `<section class="rules"><h2>진형<span>돌이 움직이는 방법</span></h2>${formsHTML()}</section>`;
+$('#more').innerHTML = `<section class="rules"><h2>${L('진형', '陣形')}<span>${L('돌이 움직이는 방법', '石の動き方')}</span></h2>${formsHTML()}</section>`;
+// 한국어는 위키의 문서로 가고, 日本語는 그 문서를 옮긴 것을 여기에 보인다
+if (LANG === 'ja') rules(`<ul>
+  <li>9×9の碁盤と碁石を使う。それぞれ王1個と石15個を持ち、王を自分側の一段目の中央に、石3個を三段目の左から3・5・7番目の点に置いて始める。残りの12個は持石になる。</li>
+  <li>黒から打つ。自分の番では「行」か「着」のどちらかをする。番を飛ばすことはできない。</li>
+  <li>行：盤上の自分の王か石を一つ動かす。相手の石や王のある点へ動けば、それを取る。取られた石はもう使わない。</li>
+  <li>着：持石を一つ、自分の王か石の上下左右の空いた点に置く。</li>
+  <li>石の動きは、動く直前の陣形で決まる。</li>
+  <li>捕王：相手の王を取れば勝ち。王が狙われていても、知らせたり避けたりする義務はない。</li>
+  <li>入城：自分の王が相手側の一段目に入り、すぐ次の相手の番で取られなければ勝ち。</li>
+  <li>判定：取る手も着もないまま両者合わせて40手続いたら、盤上の石と持石を合わせて多いほうの勝ち。同数なら白の勝ち。入城と重なれば入城が先。</li>
+  <li>封鎖：自分の番に打てる手が一つもなければ負け。</li>
+</ul>`);
 starts(startGame, sideIcon());
 // 시험용: 콘솔에서 상태를 볼 수 있게
 window.jin = G;

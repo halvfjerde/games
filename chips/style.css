@@ -46,7 +46,7 @@ body:not(.playing) .mast .side.end { visibility: hidden; }   /* 정산은 판이
 #resume .tb { width: 100%; border-color: var(--accent); }
 #setup .seg > * { padding: 0; }
 @media (max-width: 359px) { #setup .seg > * { font-size: var(--t-xs); } }
-#about { display: grid; place-content: center; min-height: 3.1em; margin: var(--s-1) 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; word-break: keep-all; }
+#about { display: grid; place-content: center; min-height: 3.1em; margin: var(--s-1) 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; word-break: var(--wrap); }
 /* 이름 …… − 값 + */
 .step { display: grid; grid-template-columns: var(--hit) 6.4rem var(--hit); align-items: center; border: 1px solid var(--edge); border-radius: var(--round); }
 .step button { min-height: var(--hit); font-size: 1.35rem; line-height: 1; touch-action: manipulation; }
@@ -132,7 +132,7 @@ select option { background: var(--bg); color: var(--ink); }
 
 /* ══ 승부와 판의 끝 ══ */
 .panel h2 { margin: 0; font-family: var(--gothic-b); font-size: 1.1875rem; font-weight: 700; font-synthesis: none; line-height: 1.35; }
-.panel p { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; word-break: keep-all; }
+.panel p { margin: 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.5; word-break: var(--wrap); }
 .dir button { min-height: var(--hit); font-size: var(--t-ui); }
 .who.each { align-items: center; }
 .box .dir, .box .who.each, .box .tray, .box .winners { margin-top: var(--s-2); }
@@ -190,3 +190,6 @@ select option { background: var(--bg); color: var(--ink); }
 #namesList li:focus-within { border-color: var(--accent); }
 #namesList input { flex: 1; }
 #namesList input:focus { outline: none; }
+
+/* 日本語는 이름이 길다 (ホールデム, ゴーストップ, オールイン) */
+:lang(ja) :is(#setup .seg > *, .quick .tb) { font-size: var(--t-s); letter-spacing: -.05em; }

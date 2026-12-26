@@ -2,8 +2,8 @@
  * 칩 — 인터넷 없이도 열리게 하는 일꾼.
  * 글꼴은 담아 둔 것부터, 나머지는 새것부터 (받지 못하거나 늦으면 담아 둔 것). 그래서 고친 것이 늦게 보이는 일은 없다.
  */
-const CACHE = 'chips-2';
-const CORE = ['./', 'style.css', 'ui.js', 'engine.js', 'art.js', 'plate.js', 'app.webmanifest', 'icons/192.png', '../common.css', '../games.js', '../shell.js', '../kit.js'];
+const CACHE = 'chips-3';
+const CORE = ['./', 'style.css', 'ui.js', 'engine.js', 'art.js', 'plate.js', 'app.webmanifest', 'app.ja.webmanifest', 'icons/192.png', '../common.css', '../lang.js', '../games.js', '../shell.js', '../kit.js'];
 const SLOW = 2500;   // 이만큼 기다려도 오지 않으면 담아 둔 것을 쓴다
 
 self.addEventListener('install', (e) => {

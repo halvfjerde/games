@@ -8,7 +8,7 @@ import { drawPlate } from './plate.js';
 const C = 42, PX = 26, PY = 24;
 
 drawPlate($('#plate'));
-rules(`<ul>
+rules(L(`<ul>
   <li>초가 먼저 둔다. 상대의 왕을 어떻게 해도 피할 수 없게 몰면(외통) 이긴다.</li>
   <li>왕과 사는 궁 안에서 선을 따라 한 칸. 졸과 병은 앞이나 옆으로 한 칸.</li>
   <li>차는 곧게 끝까지. 포는 포가 아닌 것 하나를 넘어 끝까지 가며, 포는 넘지도 잡지도 못한다.</li>
@@ -18,7 +18,17 @@ rules(`<ul>
   <li>두 왕이 사이에 아무것도 없이 마주 보면 빅장이다. 바로 다음 수에 풀지 않으면 점수로 가린다.</li>
   <li>같은 모양이 세 번 나오거나 ${E.QUIET}수 동안 잡은 것이 없어도 점수로 가린다.</li>
   <li>점수는 차 13, 포 7, 마 5, 상 3, 사 3, 졸 2. 나중에 두는 한은 덤 1.5점을 받는다.</li>
-</ul>`);
+</ul>`, `<ul>
+  <li>楚が先に指す。相手の王を、どうしても逃げられないように詰ませれば勝ち。</li>
+  <li>王と士は、宮の中で線に沿って1マス。卒と兵は、前か横に1マス。</li>
+  <li>車はまっすぐどこまでも。包は、包以外の駒を一つ飛び越えてどこまでも進み、包を飛び越えることも取ることもできない。</li>
+  <li>馬はまっすぐ1マスのあと斜めに1マス、象は斜めに2マス。途中に駒があれば進めない。</li>
+  <li>車、包、卒・兵は、宮の中では斜めの線にも沿って進める。</li>
+  <li>王手をかけられていなければ、一手休める。二人が続けて休むと点数で決める。</li>
+  <li>二つの王が、間に何もなく向かい合うとビクチャン。すぐ次の手で解かなければ点数で決める。</li>
+  <li>同じ局面が三回現れるか、${E.QUIET}手のあいだ駒を取らなくても、点数で決める。</li>
+  <li>点数は車13、包7、馬5、象3、士3、卒・兵2。後手の漢は1.5点を足す。</li>
+</ul>`));
 
 const rnd = () => (Math.random() * 4) | 0;
 let cho, han;
@@ -32,9 +42,9 @@ function took(st, s) {
 
 window.janggi = duel({
   id: 'janggi',
-  names: { 1: '초', '-1': '한' },
+  names: { 1: L('초', '楚'), '-1': L('한', '漢') },
   ai: new URL('./ai.js', import.meta.url).href,
-  levels: ['쉬움', '보통', '어려움'],
+  levels: L(['쉬움', '보통', '어려움'], ['やさしい', 'ふつう', 'むずかしい']),
   setup: ({ mode }) => E.newGame([mode === 'w' ? rnd() : cho(), mode === 'b' ? rnd() : han()]),
   clone: E.clone, play: E.play,
   plain: ({ b, turn, ply, bik, seen, quiet, log }) => ({ b, turn, ply, bik, seen, quiet, log, rested: false }),
@@ -61,19 +71,19 @@ window.janggi = duel({
     if (sel != null && E.targets(st, sel).includes(i)) return { move: sel * 90 + i };
     return st.b[i] * st.turn > 0 && i !== sel ? { sel: i } : {};
   },
-  who: (st, s) => `<span class="took" aria-hidden="true">${took(st, s).map((v) => `<svg viewBox="-20 -20 40 40"><g transform="scale(${19 / sizeOf(Math.abs(v))})">${piece(v)}</g></svg>`).join('')}</span><span class="pt" data-tip="${s < 0 ? '판 위의 말에 덤 1.5점을 더한 점수' : '판 위의 말의 점수'}">${E.points(st.b, s)}</span>`,
+  who: (st, s) => `<span class="took" aria-hidden="true">${took(st, s).map((v) => `<svg viewBox="-20 -20 40 40"><g transform="scale(${19 / sizeOf(Math.abs(v))})">${piece(v)}</g></svg>`).join('')}</span><span class="pt" data-tip="${s < 0 ? L('판 위의 말에 덤 1.5점을 더한 점수', '盤上の駒に1.5点を足した点数') : L('판 위의 말의 점수', '盤上の駒の点数')}">${E.points(st.b, s)}</span>`,
   msg(st) {
-    if (E.inCheck(st.b, st.turn)) return '<span class="warn">장군이다</span>';
-    if (st.bik) return '<span class="warn">빅장이다. 풀지 않으면 점수로 가린다</span>';
-    return st.rested ? '상대가 한 수 쉬었다' : '';
+    if (E.inCheck(st.b, st.turn)) return `<span class="warn">${L('장군이다', '王手')}</span>`;
+    if (st.bik) return `<span class="warn">${L('빅장이다. 풀지 않으면 점수로 가린다', 'ビクチャン。解かなければ点数で決める')}</span>`;
+    return st.rested ? L('상대가 한 수 쉬었다', '相手が一手休んだ') : '';
   },
-  acts: (st, G, move) => (st.bik && !E.inCheck(st.b, st.turn) ? [['점수로 가린다', () => move(E.PASS), { tip: '빅장을 풀지 않고 판을 끝낸다' }]] : []),
-  bar: (st, G) => [['한 수 쉼', () => G.move(E.PASS), { off: G.busy || !!st.result || st.bik || E.inCheck(st.b, st.turn), tip: '움직이지 않고 차례를 넘긴다' }]],
-  log: (r) => (r.rest ? '쉼' : `<span class="f">${E.HANJA[r.s][r.k]}</span> ${E.coord(r.from)}–${E.coord(r.to)}${r.cap ? ` ×<span class="f">${E.HANJA[-r.s][r.cap]}</span>` : ''}${r.check ? ' 장군' : ''}`),
-  over: (st) => (st.result.judged ? { body: `<ul class="toc"><li><span>초</span><i></i><span>${E.points(st.b, 1)}</span></li><li><span>한 <small>덤 1.5</small></span><i></i><span>${E.points(st.b, -1)}</span></li></ul>` } : {}),
+  acts: (st, G, move) => (st.bik && !E.inCheck(st.b, st.turn) ? [[L('점수로 가린다', '点数で決める'), () => move(E.PASS), { tip: L('빅장을 풀지 않고 판을 끝낸다', 'ビクチャンを解かずに対局を終える') }]] : []),
+  bar: (st, G) => [[L('한 수 쉼', '一手休む'), () => G.move(E.PASS), { off: G.busy || !!st.result || st.bik || E.inCheck(st.b, st.turn), tip: L('움직이지 않고 차례를 넘긴다', '動かさずに番を渡す') }]],
+  log: (r) => (r.rest ? L('쉼', '休み') : `<span class="f">${E.HANJA[r.s][r.k]}</span> ${E.coord(r.from)}–${E.coord(r.to)}${r.cap ? ` ×<span class="f">${E.HANJA[-r.s][r.cap]}</span>` : ''}${r.check ? L(' 장군', ' 王手') : ''}`),
+  over: (st) => (st.result.judged ? { body: `<ul class="toc"><li><span>${L('초', '楚')}</span><i></i><span>${E.points(st.b, 1)}</span></li><li><span>${L('한', '漢')} <small>${L('덤 1.5', '+1.5')}</small></span><i></i><span>${E.points(st.b, -1)}</span></li></ul>` } : {}),
   ready() {
-    cho = choice($('#opts'), { name: '초의 상차림', key: 'janggi.cho', items: E.FORMS, or: 2 });
-    han = choice($('#opts'), { name: '한의 상차림', key: 'janggi.han', items: E.FORMS, or: 2 });
-    $('#opts').insertAdjacentHTML('beforeend', '<p class="hint">궁의 왼쪽부터 놓는 차례. CPU 의 상차림은 CPU 가 고른다.</p>');
+    cho = choice($('#opts'), { name: L('초의 상차림', '楚'), key: 'janggi.cho', items: E.FORMS, or: 2 });
+    han = choice($('#opts'), { name: L('한의 상차림', '漢'), key: 'janggi.han', items: E.FORMS, or: 2 });
+    $('#opts').insertAdjacentHTML('beforeend', `<p class="hint">${L('궁의 왼쪽부터 놓는 차례. CPU 의 상차림은 CPU 가 고른다.', '馬と象を左から並べる順。CPUの分はCPUが選ぶ。')}</p>`);
   },
 });

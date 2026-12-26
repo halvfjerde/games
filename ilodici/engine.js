@@ -5,10 +5,11 @@
  * 패: { id, s, n }  s = 0(+) 1(●) 2(◇, 빨강), n = 1–9. 81장 = 3문양 × 9 × 3벌.
  * 칸: 개패 배열(최대 3장). 3장이 차면 조.
  */
+import '../lang.js';
 
 export const SUITS = ['+', '●', '◇'];
 export const RED = 2;
-export const SET_NAME = { same: '동조', suits: '제조', run: '연조' };
+export const SET_NAME = L({ same: '동조', suits: '제조', run: '연조' }, { same: '同組', suits: '齊組', run: '連組' });
 export const SET_PTS = { same: 4, suits: 2, run: 1 };
 
 /* ── 패 ───────────────────────────────────────────────────────────── */

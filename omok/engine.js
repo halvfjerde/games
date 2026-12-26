@@ -3,6 +3,7 @@
  *   가로·세로·대각선으로 꼭 다섯을 이으면 이긴다. 여섯 이상은 이긴 것으로 치지 않는다.
  *   한 수로 열린 셋을 둘 이상 만드는 자리(쌍삼)에는 흑도 백도 놓지 못한다. 다섯이 되는 수면 놓을 수 있다.
  */
+import '../lang.js';
 export const N = 15, CELLS = N * N;
 export const DIRS = [1, N, N + 1, N - 1];
 const DX = [1, 0, 1, -1], DY = [0, 1, 1, 1];
@@ -65,7 +66,7 @@ export function play(st, i) {
   st.log.push({ s, i });
   st.last = { to: i };
   st.line = five(st.b, i, s);
-  if (st.line) st.result = { winner: s, how: '오목' };
-  else if (st.ply === CELLS) st.result = { winner: 0, how: '판이 다 찼다' };
+  if (st.line) st.result = { winner: s, how: L('오목', '五つ並んだ') };
+  else if (st.ply === CELLS) st.result = { winner: 0, how: L('판이 다 찼다', '盤が埋まった') };
   st.turn = -s;
 }

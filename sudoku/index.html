@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>스도쿠</title>
-<script src="../games.js?v=1"></script>
-<script src="../shell.js?v=1" data-game="sudoku"></script>
-<link rel="stylesheet" href="style.css?v=1">
+<script src="../lang.js?v=1"></script>
+<script src="../games.js?v=2"></script>
+<script src="../shell.js?v=2" data-game="sudoku"></script>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <script>Shell.mast(); Shell.start();</script>
 <main id="table" hidden>
   <p class="tally"><span id="level"></span><span id="clock"></span></p>
-  <div class="table"><div id="grid" role="grid" aria-label="판"></div></div>
+  <div class="table"><div id="grid" role="grid" aria-label="판" data-ja-label="盤"></div></div>
   <div id="pad"></div>
   <div class="bar" id="bar"></div>
 </main>
 <script>Shell.end('數獨')</script>
-<script type="module" src="ui.js?v=1"></script>
+<script type="module" src="ui.js?v=2"></script>
 </body>
 </html>

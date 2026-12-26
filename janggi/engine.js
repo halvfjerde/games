@@ -7,13 +7,14 @@
  *   한 수 쉴 수 있다 (장군이면 못 쉰다). 외통이면 진다.
  *   두 왕이 마주 보면 빅장. 바로 다음 수에 풀지 않으면 점수로 가린다. 점수: 차 13 포 7 마 5 상 3 사 3 졸 2, 나중에 두는 한에 덤 1.5.
  */
+import '../lang.js';
 export const W = 9, H = 10, CELLS = 90, PASS = 8100;
 export const JOL = 1, SA = 2, SANG = 3, MA = 4, PO = 5, CHA = 6, WANG = 7;
 export const POINT = [0, 2, 3, 3, 5, 7, 13, 0];
 export const NAME = { 1: ['', '졸', '사', '상', '마', '포', '차', '왕'], '-1': ['', '병', '사', '상', '마', '포', '차', '왕'] };
 export const HANJA = { 1: ['', '卒', '士', '象', '馬', '包', '車', '楚'], '-1': ['', '兵', '士', '象', '馬', '包', '車', '漢'] };
 export const DEUM = 1.5, QUIET = 100;
-export const FORMS = ['마상마상', '상마상마', '마상상마', '상마마상'];
+export const FORMS = L(['마상마상', '상마상마', '마상상마', '상마마상'], ['馬象馬象', '象馬象馬', '馬象象馬', '象馬馬象']);
 const FORM = [[MA, SANG, MA, SANG], [SANG, MA, SANG, MA], [MA, SANG, SANG, MA], [SANG, MA, MA, SANG]];
 
 const row = (i) => (i / 9) | 0, col = (i) => i % 9;
@@ -166,14 +167,14 @@ export function play(st, m) {
   const face = facing(b), check = inCheck(b, -s);
   if (check) st.log[st.log.length - 1].check = true;
   const judge = (how) => { const d = points(b, 1) - points(b, -1); st.result = { winner: Math.sign(d), how, judged: true }; };
-  if (check && moves(st).length === 0) st.result = { winner: s, how: '외통' };
-  else if (st.bik && face) judge('빅장');
-  else if (rest && st.rested) judge('둘 다 쉬었다');
+  if (check && moves(st).length === 0) st.result = { winner: s, how: L('외통', '詰み') };
+  else if (st.bik && face) judge(L('빅장', 'ビクチャン'));
+  else if (rest && st.rested) judge(L('둘 다 쉬었다', '二人とも休んだ'));
   else {
     const key = `${b.join('')}${st.turn}`;
     st.seen[key] = (st.seen[key] || 0) + 1;
-    if (st.seen[key] >= 3) judge('같은 모양이 세 번 나왔다');
-    else if (st.quiet >= QUIET) judge(`${QUIET}수 동안 잡은 것이 없다`);
+    if (st.seen[key] >= 3) judge(L('같은 모양이 세 번 나왔다', '同じ局面が三回現れた'));
+    else if (st.quiet >= QUIET) judge(L(`${QUIET}수 동안 잡은 것이 없다`, `${QUIET}手のあいだ駒を取らなかった`));
   }
   st.bik = face;
   st.rested = rest;

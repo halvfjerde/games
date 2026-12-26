@@ -5,17 +5,22 @@ import { $, rules, buttons } from '../kit.js';
 import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
-rules(`<ul>
+rules(L(`<ul>
   <li>숫자는 둘레 여덟 칸에 묻힌 지뢰의 수다. 지뢰가 없는 칸을 모두 열면 이긴다.</li>
   <li>처음 여는 칸과 그 둘레에는 지뢰가 없다.</li>
   <li>지뢰가 있는 칸에는 깃발을 꽂는다. 길게 누르거나, 오른쪽 단추를 누르거나, 「깃발」을 켜 두고 누른다.</li>
   <li>둘레에 깃발이 그 수만큼 꽂힌 숫자를 누르면 나머지 칸이 한꺼번에 열린다.</li>
-</ul>`);
+</ul>`, `<ul>
+  <li>数字は、まわり8マスに埋まった地雷の数。地雷のないマスをすべて開ければ勝ち。</li>
+  <li>最初に開くマスとそのまわりには地雷がない。</li>
+  <li>地雷のあるマスには旗を立てる。長押しするか、右ボタンを押すか、「旗」を入れてから押す。</li>
+  <li>まわりにその数だけ旗が立った数字を押すと、残りのマスが一度に開く。</li>
+</ul>`));
 
 const FLAG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="pole" d="M6 3v14"/><path class="cloth" d="M6.6 3.4 15.5 7l-8.9 3.6z"/></svg>';
 const MINE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="spike" d="M10 2.5v15M2.5 10h15M4.7 4.7l10.6 10.6M15.3 4.7 4.7 15.3"/><circle cx="10" cy="10" r="4.8"/></svg>';
 const G = { st: null, flagging: false };
-const S = solo({ id: 'mines', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { 0: '쉬움', 1: '보통', 2: '어려움' } });
+const S = solo({ id: 'mines', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: L(['쉬움', '보통', '어려움'], ['やさしい', 'ふつう', 'むずかしい']) });
 const grid = $('#grid');
 
 function begin(level) { G.flagging = false; G.st = S.open(level, E.newGame(E.SIZES[innerWidth >= 700 ? 'wide' : 'tall'][+level])); build(); }
@@ -35,11 +40,11 @@ function render() {
     const want = i === st.hit || (bad && st.mine[i] && !st.flag[i]) ? MINE : st.flag[i] && !seen ? FLAG : seen && st.num[i] ? `${st.num[i]}` : '';
     if (el.dataset.v !== want) { el.innerHTML = want; el.dataset.v = want; }
   });
-  $('#left').textContent = `남은 지뢰 ${E.left(st)}`;
+  $('#left').textContent = L(`남은 지뢰 ${E.left(st)}`, `残り ${E.left(st)}`);
   buttons($('#bar'), [
-    ['깃발', () => { G.flagging = !G.flagging; render(); }, { on: G.flagging, off: !!st.over, tip: '켜 두면 누를 때마다 깃발을 꽂거나 뽑는다' }],
-    ['다시', () => begin(S.level)],
-    ['새 판', S.menu],
+    [L('깃발', '旗'), () => { G.flagging = !G.flagging; render(); }, { on: G.flagging, off: !!st.over, tip: L('켜 두면 누를 때마다 깃발을 꽂거나 뽑는다', '入れておくと、押すたびに旗を立てたり抜いたりする') }],
+    [L('다시', 'やり直す'), () => begin(S.level)],
+    [L('새 판', '新しく'), S.menu],
   ]);
 }
 function act(i, flag) {
@@ -47,7 +52,7 @@ function act(i, flag) {
   if (st.over || !(flag && !st.seen[i] ? E.mark(st, i) : E.dig(st, i))) return;
   if (st.mine) S.run(true);
   render();
-  if (st.over) S.done(st.over > 0, { title: st.over > 0 ? '다 찾았다' : '지뢰를 밟았다' });
+  if (st.over) S.done(st.over > 0, { title: st.over > 0 ? L('다 찾았다', 'すべて見つけた') : L('지뢰를 밟았다', '地雷を踏んだ') });
   else S.keep(st);
 }
 

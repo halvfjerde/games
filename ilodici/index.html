@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Ылодысъ</title>
-<script src="../games.js?v=1"></script>
-<script src="../shell.js?v=1" data-game="ilodici"></script>
-<link rel="stylesheet" href="style.css?v=23">
+<title>일로디스</title>
+<script src="../lang.js?v=1"></script>
+<script src="../games.js?v=2"></script>
+<script src="../shell.js?v=2" data-game="ilodici"></script>
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <script>Shell.mast(); Shell.start();</script>
@@ -14,9 +15,9 @@
   <div class="table">
     <section class="opps" id="opps"></section>
     <section class="center">
-      <button class="pile" id="wall" type="button"><span class="stack"></span><span class="lbl" data-tip="엎어 쌓은 패. 맨 위에서 한 장 가져온다">암패산</span><span class="cnt" id="wallCnt"></span></button>
+      <button class="pile" id="wall" type="button"><span class="stack"></span><span class="lbl" data-tip="엎어 쌓은 패. 맨 위에서 한 장 가져온다" data-ja="暗牌山" data-ja-tip="伏せて積んだ牌。一番上から1枚取る">암패산</span><span class="cnt" id="wallCnt"></span></button>
       <div class="round"><p id="info"></p><p class="msg" id="msg"></p></div>
-      <button class="pile" id="river" type="button"><span class="stack"></span><span class="lbl" data-tip="내놓은 패를 펴서 쌓은 곳. 맨 위 한 장만 가져올 수 있다">명패산</span><span class="cnt" id="riverCnt"></span></button>
+      <button class="pile" id="river" type="button"><span class="stack"></span><span class="lbl" data-tip="내놓은 패를 펴서 쌓은 곳. 맨 위 한 장만 가져올 수 있다" data-ja="明牌山" data-ja-tip="出した牌を表向きに積む所。一番上の1枚だけ取れる">명패산</span><span class="cnt" id="riverCnt"></span></button>
     </section>
   </div>
   <section class="me" id="me">
@@ -25,9 +26,9 @@
     <div class="hand" id="hand"></div>
     <div class="acts" id="acts"></div>
   </section>
-  <details class="bar"><summary>기록</summary><ol class="log" id="log"></ol></details>
+  <details class="bar"><summary data-ja="記録">기록</summary><ol class="log" id="log"></ol></details>
 </main>
 <script>Shell.end('暗牌山明牌山閉開親局判規則目錄記錄文化役和了取出奪置換榮流展赤組冇連帯端盃口一色氣通貫純三同天上排他相對＋●◇×・…「」')</script>
-<script type="module" src="ui.js?v=19"></script>
+<script type="module" src="ui.js?v=20"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ══ 알림과 단추 ══ */
-.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 0; min-height: var(--msg, 1.6em); color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: keep-all; }
+.msg { display: flex; align-items: baseline; gap: var(--s-4); margin: var(--s-1) 0 0; min-height: var(--msg, 1.6em); color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: var(--wrap); }
 .msg #msg { flex: 1; }
 .msg .warn { color: var(--red); }
 #info { color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); white-space: nowrap; text-align: right; }

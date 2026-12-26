@@ -8,17 +8,21 @@ const C = 26, PAD = 24, R = 11.6;
 const STARS = [3, 7, 11].flatMap((y) => [3, 7, 11].map((x) => y * E.N + x)).filter((_, k) => k % 2 === 0);
 
 drawPlate($('#plate'));
-rules(`<ul>
+rules(L(`<ul>
   <li>가로, 세로, 대각선으로 꼭 다섯을 먼저 이으면 이긴다. 여섯 이상은 치지 않는다.</li>
   <li>열린 셋을 한꺼번에 둘 만드는 자리(쌍삼)에는 흑도 백도 놓지 못한다. 그 수로 다섯이 되면 놓을 수 있다.</li>
   <li>열린 셋이란 한 점을 더하면 양쪽이 뚫린 넷이 되는 셋이다.</li>
-</ul>`);
+</ul>`, `<ul>
+  <li>縦・横・斜めのどれかに、ちょうど五つを先に並べれば勝ち。六つ以上は数えない。</li>
+  <li>開いた三を同時に二つ作る所（三三）には、黒も白も打てない。その手で五つになるなら打てる。</li>
+  <li>開いた三とは、もう一つ打つと両端の空いた四になる三のこと。</li>
+</ul>`));
 
 window.omok = duel({
   id: 'omok',
-  names: { 1: '흑', '-1': '백' },
+  names: { 1: L('흑', '黒'), '-1': L('백', '白') },
   ai: new URL('./ai.js', import.meta.url).href,
-  levels: ['쉬움', '보통', '어려움'],
+  levels: L(['쉬움', '보통', '어려움'], ['やさしい', 'ふつう', 'むずかしい']),
   setup: E.newGame, clone: E.clone, play: E.play,
   size: [C * 14 + PAD * 2, C * 14 + PAD * 2], cell: C, ring: R + 2.4, dot: 3.4, place: true,
   points: () => Array.from({ length: E.CELLS }, (_, i) => [PAD + (i % E.N) * C, PAD + ((i / E.N) | 0) * C]),
@@ -37,7 +41,7 @@ window.omok = duel({
     this.warn = '';
     window.omok.no = null;
     if (st.b[i]) return {};
-    if (E.forbidden(st.b, i, st.turn)) { this.warn = '쌍삼이라 놓지 못한다'; window.omok.no = i; return {}; }
+    if (E.forbidden(st.b, i, st.turn)) { this.warn = L('쌍삼이라 놓지 못한다', '三三なので打てない'); window.omok.no = i; return {}; }
     return { move: i };
   },
   msg() { return this.warn && `<span class="warn">${this.warn}</span>`; },

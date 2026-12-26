@@ -6,39 +6,39 @@
 <meta name="theme-color" content="#fdfcf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
 <!-- 홈 화면에 추가하면 앱처럼 뜬다 -->
-<link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="칩">
 <title>칩</title>
 <!-- 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
-<script src="../games.js?v=1"></script>
-<script src="../shell.js?v=1" data-game="chips" data-ts="no"></script>
-<link rel="stylesheet" href="style.css?v=6">
+<script src="../lang.js?v=1"></script>
+<script src="../games.js?v=2"></script>
+<script src="../shell.js?v=2" data-game="chips" data-ts="no"></script>
+<script>document.write(`<link rel="manifest" href="${L('app', 'app.ja')}.webmanifest"><meta name="apple-mobile-web-app-title" content="${L('칩', 'チップ')}">`)</script>
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
-<script>Shell.mast('<button type="button" class="side end" id="settleBtn">정산</button>')</script>
+<script>Shell.mast(`<button type="button" class="side end" id="settleBtn">${L('정산', '精算')}</button>`)</script>
 
 <section id="start" class="start">
   <div class="table plate" id="plate"></div>
-  <h1 class="name">칩 <small>베팅</small></h1>
+  <h1 class="name"><span data-ja="チップ">칩</span> <small data-ja="ベット">베팅</small></h1>
   <p id="resume" hidden><button type="button" class="tb" id="resumeBtn"></button></p>
   <form id="setup">
-    <div class="seg" role="radiogroup" aria-label="놀이">
-      <label><input type="radio" name="game" value="holdem"><span>홀덤</span></label>
-      <label><input type="radio" name="game" value="seven"><span>세븐카드</span></label>
-      <label><input type="radio" name="game" value="sutda"><span>섯다</span></label>
-      <label><input type="radio" name="game" value="gostop"><span>고스톱</span></label>
-      <label><input type="radio" name="game" value="free"><span>직접</span></label>
+    <div class="seg" role="radiogroup" aria-label="놀이" data-ja-label="ゲーム">
+      <label><input type="radio" name="game" value="holdem"><span data-ja="ホールデム">홀덤</span></label>
+      <label><input type="radio" name="game" value="seven"><span data-ja="セブン">세븐카드</span></label>
+      <label><input type="radio" name="game" value="sutda"><span data-ja="ソッタ">섯다</span></label>
+      <label><input type="radio" name="game" value="gostop"><span data-ja="ゴーストップ">고스톱</span></label>
+      <label><input type="radio" name="game" value="free"><span data-ja="自由">직접</span></label>
     </div>
     <p id="about" aria-live="polite"></p>
     <div id="lines"></div>
-    <div class="pair"><button type="button" class="tb" id="namesBtn">이름 적기</button><button type="button" class="tb" id="rulesBtn">다른 규칙</button></div>
-    <div class="dock"><p class="err" id="setupErr" role="alert"></p><button type="submit" class="go">시작</button></div>
+    <div class="pair"><button type="button" class="tb" id="namesBtn" data-ja="名前を書く">이름 적기</button><button type="button" class="tb" id="rulesBtn" data-ja="ほかのルール">다른 규칙</button></div>
+    <div class="dock"><p class="err" id="setupErr" role="alert"></p><button type="submit" class="go" data-ja="開始">시작</button></div>
   </form>
-  <p class="lead">패는 진짜로 치고, 칩은 여기서 센다. 전화기 하나를 가운데 두고 차례인 사람이 누른다.</p>
-  <p class="lead" id="install" hidden>홈 화면에 추가해 두면 앱처럼 열리고, 인터넷이 없어도 된다.</p>
+  <p class="lead" data-ja="札は本物で遊び、チップはここで数える。電話一台を真ん中に置き、番の人が押す。">패는 진짜로 치고, 칩은 여기서 센다. 전화기 하나를 가운데 두고 차례인 사람이 누른다.</p>
+  <p class="lead" id="install" hidden data-ja="ホーム画面に追加しておくと、アプリのように開き、インターネットがなくても使える。">홈 화면에 추가해 두면 앱처럼 열리고, 인터넷이 없어도 된다.</p>
 </section>
 
 <main id="table" hidden>
@@ -48,6 +48,6 @@
 </main>
 
 <script>Shell.end()</script>
-<script type="module" src="ui.js?v=5"></script>
+<script type="module" src="ui.js?v=6"></script>
 </body>
 </html>

@@ -24,9 +24,10 @@
   --stone-w: #fffefb; --stone-w-edge: #8a8478; --stone-w-ink: #1c1b18;
   --king: #b0302a; --king-on-b: #e2766b;
   /* 글꼴: 제목·표시는 고딕, 글은 明朝 */
-  --mincho: "Newsreader", "Garamond Cyr", "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", "AppleMyungjo", serif;
+  --mincho: "Newsreader", "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", "AppleMyungjo", serif;
   --gothic: "Halv Sans", "IshiiGothic R", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --gothic-b: "Halv Sans B", "IshiiGothic B", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --wrap: keep-all;   /* 줄 바꿈: 한국어는 낱말마다. 日本語는 아래에서 글자마다 */
   /* 크기 */
   --t-game: 1.73rem; --t-title: 1.5rem; --t-sub: 1.0625rem; --t-m: 1rem; --t-ui: .9375rem; --t-cap: .875rem; --t-s: .84rem; --t-xs: .78rem;
   /* 손가락으로 누르는 것은 어디서나 이보다 작지 않게 */
@@ -36,6 +37,7 @@
   --gut: var(--s-4);
   --ease: cubic-bezier(.3, .7, .3, 1);
 }
+:root:lang(ja) { --wrap: normal; line-break: strict; }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #16161a; --ink: #e7e5e0; --text: #b7b5b0; --muted: #9a9994; --faint: #6c6b70;
@@ -122,7 +124,7 @@ a { color: var(--accent); text-decoration: none; }
 .start { text-align: center; }
 .start .plate { margin-top: var(--s-3); }
 .start .name { margin-top: var(--s-5); }
-.start .lead { margin: var(--s-3) 0 var(--s-5); line-height: 1.85; word-break: keep-all; }
+.start .lead { margin: var(--s-3) 0 var(--s-5); line-height: 1.85; word-break: var(--wrap); }
 /* 고르기: 가는 줄로 나눈 칸. 그림 하나와 글자 단추 */
 .choose { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: solid var(--line); border-width: 1px 0; }
 .choose button { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-4) var(--s-1) var(--s-3); }
@@ -141,6 +143,7 @@ a { color: var(--accent); text-decoration: none; }
 .seg > * { display: grid; place-items: center; min-height: var(--hit); padding: 0 .7em; cursor: pointer; font-family: var(--gothic); font-size: var(--t-ui); letter-spacing: -.02em; white-space: nowrap; touch-action: manipulation; }
 .seg > * + * { border-left: 1px solid var(--edge); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
+:lang(ja) .line .seg > * { padding: 0 .35em; }   /* 漢字 네 글자가 넷 늘어서도 휴대전화에 들어가게 */
 .seg > :is([aria-pressed=true], :has(:checked)) { background: var(--accent); color: var(--bg); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
 .seg > :has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hint { margin: var(--s-1) 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.6; }
@@ -151,15 +154,15 @@ a { color: var(--accent); text-decoration: none; }
 :is(.part, .rules, .scores) > h2 span { color: var(--muted); font-family: var(--gothic); font-weight: 400; font-size: var(--t-cap); }
 /* 점수: 이름, 다섯 점, 뜻 */
 .scores { margin-top: var(--s-6); text-align: left; }
-.scores button { display: grid; grid-template-columns: 2.4rem auto minmax(0, 1fr); align-items: center; gap: var(--s-3); width: 100%; min-height: var(--hit); padding: .45rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.scores button { display: grid; grid-template-columns: 3rem auto minmax(0, 1fr); align-items: center; gap: var(--s-3); width: 100%; min-height: var(--hit); padding: .45rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 .scores .k { font-family: var(--gothic); font-size: var(--t-ui); }
-.scores .v { color: var(--text); font-size: var(--t-ui); line-height: 1.5; word-break: keep-all; }
+.scores .v { color: var(--text); font-size: var(--t-ui); line-height: 1.5; word-break: var(--wrap); }
 .scores button:hover .k { color: var(--accent); }
 .dots { display: inline-flex; gap: 4px; }
 .dots i { width: 9px; height: 9px; border: 1px solid var(--rule); border-radius: 50%; }
 .dots i.on { border-color: var(--accent); background: var(--accent); }
 .grade { list-style: none; margin: var(--s-4) 0 0; padding: 0; text-align: left; }
-.grade li { display: grid; grid-template-columns: 1.6rem 1fr; padding: .4rem 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--t-ui); line-height: 1.5; word-break: keep-all; }
+.grade li { display: grid; grid-template-columns: 1.6rem 1fr; padding: .4rem 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--t-ui); line-height: 1.5; word-break: var(--wrap); }
 .grade b { font-family: var(--gothic); font-weight: 400; font-variant-numeric: lining-nums; }
 .grade small { font-family: var(--gothic); font-size: var(--t-s); }
 .grade .on { color: var(--ink); }
@@ -168,7 +171,7 @@ a { color: var(--accent); text-decoration: none; }
 .rules { text-align: left; }
 .start .rules { margin-top: var(--s-6); }
 .rules ul { list-style: none; margin: 0; padding: 0; }
-.rules li { padding: .55rem 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: var(--t-ui); line-height: 1.65; word-break: keep-all; }
+.rules li { padding: .55rem 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: var(--t-ui); line-height: 1.65; word-break: var(--wrap); }
 .box .rules { margin-top: var(--s-3); }
 
 /* ══ 단추: 가는 테의 칸. 가장 먼저 누를 것만 색을 채운다 ══ */
@@ -223,7 +226,7 @@ details.bar { display: block; }
 .box.wide { max-width: 36rem; }
 .box h2 { margin: 0; font-family: var(--gothic-b); font-size: var(--t-title); font-weight: 700; font-synthesis: none; line-height: 1.3; }
 .box .sub { margin: var(--s-1) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); }
-.box p { margin: var(--s-3) 0 0; word-break: keep-all; }
+.box p { margin: var(--s-3) 0 0; word-break: var(--wrap); }
 .box .row { display: flex; gap: var(--s-2); margin-top: var(--s-4); }
 .box .row .tb { flex: 1; }
 /* 글자판이 올라오는 창은 위에 붙인다: 아래에 두면 글자판이 가린다 */
@@ -243,7 +246,7 @@ details.bar { display: block; }
 /* ══ 풀이 ══ */
 [data-tip] { -webkit-touch-callout: none; }
 #tip { position: fixed; z-index: 30; max-width: 16rem; padding: .5rem .7rem .42rem; background: var(--ink); color: var(--bg);
-  font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: keep-all; pointer-events: none; }
+  font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; word-break: var(--wrap); pointer-events: none; }
 
 /* ══ 패 그림 ══ */
 .cf { color: var(--card-ink); }

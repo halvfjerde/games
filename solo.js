@@ -23,16 +23,16 @@ export function solo({ id, begin, resume, tick, names }) {
       const b = api.best(), first = win && (!b.t || sec < b.t);
       store.set(key(level), { n: b.n + 1, win: b.win + (win ? 1 : 0), t: win ? (b.t ? Math.min(b.t, sec) : sec) : b.t });
       const now = api.best();
-      setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>걸린 때</span><i></i><span>${mmss(sec)}</span></li>` : ''}
-        ${now.t ? `<li><span>가장 빠른 때${first && b.t ? ' <small>새 기록</small>' : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} 이긴 판</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
-        <div class="row"><button type="button" class="tb primary" data-again>한 판 더</button><button type="button" class="tb" data-x>판 보기</button><button type="button" class="tb" data-menu>처음으로</button></div>`,
+      setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>${L('걸린 때', '時間')}</span><i></i><span>${mmss(sec)}</span></li>` : ''}
+        ${now.t ? `<li><span>${L('가장 빠른 때', '最短')}${first && b.t ? ` <small>${L('새 기록', '新記録')}</small>` : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} ${L('이긴 판', '勝ち')}</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
+        <div class="row"><button type="button" class="tb primary" data-again>${L('한 판 더', 'もう一度')}</button><button type="button" class="tb" data-x>${L('판 보기', '盤面を見る')}</button><button type="button" class="tb" data-menu>${L('처음으로', '最初に戻る')}</button></div>`,
       (el) => { $('[data-again]', el).onclick = () => begin(level); $('[data-menu]', el).onclick = api.menu; }, { lock: true }), FAST ? 0 : 500);
     },
   };
   /** 처음 화면에 「이어 하기」 */
   function offer() {
     const was = store.get(`${id}.now`), box = $('#opts');
-    box.innerHTML = was ? `<button type="button" class="tb wide">이어 하기 <small>${names[was.level] || ''} ${mmss(was.sec)}</small></button>` : '';
+    box.innerHTML = was ? `<button type="button" class="tb wide">${L('이어 하기', '続きから')} <small>${names[was.level] || ''} ${mmss(was.sec)}</small></button>` : '';
     if (was) $('button', box).onclick = () => { try { resume(was.st, was.level, was.sec); } catch { store.set(`${id}.now`, null); api.menu(); } };
   }
   starts(begin);

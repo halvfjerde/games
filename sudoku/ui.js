@@ -5,14 +5,19 @@ import { $, $$, rules, buttons } from '../kit.js';
 import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
-rules(`<ul>
+rules(L(`<ul>
   <li>가로줄, 세로줄, 굵은 네모마다 1부터 9까지 한 번씩만 들어가게 채운다.</li>
   <li>답은 하나뿐이다. 쉬움과 보통은 한 칸씩만 따져도 풀리고, 어려움은 두 칸을 함께 보아야 풀리는 곳이 있다.</li>
   <li>「메모」를 켜 두면 들어갈 만한 수를 작게 적는다. 수를 넣으면 같은 줄과 네모의 메모는 저절로 지워진다.</li>
   <li>겹친 수는 붉게 보인다.</li>
-</ul>`);
+</ul>`, `<ul>
+  <li>縦の列、横の列、太枠の四角のそれぞれに、1から9までを一度ずつ入れる。</li>
+  <li>答えは一つだけ。「やさしい」と「ふつう」は一マスずつ考えれば解け、「むずかしい」には二マスを合わせて考える所がある。</li>
+  <li>「メモ」を入れておくと、入りそうな数を小さく書ける。数を入れると、同じ列と四角のメモは自動で消える。</li>
+  <li>重なった数は赤く見える。</li>
+</ul>`));
 
-const NAMES = { 0: '쉬움', 1: '보통', 2: '어려움' };
+const NAMES = L(['쉬움', '보통', '어려움'], ['やさしい', 'ふつう', 'むずかしい']);
 const G = { st: null, at: -1, memo: false, hist: [] };
 const S = solo({ id: 'sudoku', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: NAMES });
 const grid = $('#grid');
@@ -35,10 +40,10 @@ function render() {
   $$('#pad button').forEach((b) => { const n = left(+b.dataset.n); b.disabled = n <= 0; $('small', b).textContent = n > 0 ? n : ''; });
   $('#pad').classList.toggle('memo', G.memo);
   buttons($('#bar'), [
-    ['무르기', undo, { off: !G.hist.length }],
-    ['지우기', () => put(0), { off: at < 0 || !!given[at] || (!v[at] && !memo[at]) }],
-    ['메모', () => { G.memo = !G.memo; render(); }, { on: G.memo, tip: '들어갈 만한 수를 작게 적는다' }],
-    ['새 판', S.menu],
+    [L('무르기', '戻す'), undo, { off: !G.hist.length }],
+    [L('지우기', '消す'), () => put(0), { off: at < 0 || !!given[at] || (!v[at] && !memo[at]) }],
+    [L('메모', 'メモ'), () => { G.memo = !G.memo; render(); }, { on: G.memo, tip: L('들어갈 만한 수를 작게 적는다', '入りそうな数を小さく書く') }],
+    [L('새 판', '新しく'), S.menu],
   ]);
 }
 function put(n) {
@@ -51,7 +56,7 @@ function put(n) {
     if (st.v[i]) for (const j of E.PEERS[i]) st.memo[j] &= ~(1 << (n - 1));
   }
   render();
-  if (st.v.every((x, k) => x === st.answer[k])) { G.at = -1; G.hist = []; render(); S.done(true, { title: '다 풀었다' }); } else S.keep(st);
+  if (st.v.every((x, k) => x === st.answer[k])) { G.at = -1; G.hist = []; render(); S.done(true, { title: L('다 풀었다', '解けた') }); } else S.keep(st);
 }
 function undo() { if (!G.hist.length) return; [G.st.v, G.st.memo] = G.hist.pop(); S.keep(G.st); render(); }
 

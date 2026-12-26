@@ -1,9 +1,10 @@
 /* 트럼프 쉰두 장: 섞기와 그림. 카드 하나는 0–51 (무늬 = 몫, 수 = 나머지). 무늬 0 ♠ 1 ♥ 2 ♣ 3 ♦ */
+import './lang.js';
 export const suit = (c) => (c / 13) | 0;
 export const rank = (c) => c % 13;            // 0 A … 12 K
 export const red = (c) => suit(c) % 2 === 1;
 export const RANK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-export const SUIT = ['스페이드', '하트', '클럽', '다이아몬드'];
+export const SUIT = L(['스페이드', '하트', '클럽', '다이아몬드'], ['スペード', 'ハート', 'クラブ', 'ダイヤ']);
 export const nameOf = (c) => `${SUIT[suit(c)]} ${RANK[rank(c)]}`;
 
 export function shuffled(n = 52, rnd = Math.random) {

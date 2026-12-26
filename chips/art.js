@@ -1,7 +1,7 @@
 /* 칩 — 칩 그림: 위에서 본 칩(누르는 것)과 옆에서 본 더미(놓인 것). 색은 작은 칩부터 백·적·청·녹·흑 */
 
 /** 칩에 적는 짧은 수: 10000 → 1만 */
-export const short = (n) => (n >= 1e8 && n % 1e8 === 0 ? `${n / 1e8}억` : n >= 1e4 && n % 1e4 === 0 ? `${n / 1e4}만` : `${n}`);
+export const short = (n) => (n >= 1e8 && n % 1e8 === 0 ? `${n / 1e8}${L('억', '億')}` : n >= 1e4 && n % 1e4 === 0 ? `${n / 1e4}${L('만', '万')}` : `${n}`);
 
 export function chipTop(k, value) {
   const s = short(value);

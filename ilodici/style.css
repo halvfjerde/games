@@ -70,7 +70,7 @@
 .card.sel .face { stroke: var(--accent); stroke-width: 2.2; }
 .acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2); min-height: var(--hit); margin-top: var(--s-2); }
 .acts .tb { flex: 1 0 auto; max-width: 14rem; }
-.acts .hint { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; text-align: center; word-break: keep-all; }
+.acts .hint { color: var(--muted); font-size: var(--t-cap); line-height: 1.5; text-align: center; word-break: var(--wrap); }
 .acts .hint b { color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }
 
 /* ══ 창 안의 패 ══ */
