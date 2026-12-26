@@ -6,6 +6,9 @@
  */
 
 /* ══ 토큰 ══ */
+/* 말·돌·패·표지의 漢字: Zen Old Mincho Black (SIL Open Font License, fonts/OFL.txt) 에서 쓰는 글자만 뽑았다.
+   새 글자를 판에 올릴 때는 pyftsubset 으로 다시 뽑는다 (글자 목록은 fonts/han.txt) */
+@font-face { font-family: "Han Mincho"; src: url("fonts/han.woff2?v=2") format("woff2"); font-weight: 400 700; font-display: block; }
 :root {
   color-scheme: light dark;
   /* 종이와 글자 */
@@ -19,7 +22,7 @@
   --table: #f3f0e8; --table-edge: #e0dacd; --shade: rgba(70, 60, 40, .2);
   --card: #faf9f5; --card-edge: #bfb8a8; --card-ink: #1c1b18; --card-red: #b0302a; --card-green: #4f8a46;
   --card-back: oklch(0.56 0.10 98);
-  --grid: #4a4740;
+  --grid: oklch(0.66 0.06 var(--h));   /* 판의 줄: 놀이의 색을 옅게 */
   --stone-b: #23221f; --stone-b-edge: #23221f; --stone-b-ink: #f1eee6;
   --stone-w: #fffefb; --stone-w-edge: #8a8478; --stone-w-ink: #1c1b18;
   --king: #b0302a; --king-on-b: #e2766b;
@@ -28,6 +31,7 @@
   --gothic: "Halv Sans", "IshiiGothic R", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --gothic-b: "Halv Sans B", "IshiiGothic B", "UnDotum", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --wrap: keep-all;   /* 줄 바꿈: 한국어는 낱말마다. 日本語는 아래에서 글자마다 */
+  --kanji: "Han Mincho", "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif;
   /* 크기 */
   --t-game: 1.73rem; --t-title: 1.5rem; --t-sub: 1.0625rem; --t-m: 1rem; --t-ui: .9375rem; --t-cap: .875rem; --t-s: .84rem; --t-xs: .78rem;
   /* 손가락으로 누르는 것은 어디서나 이보다 작지 않게 */
@@ -45,7 +49,7 @@
     --accent-l: 0.78; --accent-c: 0.085;
     --table: #1f1f24; --table-edge: #303036; --shade: rgba(0, 0, 0, .45);
     --card: #ece9e1; --card-edge: #b9b4a8; --card-back: oklch(0.6 0.10 98);
-    --grid: #7f7d79;
+    --grid: oklch(0.52 0.05 var(--h));
     --stone-b: #3a3940; --stone-b-edge: #5c5b64; --stone-b-ink: #ece9e1;
     --stone-w: #ece9e1; --stone-w-edge: #ece9e1;
   }
@@ -112,8 +116,9 @@ a { color: var(--accent); text-decoration: none; }
 /* 판을 그은 줄, 글자 */
 .plate .wire { fill: none; stroke: var(--cover-paper); stroke-width: 1.6; opacity: .55; }
 .plate .wire.thick { stroke-width: 3; opacity: .8; }
+.plate .cross, .plate .route { fill: none; stroke: var(--cover-paper); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .plate text { text-anchor: middle; font-family: var(--gothic-b); font-weight: 700; }
-.plate text.han { font-family: "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif; font-weight: 400; }
+.plate text.han { font-family: var(--kanji); font-weight: 400; }
 .plate .on-p ~ .ring, .plate .on-p ~ .edge { stroke: var(--cover); }
 
 /* ══ 게임 이름: 화면에서 하나뿐인 큰 글자. 목록에서는 다른 이름이 옆에, 처음 화면에서는 아래의 작은 줄(.cap)에 ══ */
@@ -274,10 +279,9 @@ details.bar { display: block; }
 .stone .body { stroke-width: 1.1; }
 .stone.b .body { fill: var(--stone-b); stroke: var(--stone-b-edge); }
 .stone.w .body { fill: var(--stone-w); stroke: var(--stone-w-edge); }
-.stone .lab { font-family: "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
+.stone .lab { font-family: var(--kanji); font-size: 19.5px; text-anchor: middle; pointer-events: none; }
 .stone.b .lab { fill: var(--stone-b-ink); }
 .stone.w .lab { fill: var(--stone-w-ink); }
-.stone.king .lab { font-family: "IshiiGothic B", "UnDotum", "Hiragino Sans", sans-serif; font-weight: 700; }
 .stone.king .ring { fill: none; stroke-width: 1.5; }
 .stone.w.king .ring { stroke: var(--king); }
 .stone.w.king .lab { fill: var(--king); }

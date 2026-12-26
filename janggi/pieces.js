@@ -4,6 +4,6 @@ const oct = (r) => { const a = r * .4142; return `M${-a} ${-r}H${a}L${r} ${-a}V$
 export const sizeOf = (k) => (k === WANG ? 19.5 : k === JOL || k === SA ? 14 : 17);
 export function piece(v) {
   const s = v > 0 ? 1 : -1, k = v * s, r = sizeOf(k);
-  return `<g class="jp ${s > 0 ? 'cho' : 'han'}"><path class="sh" transform="translate(0 1.5)" d="${oct(r)}"/><path class="body" d="${oct(r)}"/><text dy="${r * .36}" font-size="${r * 1.18}">${HANJA[s][k]}</text></g>`;
+  return `<g class="jp ${s > 0 ? 'cho' : 'han'}"><path class="sh" transform="translate(0 1.5)" d="${oct(r)}"/><path class="body" d="${oct(r)}"/><text dy="${r * .48}" font-size="${r * 1.32}">${HANJA[s][k]}</text></g>`;
 }
 export const outline = oct;

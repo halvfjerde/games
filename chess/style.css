@@ -1,0 +1,10 @@
+/* 체스 — 말의 면과 선 */
+.cp .body { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: 1.2; stroke-linejoin: round; }
+.cp.b .body { fill: var(--stone-b); stroke: var(--stone-b-edge); }
+.cp .in { fill: none; stroke: var(--stone-w-edge); stroke-width: 1.2; stroke-linecap: round; }
+.cp.b .in { stroke: var(--stone-b-ink); }
+.cp .eye { fill: var(--stone-w-edge); stroke: none; }
+.cp.b .eye { fill: var(--stone-b-ink); }
+/* 승격: 네 가지를 한 줄에 */
+.acts:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(4, 1fr); }
+.acts:has(> :nth-child(4)) .tb { padding: 0; font-size: var(--t-cap); }

@@ -1,0 +1,19 @@
+/* 2048 — 칸의 색은 수가 클수록 놀이의 색에 가까워진다 */
+@media (min-width: 42rem) { body.playing { max-width: calc(min(30rem, max(20rem, 100vh - 15rem)) + 2 * var(--gut)); } }
+#swipe { flex: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#swipe > .table { padding: var(--s-2); container-type: inline-size; }
+#field { --gap: 2cqw; --w: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); position: relative; }
+#cells { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--gap); }
+#cells i { aspect-ratio: 1; border: 1px solid var(--edge); border-radius: var(--round); background: var(--bg); }
+#tiles b { position: absolute; left: 0; top: 0; width: var(--w); height: var(--w); transform: translate(calc(var(--x) * (var(--w) + var(--gap))), calc(var(--y) * (var(--w) + var(--gap)))); transition: transform .11s ease-out; z-index: 1; }
+#tiles .gone { z-index: 0; }
+#tiles span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: var(--round); background: color-mix(in srgb, var(--ink) var(--d), color-mix(in srgb, var(--accent) var(--k), var(--table)));
+  color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: calc(var(--w) * .42); font-variant-numeric: lining-nums; line-height: 1; }
+#tiles [data-dark=true] span { color: var(--bg); }
+#tiles [data-len="4"] span { font-size: calc(var(--w) * .34); }
+#tiles [data-len="5"] span { font-size: calc(var(--w) * .28); }
+#tiles .new span { animation: born .16s .08s var(--ease) both; }
+#tiles .grown { animation: grown .16s .08s var(--ease); }
+@keyframes born { from { transform: scale(.4); opacity: 0; } }
+@keyframes grown { 50% { transform: scale(1.09); } }
+.tally b { margin-left: .3em; color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; }

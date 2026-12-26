@@ -37,8 +37,8 @@
   .backs i { width: .6rem; height: .9rem; }
   .backs i + i { margin-left: -.38rem; }
 }
-.oya { padding: .3em .24em .1em;   /* 親 이 위로 붙어 그려지므로 위를 넓게 */
-  font-family: var(--mincho); font-weight: 400; font-size: .8em; line-height: 1; border: 1px solid var(--red); color: var(--red); }
+.oya { padding: .16em .2em;
+  font-family: var(--kanji); font-weight: 400; font-size: .8em; line-height: 1; border: 1px solid var(--red); color: var(--red); }
 
 /* ══ 가운데: 암패산 — 국 — 명패산 ══ */
 .center { display: grid; grid-template-columns: 1fr minmax(6.5rem, auto) 1fr; align-items: center; padding: var(--s-4) var(--s-3) var(--s-3); }

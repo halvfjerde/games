@@ -1,0 +1,18 @@
+/* 사천성 — 화면의 폭과 높이 가운데 모자란 쪽에 맞춘 패 */
+@media (min-width: 42rem) { body.playing.wide { max-width: 58rem; } }
+#mat { container-type: inline-size; padding: var(--s-4) var(--s-3); overflow: hidden; }
+#wall { --w: min(100cqw / var(--cols), (100vh - 10.8rem) / var(--rows) / 1.3, 4rem); --w: min(100cqw / var(--cols), (100svh - 10.8rem) / var(--rows) / 1.3, 4rem); --t: calc(var(--w) * 1.3);
+  position: relative; width: calc(var(--w) * var(--cols)); height: calc(var(--t) * var(--rows)); margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#wall button { position: absolute; left: calc(var(--w) * var(--c)); top: calc(var(--t) * var(--r)); width: var(--w); height: var(--t); padding: 1px; }
+#wall button svg { display: block; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid var(--card-edge); border-bottom-width: 3px; border-radius: var(--round); background: var(--card); }
+#wall .on svg { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#wall .tip svg { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+#wall .out { opacity: .35; }
+#wall .k { fill: var(--card-ink); } #wall .r { fill: var(--card-red); } #wall .g { fill: var(--card-green); }
+#wall text { font-family: var(--kanji); text-anchor: middle; }
+#wall circle.h { fill: var(--card); }
+#wall path.h { fill: none; stroke: var(--card); stroke-width: 1.3; }
+#wall .frame { fill: none; stroke: var(--card-ink); stroke-width: 1.5; }
+#wire { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#wire path { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+@media (max-width: 41.99rem) { .playing #mat { flex: 1; display: grid; align-content: center; } .playing div.bar { margin-top: 0; } }

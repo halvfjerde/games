@@ -2,7 +2,7 @@
 :root { --tall: 1.09; --cho: oklch(0.45 0.10 165); --han: #b0302a; }
 .jp .sh { fill: var(--shade); }
 .jp .body { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: 1.1; }
-.jp text { text-anchor: middle; font-family: "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", serif; }
+.jp text { text-anchor: middle; font-family: var(--kanji); }
 .jp.cho text { fill: var(--cho); }
 .jp.han text { fill: var(--han); }
 .board .palace { stroke: var(--grid); stroke-width: .9; }

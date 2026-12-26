@@ -1,0 +1,23 @@
+/* 윷놀이 — 말밭과 윷가락 */
+.board .way { fill: none; stroke: var(--grid); stroke-width: 1.1; }
+:root { --tall: 1.12; }
+.board .spot { fill: var(--table); stroke: var(--grid); stroke-width: 1.2; }
+.board .home { fill: var(--muted); font-family: var(--gothic); font-size: 12px; text-anchor: middle; }
+.board .call { fill: var(--accent); font-family: var(--gothic-b); font-size: 26px; font-weight: 700; font-synthesis: none; text-anchor: middle; }
+.stone .many { font-family: var(--gothic-b); font-size: 15px; font-weight: 700; font-synthesis: none; text-anchor: middle; fill: var(--stone-b-ink); }
+.stone.w .many { fill: var(--stone-w-ink); }
+/* 윷가락: 젖혀지면 종이색 배, 엎어지면 먹색 등에 × 셋 */
+.flat { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: 1.1; }
+.round { fill: var(--stone-b); stroke: var(--stone-b-edge); stroke-width: 1.1; }
+.cut { fill: none; stroke: var(--stone-b-ink); stroke-width: 1.2; stroke-linecap: round; }
+.mark { fill: var(--red); }
+.tossed { animation: tossed .42s var(--ease) both; }
+@keyframes tossed { from { transform: translateY(-60px) rotate(200deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 기다리는 말 */
+.tray { display: inline-flex; align-items: center; gap: var(--s-2); }
+button.tray { min-height: 2.35rem; padding: 0 .7rem; border: 1px solid var(--edge); border-radius: var(--round); font-size: var(--t-cap); }
+button.tray.on { border-color: var(--accent); color: var(--accent); }
+.line-up { display: inline-flex; gap: 3px; }
+.line-up i { width: .72rem; height: .72rem; border: 1px solid var(--stone-b-edge); border-radius: 50%; background: var(--stone-b); }
+.line-up i.z { border-color: var(--stone-w-edge); background: var(--stone-w); }
+.acts .tb { min-height: 3.1rem; }

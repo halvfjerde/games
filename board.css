@@ -33,10 +33,11 @@
 .acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .acts .tb { flex: 1 0 auto; }
 .acts:empty { display: none; }
+@media (max-width: 41.99rem) { .acts { margin: var(--s-1) 0; } }
 .log { columns: 12rem 2; column-gap: 2rem; }
 .log li { break-inside: avoid; }
 @media (max-width: 41.99rem) { #table .log { flex: 1 0 4.5rem; height: 0; max-height: none; padding-top: 0; } }   /* 알림과 맨 아래 줄 사이에 남은 자리를 쓴다 */
-.log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }
+.log .f { font-family: var(--kanji); color: var(--ink); }
 
 /* 뒤집히는 돌, 놓기 전에 보는 자리 */
 .board .turned { transform-box: fill-box; transform-origin: center; animation: turned .32s var(--ease); }
@@ -59,6 +60,6 @@
 .held svg { width: 1.9rem; height: 1.9rem; overflow: visible; }
 .held small { position: absolute; right: 0; bottom: 2px; min-width: 1.05em; padding: 0 1px; border-radius: 2px; background: var(--bg); color: var(--ink); font-size: var(--t-xs); line-height: 1.15; text-align: center; font-variant-numeric: lining-nums; }
 .held button { touch-action: manipulation; }
-.held .on { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.held .on { box-shadow: inset 0 0 0 1.5px var(--accent); }
 /* 바둑판무늬 판의 짙은 칸 */
-.board .sq { fill: color-mix(in srgb, var(--accent) 26%, var(--table)); }
+.board .sq { fill: color-mix(in srgb, var(--grid) 20%, var(--table)); }

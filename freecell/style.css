@@ -1,0 +1,9 @@
+/* 프리셀 — 솔리테어의 탁자(../solitaire/style.css)를 여덟 줄로 */
+#felt { --gap: clamp(2px, .8vw, 8px); }
+#felt > div { --w: calc((100cqw - 7 * var(--gap)) / 8); }
+.top, #cols { grid-template-columns: repeat(8, var(--w)); }
+#free { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(4, var(--w)); gap: var(--gap); }
+#homes { grid-column: 5 / 9; }
+#cols { min-height: calc(var(--w) * 6.4); }
+#felt { padding-inline: var(--s-1); }
+@media (min-width: 42rem) { #felt { padding: var(--s-4); } }

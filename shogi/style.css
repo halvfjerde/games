@@ -1,0 +1,7 @@
+/* 쇼기 — 다섯모의 말 */
+:root { --tall: 1.06; }
+.sp .sh { fill: var(--shade); }
+.sp .body { fill: var(--stone-w); stroke: var(--stone-w-edge); stroke-width: 1.1; stroke-linejoin: round; }
+.sp text { fill: var(--stone-w-ink); text-anchor: middle; font-family: var(--kanji); }
+.sp.up text { fill: var(--king); }
+.log { columns: 9rem 3; }

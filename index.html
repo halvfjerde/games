@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>遊戲</title>
 <script src="lang.js?v=1"></script>
-<script src="games.js?v=2"></script>
-<script src="shell.js?v=4"></script>
+<script src="games.js?v=3"></script>
+<script src="shell.js?v=6"></script>
 <style>
 /* 目錄: 갈래마다 한 절. 넓은 화면은 세 칸에 표지 아래 글, 좁은 화면은 표지 옆에 글 */
 body { max-width: 46rem; }
@@ -23,11 +23,11 @@ body { max-width: 46rem; }
 .game .count { display: flex; flex-wrap: wrap; gap: 0 .8em; margin: 6px 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; white-space: nowrap; }
 .game .count b { color: var(--text); font-weight: 400; font-variant-numeric: lining-nums; }
 .game a:hover .name, .game a:focus-visible .name { color: var(--accent); }
-/* 넓은 화면에서 줄 끝이 비지 않게: 둘이 남으면 첫 놀이가 두 칸, 하나뿐이면 표지 옆에 글 */
+/* 넓은 화면에서 줄 끝이 비지 않게: 둘이 남으면 첫 놀이가 두 칸, 하나가 남으면 첫째와 넷째가 두 칸, 하나뿐이면 표지 옆에 글 */
 @media (min-width: 561px) {
-  .game:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
-  .game:first-child:nth-last-child(3n + 2) .plate { aspect-ratio: auto; height: calc((100cqw - 2 * var(--s-5)) / 3 * 21 / 40); }
-  .game:first-child:nth-last-child(3n + 2) .plate svg { width: auto; margin: 0 auto; overflow: visible; }
+  :is(.game:first-child:nth-last-child(3n + 2), .game:first-child:nth-last-child(3n + 4), .game:first-child:nth-last-child(3n + 4) ~ .game:nth-child(4)) { grid-column: span 2; }
+  :is(.game:first-child:nth-last-child(3n + 2), .game:first-child:nth-last-child(3n + 4), .game:first-child:nth-last-child(3n + 4) ~ .game:nth-child(4)) .plate { aspect-ratio: auto; height: calc((100cqw - 2 * var(--s-5)) / 3 * 21 / 40); }
+  :is(.game:first-child:nth-last-child(3n + 2), .game:first-child:nth-last-child(3n + 4), .game:first-child:nth-last-child(3n + 4) ~ .game:nth-child(4)) .plate svg { width: auto; margin: 0 auto; overflow: visible; }
   .game:only-child { grid-column: 1 / -1; }
   .game:only-child a { display: grid; grid-template-columns: calc((100% - 2 * var(--s-5)) / 3) minmax(0, 1fr); align-items: center; gap: var(--s-5); }
   .game:only-child .name { margin-top: 0; }

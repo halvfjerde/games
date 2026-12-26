@@ -9,6 +9,6 @@ export function stoneSVG(v, f, { label = true, aria = '' } = {}) {
   return `<g class="stone ${v > 0 ? 'b' : 'w'}${king ? ' king' : ''}"${aria ? ` aria-label="${aria}"` : ''}>`
     + `<circle class="sh" cy="1.4" r="${R}"/><circle class="body" r="${R}"/>`
     + (king ? '<circle class="ring" r="13.8"/>' : '')
-    + (king || label ? `<text class="lab" dy="6">${FORM_HANJA[king ? KING_FORM : f]}</text>` : '')
+    + (king || label ? `<text class="lab" dy="7.1">${FORM_HANJA[king ? KING_FORM : f]}</text>` : '')
     + '</g>';
 }

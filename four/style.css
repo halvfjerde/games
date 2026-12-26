@@ -1,0 +1,5 @@
+/* 사목 — 돌이 들어갈 구멍 */
+:root { --tall: .87; }
+.board .cup { fill: var(--bg); stroke: var(--grid); stroke-width: .9; }
+.board .win { fill: var(--accent); }
+.board .to { opacity: .45; }

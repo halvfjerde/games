@@ -1,0 +1,12 @@
+/* 만칼라 — 구멍과 씨 */
+:root { --tall: .55; }
+#table .board-wrap { padding: var(--s-4) 0; }
+.board .tray { fill: none; stroke: var(--grid); stroke-width: 1.6; }
+.board .pit { fill: var(--bg); stroke: var(--grid); stroke-width: .9; }
+.seed { fill: var(--stone-b); stroke: var(--bg); stroke-width: .8; }
+.eye { fill: var(--bg); }
+.board .n { fill: var(--ink); font-family: var(--gothic); font-size: 13px; text-anchor: middle; font-variant-numeric: lining-nums; }
+.board .sel { stroke-width: 1.6; opacity: .8; }
+.sown { animation: sown .3s var(--ease) both; }
+@keyframes sown { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 41.99rem) { .board .n { font-size: 15px; } }

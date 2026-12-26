@@ -1,0 +1,20 @@
+/* 노노그램 — 줄 앞의 수와 칸. 수가 많은 줄일수록 앞자리가 넓어진다 */
+@media (min-width: 42rem) { body.playing { max-width: calc(min(34rem, max(20rem, 100vh - 14rem)) + 2 * var(--gut)); } }
+#paper { padding: var(--s-2); container-type: inline-size; }
+#sheet { --f: clamp(10px, 3.05cqw, 15px); display: grid; grid-template-columns: calc(var(--wide) * var(--f) * .56 + 5px) repeat(var(--n), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#sheet em { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--f) * .42); color: var(--ink); font-family: var(--gothic); font-style: normal; font-size: var(--f); line-height: 1.12; font-variant-numeric: lining-nums tabular-nums; }
+#sheet .top { flex-direction: column; gap: 0; padding-bottom: 3px; }
+#sheet .side { padding-right: 5px; }
+#sheet u { text-decoration: none; }
+#sheet .ok { color: var(--faint); }
+#sheet i { position: relative; aspect-ratio: 1; border: solid var(--edge); border-width: 0 1px 1px 0; background: var(--bg); cursor: pointer; }
+#sheet i.r { border-right-color: var(--grid); } #sheet i.b { border-bottom-color: var(--grid); }
+#sheet .side + i { border-left: 1px solid var(--grid); }
+#sheet .top { border-bottom: 1px solid var(--grid); }
+#sheet i.on::before { content: ""; position: absolute; inset: 1px; background: var(--ink); }
+#sheet.done i { border-color: transparent; cursor: default; }
+#sheet.done i.on::before { inset: 0 -1px -1px 0; background: var(--accent); }
+#sheet i.x::before, #sheet i.x::after { content: ""; position: absolute; left: 24%; right: 24%; top: 50%; border-top: 1.3px solid var(--muted); transform: rotate(45deg); }
+#sheet i.x::after { transform: rotate(-45deg); }
+#sheet i.told { box-shadow: inset 0 0 0 2px var(--accent); z-index: 1; }
+#sheet i.bad { box-shadow: inset 0 0 0 2px var(--red); z-index: 1; }
