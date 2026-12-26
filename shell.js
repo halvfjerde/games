@@ -6,7 +6,7 @@
  * data-ts="no" 면 TypeSquare 를 쓰지 않는다 (漢字가 없는 화면).
  */
 (() => {
-  const V = { common: 9, board: 2 };   // 고치면 올린다
+  const V = { common: 10, board: 3 };   // 고치면 올린다
   const at = document.currentScript, id = at.dataset.game || '', up = id ? '../' : '';
   const { cats, list, scores } = window.GAMES;
   const game = list.find((g) => g.id === id);
@@ -42,13 +42,16 @@
       const rule = !game ? `<button type="button" class="side end" id="langBtn">${L('日本語', '한국어')}</button>` : game.rules
         ? `<a class="side end" href="${game.rules}" target="_blank" rel="noopener">${L('규칙', 'ルール')}</a>`
         : `<button type="button" class="side end" id="rulesBtn">${L('규칙', 'ルール')}</button>`;
-      w(`<header class="mast">
-        <a class="side home" href="https://halv.kr/">halv.kr</a>
-        ${game ? `<a class="side back" href="../#${game.cat}">${L('목록', '一覧')}</a>` : ''}
-        ${game ? '<p class="brand"><a href="../">遊戲</a></p>' : '<h1 class="brand">遊戲</h1>'}
-        ${game ? `<span class="run">${game.name}</span>` : ''}
+      // 목록은 題字 와 갈래 줄, 놀이는 책의 柱처럼 한 줄 (가운데가 처음 화면에서는 遊戲, 놀이 화면에서는 놀이의 이름)
+      w(game ? `<header class="mast slim">
+        <a class="side" href="../#${game.cat}">${L('목록', '一覧')}</a>
+        <p class="brand"><a href="../">遊戲</a></p><span class="run">${game.name}</span>
         ${end == null ? rule : end}
-        <nav aria-label="${L('갈래', '種類')}">${cats.map((c) => `<a href="${up || ''}#${c.id}"${game && game.cat === c.id ? ' aria-current="true"' : ''}>${c.name}</a>`).join('')}</nav>
+      </header>` : `<header class="mast">
+        <a class="side" href="https://halv.kr/">halv.kr</a>
+        <h1 class="brand">遊戲</h1>
+        ${rule}
+        <nav aria-label="${L('갈래', '種類')}">${cats.map((c) => `<a href="#${c.id}">${c.name}</a>`).join('')}</nav>
       </header>`);
       const b = document.getElementById('langBtn');
       if (b) b.onclick = () => { location.search = `?lang=${L('ja', 'ko')}`; };
@@ -57,7 +60,8 @@
     start(opts = '') {
       w(`<section id="start" class="start">
         <div class="table plate" id="plate"></div>
-        <h1 class="name">${nameOf(game)}</h1>
+        <h1 class="name">${game.name}</h1>
+        <p class="cap">${game.sub ? `<span>${game.sub}</span>` : ''}<span>${game.count}</span></p>
         <p class="lead">${game.lead}</p>
         <div class="opts" id="opts">${opts}</div>
         <div class="choose">${game.starts.map(([v, t]) => `<button type="button" data-start="${v}"><span>${t}</span></button>`).join('')}</div>
@@ -73,8 +77,8 @@
         <div id="whoBottom"></div>
         <p class="msg"><span id="msg" aria-live="polite"></span><span id="info"></span></p>
         <div class="acts" id="acts"></div>
-        <div class="bar" id="bar"></div>
         <ol class="log" id="log" hidden></ol>
+        <div class="bar" id="bar"></div>
       </main>`);
     },
     /** 꼬리와 창. glyphs: 나중에 그려질 漢字 (TypeSquare 는 처음 읽을 때 문서에 있는 글자만 받아 온다) */

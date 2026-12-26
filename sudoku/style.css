@@ -1,6 +1,5 @@
 /* 스도쿠 — 판은 탁자 폭에 맞추고, 수판은 한 줄 아홉 */
-#table { max-width: min(100%, 34rem, max(20rem, calc(100vh - 17rem))); margin: 0 auto; }
-@media (max-width: 41.99rem) { #table { max-width: none; } }
+@media (min-width: 42rem) { body.playing { max-width: calc(min(34rem, max(20rem, 100vh - 17rem)) + 2 * var(--gut)); } }
 #table > .table { padding: var(--s-2); container-type: inline-size; }
 #grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border: 2px solid var(--grid); background: var(--bg); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #grid i { display: grid; place-items: center; aspect-ratio: 1; border: solid var(--edge); border-width: 0 1px 1px 0; color: var(--accent); cursor: pointer; line-height: 1;

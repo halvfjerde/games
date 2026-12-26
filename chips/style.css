@@ -20,7 +20,7 @@ body.flip { transform: rotate(180deg); }
 .playing .mast { flex: none; }
 #table { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow: hidden auto; }
 /* 앱으로 열면 다른 곳으로 나가는 줄은 없앤다 */
-@media (display-mode: standalone) { body:not(.playing) .mast { display: none; } .mast .back { visibility: hidden; } }
+@media (display-mode: standalone) { body:not(.playing) .mast { display: none; } .mast .side:not(.end) { visibility: hidden; } }
 
 /* ══ 칩 그림 ══ */
 .c0 { --c: var(--c0); --m: #1c1b18; } .c1 { --c: var(--c1); --m: #fffefb; } .c2 { --c: var(--c2); --m: #fffefb; }
@@ -39,8 +39,9 @@ body.flip { transform: rotate(180deg); }
 
 /* ══ 처음 화면: 스크롤하지 않고 시작할 수 있게. 표지는 화면 높이에 맞춰 줄이고 시작은 늘 아래에 ══ */
 body:not(.playing) .mast .side.end { visibility: hidden; }   /* 정산은 판이 있을 때만 */
-#start .plate { height: clamp(4.5rem, 100vh - 36.5rem, 12rem); height: clamp(4.5rem, 100svh - 35.5rem, 12rem); }
-#start .name { margin: var(--s-4) 0 var(--s-3); }
+#start .plate { height: clamp(4.5rem, 100vh - 34.5rem, 13rem); height: clamp(4.5rem, 100svh - 33.5rem, 13rem); aspect-ratio: auto; }
+#start .name { margin-top: var(--s-4); }
+#start .cap { margin-bottom: var(--s-3); }
 #start .lead { margin: var(--s-4) 0 0; color: var(--muted); font-size: var(--t-cap); line-height: 1.7; }
 #resume { margin: 0 0 var(--s-3); }
 #resume .tb { width: 100%; border-color: var(--accent); }

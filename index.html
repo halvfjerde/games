@@ -6,22 +6,32 @@
 <title>遊戲</title>
 <script src="lang.js?v=1"></script>
 <script src="games.js?v=2"></script>
-<script src="shell.js?v=2"></script>
+<script src="shell.js?v=3"></script>
 <style>
-/* 目錄: 갈래마다 한 절. 넓은 화면은 표지 아래에 글, 좁은 화면은 표지 옆에 글 */
+/* 目錄: 갈래마다 한 절. 넓은 화면은 세 칸에 표지 아래 글, 좁은 화면은 표지 옆에 글 */
 body { max-width: 46rem; }
 .part { margin-top: var(--s-6); scroll-margin-top: var(--s-4); }
-.mast + .part { margin-top: var(--s-5); }
+.mast + .part { margin-top: var(--s-4); }
 .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); list-style: none; margin: var(--s-4) 0 0; padding: 0; }
+.part { container-type: inline-size; }
 .game { --accent: oklch(var(--accent-l) var(--accent-c) var(--h)); }   /* :root 에서 셈한 값 대신 놀이의 색상으로 다시 */
 .game a { display: block; color: inherit; }
 .game .plate { height: auto; aspect-ratio: 40 / 21; margin: 0; border-width: 1px; border-radius: 3px; }
 .game .name { margin-top: var(--s-3); font-size: 1.1875rem; line-height: 1.3; }
 .game .name small { font-size: var(--t-cap); }
-.game .desc { margin: 2px 0 0; color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: var(--wrap); }
+.game .desc { margin: 2px 0 0; color: var(--text); font-size: var(--t-ui); line-height: 1.55; word-break: var(--wrap); text-wrap: balance; }
 .game .count { display: flex; flex-wrap: wrap; gap: 0 .8em; margin: 3px 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-s); line-height: 1.5; white-space: nowrap; }
 .game .count b { color: var(--text); font-weight: 400; font-variant-numeric: lining-nums; }
 .game a:hover .name, .game a:focus-visible .name { color: var(--accent); }
+/* 넓은 화면에서 줄 끝이 비지 않게: 둘이 남으면 첫 놀이가 두 칸, 하나뿐이면 표지 옆에 글 */
+@media (min-width: 561px) {
+  .game:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
+  .game:first-child:nth-last-child(3n + 2) .plate { aspect-ratio: auto; height: calc((100cqw - 2 * var(--s-5)) / 3 * 21 / 40); }
+  .game:first-child:nth-last-child(3n + 2) .plate svg { width: auto; margin: 0 auto; overflow: visible; }
+  .game:only-child { grid-column: 1 / -1; }
+  .game:only-child a { display: grid; grid-template-columns: calc((100% - 2 * var(--s-5)) / 3) minmax(0, 1fr); align-items: center; gap: var(--s-5); }
+  .game:only-child .name { margin-top: 0; }
+}
 @media (max-width: 560px) {
   .games { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
   .game { border-bottom: 1px solid var(--line); }
@@ -33,8 +43,10 @@ body { max-width: 46rem; }
 <body class="index">
 <script>Shell.mast(); Shell.list(); Shell.end('將棋五目數獨楚漢');</script>
 <script type="module">
-// 표지는 놀이마다 plate.js 가 그린다
-for (const el of document.querySelectorAll('[data-plate]')) import(`./${el.dataset.plate}/plate.js?v=2`).then((m) => m.drawPlate(el));
+// 표지는 놀이마다 plate.js 가 그린다. 화면 폭에 따라 칸의 모양이 바뀌면 다시
+const draw = () => { for (const el of document.querySelectorAll('[data-plate]')) import(`./${el.dataset.plate}/plate.js?v=3`).then((m) => m.drawPlate(el, el.clientWidth > 3 * el.clientHeight)); };
+draw();
+matchMedia('(min-width: 561px)').addEventListener('change', draw);
 </script>
 </body>
 </html>

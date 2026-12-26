@@ -13,16 +13,17 @@
 <!-- 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
 <script src="../lang.js?v=1"></script>
 <script src="../games.js?v=2"></script>
-<script src="../shell.js?v=2" data-game="chips" data-ts="no"></script>
+<script src="../shell.js?v=3" data-game="chips" data-ts="no"></script>
 <script>document.write(`<link rel="manifest" href="${L('app', 'app.ja')}.webmanifest"><meta name="apple-mobile-web-app-title" content="${L('칩', 'チップ')}">`)</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <script>Shell.mast(`<button type="button" class="side end" id="settleBtn">${L('정산', '精算')}</button>`)</script>
 
 <section id="start" class="start">
   <div class="table plate" id="plate"></div>
-  <h1 class="name"><span data-ja="チップ">칩</span> <small data-ja="ベット">베팅</small></h1>
+  <h1 class="name" data-ja="チップ">칩</h1>
+  <p class="cap"><span data-ja="ベット">베팅</span><span data-ja="2〜10人">2~10인</span></p>
   <p id="resume" hidden><button type="button" class="tb" id="resumeBtn"></button></p>
   <form id="setup">
     <div class="seg" role="radiogroup" aria-label="놀이" data-ja-label="ゲーム">

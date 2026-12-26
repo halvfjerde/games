@@ -3,8 +3,7 @@
  */
 
 /* ══ 판: 화면 높이가 모자라면 판이 줄어든다 ══ */
-#table { max-width: min(100%, 36rem, max(20rem, calc((100vh - 16.5rem) / var(--tall, 1)))); margin: 0 auto; }
-@media (max-width: 41.99rem) { #table { max-width: none; } }
+@media (min-width: 42rem) { body.playing { max-width: calc(min(36rem, max(20rem, (100vh - 16.5rem) / var(--tall, 1))) + 2 * var(--gut)); } }
 .board { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .board .grid line { stroke: var(--grid); stroke-width: .9; }
 .board .grid .edge { fill: none; stroke: var(--grid); stroke-width: 1.6; }
@@ -36,6 +35,7 @@
 .acts:empty { display: none; }
 .log { columns: 12rem 2; column-gap: 2rem; }
 .log li { break-inside: avoid; }
+@media (max-width: 41.99rem) { #table .log { flex: 1 0 4.5rem; height: 0; max-height: none; padding-top: 0; } }   /* 알림과 맨 아래 줄 사이에 남은 자리를 쓴다 */
 .log .f { font-family: "IshiiMincho Old R", "UnBatang", serif; color: var(--ink); }
 
 /* 뒤집히는 돌, 놓기 전에 보는 자리 */

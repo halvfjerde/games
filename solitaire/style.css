@@ -28,3 +28,6 @@
 .col .card.down + .card { margin-top: calc(var(--w) * -1.4 + var(--s) * .45); }
 .ghost { position: fixed; z-index: 20; pointer-events: none; }
 .ghost .card { position: absolute; left: 0; visibility: visible; }
+
+/* 휴대전화: 펠트가 아래 줄까지 이어진다 */
+@media (max-width: 41.99rem) { .playing #felt { flex: 1; } .playing div.bar { margin-top: 0; } }
