@@ -7,6 +7,7 @@
  *   over(ply) → 끝난 판이면 지금 둘 차례인 편에서 본 점수, 아니면 null
  *   eval() → 지금 둘 차례인 편에서 본 점수
  *   key() → [정수, 정수]   (없으면 置換表를 쓰지 않는다)
+ *   none(ply) → 둘 수 있는 수가 없을 때의 점수 (moves 가 빈 목록을 줄 수 있는 놀이: 체스의 외통과 스테일메이트)
  *   rank(m) → 먼저 볼 만한 정도   quiet: 정지 탐색을 할 것인가   check(): 왕이 노려지고 있는가 (한 수 더 본다)
  */
 export const WIN = 1000000;
@@ -66,6 +67,7 @@ export function search(g, { ms = 800, depth = 64, noise = 0 } = {}) {
     const a0 = a;
     let best = -INF, pick = -1;
     const list = sorted(g.moves(false), first, ply);
+    if (!list.length) return g.none(ply);
     for (let n = 0; n < list.length; n++) {
       const m = list[n];
       g.make(m);

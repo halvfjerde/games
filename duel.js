@@ -10,6 +10,8 @@
  *   piece(st, i, G) → 그 점에 놓인 것 (없으면 '')     icon(편) → 이름 옆의 작은 그림
  *   tap(st, sel, i) → { move } | { sel }       targets(st, sel) → [{ i, k }]  k: to 갈 곳 · hit 잡을 것 · sel 고른 것
  *   place: 놓기만 하는 놀이. 칸이 작은 화면에서는 한 번 눌러 자리를 보고 한 번 더 눌러 놓는다
+ *   pick(st, sel, 값) → 새 sel: 이름 줄의 [data-pick] 을 눌렀을 때 (든 말, 기다리는 말). luck: 운이 있는 놀이라 무르지 않는다. pace: CPU 가 한 수마다 쉬는 때
+ *   last: { from, to } 방금 둔 수. path 가 있으면 그 점들을 지나서, fall 이면 위에서 떨어져 온다
  *   선택: marks(st) 더 그릴 표시, who(st, 편) 이름 옆의 수, msg(st, sel, G) 알림, acts(st, G) 놀이만의 단추,
  *         info(st) 오른쪽 작은 글자, log(기록 한 줄), over(st, G) → { sub, body }
  */
@@ -52,8 +54,8 @@ export function duel(def) {
     const st = G.st, last = st.last, ring = def.ring || 21;
     let m = def.marks ? def.marks(st, P, G) : '';
     if (last) {
-      if (last.to != null) m += put(last.to, `<circle class="last" r="${ring}"/>`);
-      if (last.from != null) m += put(last.from, '<rect class="from" x="-4.5" y="-4.5" width="9" height="9"/>');
+      if (P[last.to]) m += put(last.to, `<circle class="last" r="${ring}"/>`);
+      if (P[last.from]) m += put(last.from, '<rect class="from" x="-4.5" y="-4.5" width="9" height="9"/>');
     }
     $('#gMarks').innerHTML = m;
     const turned = new Set(G.fresh && last && last.turned || []);
@@ -68,9 +70,11 @@ export function duel(def) {
     // 미끄러지는 움직임
     const mv = $('#gPieces .moved');
     if (mv && !FAST) {
-      const [fx, fy] = P[last.from], [tx, ty] = P[last.to];
-      mv.animate([{ transform: `translate(${fx - tx}px, ${fy - ty}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+      const [tx, ty] = P[last.to], way = [last.from, ...(last.path || [last.to])].filter((i) => P[i]);
+      mv.animate(way.map((i) => ({ transform: `translate(${P[i][0] - tx}px, ${P[i][1] - ty}px)` })), { duration: last.path ? 130 * way.length : 300, easing: last.path ? 'linear' : 'cubic-bezier(.3, .7, .3, 1)' });
     }
+    const dn = last && last.fall && $('#gPieces .pop');
+    if (dn && !FAST) dn.animate([{ transform: `translateY(${-P[last.to][1]}px)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 180 + P[last.to][1] * .7, easing: 'cubic-bezier(.5, 0, .9, .6)' });
     G.fresh = false;
     // 고른 것과 갈 수 있는 곳
     const ts = canAct() ? def.targets(st, G.sel, G) : [];
@@ -105,7 +109,7 @@ export function duel(def) {
     buttons($('#acts'), st.result ? [[L('한 판 더', 'もう一局'), () => begin(G.mode), { cls: 'primary' }], [L('처음으로', '最初に戻る'), menu]]
       : canAct() ? [twice && G.sel != null && [L('놓기', '打つ'), () => tap(G.sel), { cls: 'primary' }], ...(def.acts ? def.acts(st, G, move) : [])] : [], 'tb');
     buttons($('#bar'), [
-      [L('무르기', '待った'), undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? L('한 수 무른다', '一手戻す') : L('내가 둔 수와 CPU 의 수를 무른다', '自分の手とCPUの手を戻す') }],
+      !def.luck && [L('무르기', '待った'), undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? L('한 수 무른다', '一手戻す') : L('내가 둔 수와 CPU 의 수를 무른다', '自分の手とCPUの手を戻す') }],
       ...(def.bar ? def.bar(st, G, render) : []),
       [L('기록', '棋譜'), () => { G.logOpen = !G.logOpen; render(); }, { on: G.logOpen }],
       [L('새 판', '新規対局'), menu],
@@ -147,7 +151,7 @@ export function duel(def) {
     render();
     const r = await think(def.plain ? def.plain(G.st) : G.st, { ms: THINK, level: level() });
     if (token !== G.token) return;
-    const rest = MIN_CPU - (performance.now() - t0);
+    const rest = (FAST ? 0 : def.pace || MIN_CPU) - (performance.now() - t0);
     if (rest > 0) await wait(rest);
     if (token !== G.token) return;
     G.busy = false;
@@ -188,6 +192,7 @@ export function duel(def) {
     render();
   }
   board.addEventListener('click', (e) => { const h = e.target.closest('.hit'); if (h) tap(+h.dataset.i); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.who [data-pick]'); if (b && canAct()) { G.sel = def.pick(G.st, G.sel, b.dataset.pick); render(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && G.sel != null) { G.sel = null; render(); } });
 
   starts(begin, sideIcon(def.icon));

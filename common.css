@@ -68,21 +68,22 @@ a { color: var(--accent); text-decoration: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ══ 머리: 목록에서는 題字 와 그 아래 갈래 줄 (블로그·학원과 같은 짜임), 놀이에서는 책의 柱처럼 한 줄 ══ */
-.mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: var(--s-5); color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); }
+.mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; padding-top: 1.75rem; color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); }
 .mast .brand { grid-area: 1 / 2; margin: 0 -.06em 0 0; color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-game); letter-spacing: .06em; line-height: 1.2; }   /* 끝 글자 뒤의 자간만큼 당겨 한가운데에 */
 .mast .brand a { color: inherit; }
 /* 양옆: 글자 둘레와 화면 끝까지 눌린다 */
 .mast .side { grid-area: 1 / 1; justify-self: start; display: inline-flex; align-items: center; min-height: var(--hit); margin-left: calc(-1 * var(--gut)); padding: 0 var(--s-5) 0 var(--gut); color: inherit; }
 .mast .side.end { grid-area: 1 / 3; justify-self: end; margin: 0 calc(-1 * var(--gut)) 0 0; padding: 0 var(--gut) 0 var(--s-5); }
 .mast .side:hover, .mast nav a:hover { color: var(--accent); }
-.mast nav { grid-column: 1 / -1; display: flex; justify-content: center; font-size: var(--t-ui); }
-.mast nav a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 .8rem; color: var(--muted); white-space: nowrap; }
-.mast.slim { padding-top: 0; }
-.slim :is(.brand, .run) { grid-area: 1 / 2; color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-sub); line-height: 1.4; }
+.mast nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .4rem; margin-top: var(--s-2); font-size: var(--t-ui); }
+.mast nav a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 .6rem; color: var(--muted); white-space: nowrap; }
+.mast.slim { align-items: center; padding-top: 0; }
+.slim :is(.brand, .run) { grid-area: 1 / 2; color: var(--ink); font-family: var(--gothic-b); font-weight: 700; font-synthesis: none; font-size: var(--t-ui); line-height: 1.4; }
+.slim .brand { font-size: var(--t-sub); }
 .playing .brand, body:not(.playing) .run { display: none; }
 .playing .mast { border-bottom: 1px solid var(--edge); }
 .playing .mast:has(~ main > .table:first-child) { border-color: transparent; }   /* 바로 아래 탁자의 테가 줄이 된다 */
-@media (max-width: 480px) { .mast { padding-top: var(--s-3); } .mast .brand { font-size: 1.5rem; } .slim .brand { font-size: var(--t-sub); } }
+@media (max-width: 480px) { .mast { padding-top: var(--s-3); } .mast .brand { font-size: 1.5rem; } .slim .brand { font-size: var(--t-sub); } .mast nav { margin-top: 0; } }
 @media (min-width: 42rem) { body:not(.playing) .slim { padding-top: var(--s-3); } }
 
 /* ══ 꼬리: 짧은 줄과 작은 글자 (블로그의 奧付) ══ */
@@ -124,21 +125,22 @@ a { color: var(--accent); text-decoration: none; }
 .start .plate { border-top: 0; }
 .start .name { margin-top: var(--s-5); }
 .cap { display: flex; justify-content: center; gap: .9em; margin: var(--s-1) 0 0; color: var(--muted); font-family: var(--gothic); font-size: var(--t-cap); line-height: 1.5; }
-.start .lead { margin: var(--s-4) 0 var(--s-5); line-height: 1.75; word-break: var(--wrap); }
+.start .lead { margin: var(--s-4) 0 var(--s-5); line-height: 1.85; word-break: var(--wrap); }
 @media (min-width: 32rem) { .start .plate { margin-top: var(--s-3); } .start .name { margin-top: 1.75rem; } }
-/* 시작 단추: 놀이의 색을 옅게 깐 칸. 그림이 있으면 글자 위에 */
-.choose { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-2); }
-.choose button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 3.25rem; padding: var(--s-2) var(--s-1); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--bg)); border-radius: var(--round); background: color-mix(in srgb, var(--accent) 7%, var(--bg)); touch-action: manipulation; }
+/* 고르기: 가는 줄로 나눈 칸. 그림 하나와 글자 단추 */
+.choose { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: solid var(--line); border-width: 1px 0; }
+.choose button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 3.25rem; padding: var(--s-3) var(--s-1) .6rem; touch-action: manipulation; }
+.choose button + button { border-left: 1px solid var(--line); }
 .choose svg { height: 2.1rem; width: auto; overflow: visible; }
 /* 고르는 칸의 이름 */
 .choose span { color: var(--ink); font-family: var(--gothic); font-size: var(--t-ui); line-height: 1.4; }
-.choose button:hover { border-color: var(--accent); }
-.choose button:active { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.choose button:hover, .choose button:active { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 
 /* 설정 줄: 이름 …… 이어 붙인 칸 (하나를 고른다) */
 .opts { margin: 0 0 var(--s-4); }
 .opts:empty { display: none; }
-.line { display: flex; align-items: center; gap: var(--s-3); padding: 2px 0; font-family: var(--gothic); font-size: var(--t-m); white-space: nowrap; }
+.start .opts:not(:empty) { margin-top: calc(-1 * var(--s-3)); }   /* 설정이 있어도 휴대전화 한 화면에 시작 단추까지 */
+.line { display: flex; align-items: center; gap: var(--s-3); padding: 3px 0; font-family: var(--gothic); font-size: var(--t-m); white-space: nowrap; }
 .line > i { flex: 1; min-width: .5rem; border-bottom: 1.5px dotted var(--rule); }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--edge); border-radius: var(--round); overflow: hidden; }
 .seg > * { display: grid; place-items: center; min-height: var(--hit); padding: 0 .7em; cursor: pointer; font-family: var(--gothic); font-size: var(--t-ui); letter-spacing: -.02em; white-space: nowrap; touch-action: manipulation; }

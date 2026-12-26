@@ -6,7 +6,7 @@
  * data-ts="no" 면 TypeSquare 를 쓰지 않는다 (漢字가 없는 화면).
  */
 (() => {
-  const V = { common: 10, board: 3 };   // 고치면 올린다
+  const V = { common: 11, board: 4 };   // 고치면 올린다
   const at = document.currentScript, id = at.dataset.game || '', up = id ? '../' : '';
   const { cats, list, scores } = window.GAMES;
   const game = list.find((g) => g.id === id);

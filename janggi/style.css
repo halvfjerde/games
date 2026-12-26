@@ -7,7 +7,4 @@
 .jp.han text { fill: var(--han); }
 .board .palace { stroke: var(--grid); stroke-width: .9; }
 .board .tick { fill: none; stroke: var(--grid); stroke-width: 1; }
-/* 잡은 말: 이름과 점수 사이에 */
-.took { display: flex; flex: 0 1 auto; gap: 1px; min-width: 0; overflow: hidden; }
-.took svg { flex: none; width: 1.25rem; height: 1.25rem; overflow: visible; }
 .who .pt { font-variant-numeric: lining-nums tabular-nums; }

@@ -16,12 +16,12 @@ export function solo({ id, begin, resume, tick, names }) {
     open(l, st, t = 0) { level = l; sec = t; on = false; closeModal(); show(true); clearInterval(timer); timer = setInterval(() => { if (on && !document.hidden) { sec++; tick(sec); } }, 1000); tick(sec); return st; },
     menu() { on = false; closeModal(); show(false); offer(); },
     best: (l = level) => store.get(key(l), { n: 0, win: 0, t: 0 }),
-    /** 끝: 이겼으면 기록하고 창을 연다 */
-    done(win, { title, sub = '', body = '' }) {
+    /** 끝: 이겼으면 기록하고 창을 연다. again: 이미 센 판이라 다시 세지 않는다 (2048 을 만든 뒤 이어서 한 판) */
+    done(win, { title, sub = '', body = '', again = false }) {
       on = false;
       api.keep(null);
       const b = api.best(), first = win && (!b.t || sec < b.t);
-      store.set(key(level), { n: b.n + 1, win: b.win + (win ? 1 : 0), t: win ? (b.t ? Math.min(b.t, sec) : sec) : b.t });
+      if (!again) store.set(key(level), { n: b.n + 1, win: b.win + (win ? 1 : 0), t: win ? (b.t ? Math.min(b.t, sec) : sec) : b.t });
       const now = api.best();
       setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>${L('걸린 때', '時間')}</span><i></i><span>${mmss(sec)}</span></li>` : ''}
         ${now.t ? `<li><span>${L('가장 빠른 때', '最短')}${first && b.t ? ` <small>${L('새 기록', '新記録')}</small>` : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} ${L('이긴 판', '勝ち')}</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
