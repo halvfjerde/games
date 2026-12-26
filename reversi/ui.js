@@ -8,9 +8,9 @@ const C = 46, PAD = 24, NAME = { 1: L('흑', '黒'), '-1': L('백', '白') };
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>상대의 돌을 내 돌 사이에 끼울 수 있는 자리에만 놓는다. 가로, 세로, 대각선 어느 쪽이든 끼운 돌은 모두 뒤집는다.</li>
+  <li>상대의 돌을 자신의 돌 사이에 끼울 수 있는 자리에만 놓을 수 있다. 가로, 세로, 대각선 모든 방향에서 끼운 돌을 전부 뒤집는다.</li>
   <li>놓을 곳이 없으면 차례가 상대에게 넘어간다.</li>
-  <li>둘 다 놓을 곳이 없으면 끝난다. 돌이 많은 쪽이 이긴다.</li>
+  <li>쌍방 모두 놓을 곳이 없으면 종료된다. 돌이 많은 쪽이 승리한다.</li>
 </ul>`, `<ul>
   <li>相手の石を自分の石ではさめる所にだけ打てる。縦・横・斜めのどの向きでも、はさんだ石はすべて裏返す。</li>
   <li>打てる所がなければ、番は相手に移る。</li>
@@ -40,7 +40,7 @@ window.reversi = duel({
   tap: (st, sel, i) => (E.canPlay(st.b, i, st.turn) ? { move: i } : {}),
   who: (st, s) => `<span class="pt">${E.count(st.b, s)}</span>`,
   msg: (st) => (st.passed ? L(`${NAME[st.passed]}은 놓을 곳이 없어 ${NAME[st.turn]}이 이어서 둔다`, `${NAME[st.passed]}は打てる所がなく、${NAME[st.turn]}が続けて打つ`) : ''),
-  bar: (st, G, render) => [[L('놓을 곳', '打てる所'), () => { hints = !hints; store.set('reversi.hints', hints); render(); }, { on: hints, tip: L('놓을 수 있는 자리를 점으로 보인다', '打てる所を点で示す') }]],
+  bar: (st, G, render) => [[L('놓을 곳', '打てる所'), () => { hints = !hints; store.set('reversi.hints', hints); render(); }, { on: hints, tip: L('놓을 수 있는 자리를 점으로 표시한다', '打てる所を点で示す') }]],
   log: (r) => (r.pass ? L('놓을 곳이 없다', '打てる所がない') : `${E.coord(r.i)} (${r.n})`),
   over: (st) => ({ body: `<ul class="toc"><li><span>${NAME[1]}</span><i></i><span>${E.count(st.b, 1)}</span></li><li><span>${NAME[-1]}</span><i></i><span>${E.count(st.b, -1)}</span></li></ul>`, sub: L('돌의 수', '石の数') }),
 });

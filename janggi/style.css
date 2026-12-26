@@ -8,3 +8,5 @@
 .board .palace { stroke: var(--grid); stroke-width: .9; }
 .board .tick { fill: none; stroke: var(--grid); stroke-width: 1; }
 .who .pt { font-variant-numeric: lining-nums tabular-nums; }
+/* 상차림 네 가지가 좁은 화면에서도 다 보이게 */
+@media (max-width: 400px) { .opts .seg:has(> :nth-child(4)) > * { padding: 0 .28em; } }

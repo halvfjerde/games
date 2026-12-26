@@ -169,12 +169,12 @@ export function play(st, m) {
   const judge = (how) => { const d = points(b, 1) - points(b, -1); st.result = { winner: Math.sign(d), how, judged: true }; };
   if (check && moves(st).length === 0) st.result = { winner: s, how: L('외통', '詰み') };
   else if (st.bik && face) judge(L('빅장', 'ビクチャン'));
-  else if (rest && st.rested) judge(L('둘 다 쉬었다', '二人とも休んだ'));
+  else if (rest && st.rested) judge(L('쌍방 한 수 쉼', '二人とも休んだ'));
   else {
     const key = `${b.join('')}${st.turn}`;
     st.seen[key] = (st.seen[key] || 0) + 1;
-    if (st.seen[key] >= 3) judge(L('같은 모양이 세 번 나왔다', '同じ局面が三回現れた'));
-    else if (st.quiet >= QUIET) judge(L(`${QUIET}수 동안 잡은 것이 없다`, `${QUIET}手のあいだ駒を取らなかった`));
+    if (st.seen[key] >= 3) judge(L('동일 국면 3회 반복', '同じ局面が三回現れた'));
+    else if (st.quiet >= QUIET) judge(L(`${QUIET}수 동안 잡은 기물이 없었다`, `${QUIET}手のあいだ駒を取らなかった`));
   }
   st.bik = face;
   st.rested = rest;

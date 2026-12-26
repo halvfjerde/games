@@ -165,7 +165,7 @@ function renderActs() {
     add(L(`치 · 화료 ${o.ev.total}점`, `置 · 和了 ${o.ev.total}点`), () => doChi(o), 'primary', o.ev.yaku.map(yaku).join(' · '));
     add(L('넘기기', '見送る'), () => { G.mode = 'out'; afterTakeOut(); }, '', L('치하지 않고 출로', '置せずに出へ'));
   } else if (G.mode === 'out') {
-    if (G.sel == null) { hint(L('출', '出'), L('폐패 한 장을 고른다', '閉牌を1枚選ぶ')); return; }
+    if (G.sel == null) { hint(L('출', '出'), L('폐패 한 장을 선택한다', '閉牌を1枚選ぶ')); return; }
     const acts = outActsFor(G.sel);
     const c = st.players[0].closed.find((x) => x.id === G.sel);
     for (const a of acts) {
@@ -253,7 +253,7 @@ function askSteal(cardId) {
   modal(`<h2>${L('탈', '奪')} ${cardText(x)}</h2><p class="sub">${L('놓을 칸', '置く枠')}</p>` + uniq.map((a, i) => {
     const cs = me.kans[a.kan].concat([x], a.ids.map((id) => me.closed.find((c) => c.id === id)));
     return `<button type="button" class="opt" data-i="${i}">${kanName(a.kan)}: ${cardsHTML(cs)}</button>`;
-  }).join('') + `<div class="row"><button type="button" class="tb" data-x>${L('그만두기', 'やめる')}</button></div>`, (el) => {
+  }).join('') + `<div class="row"><button type="button" class="tb" data-x>${L('취소', 'やめる')}</button></div>`, (el) => {
     el.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { closeModal(); doTake(uniq[+b.dataset.i]); }));
     el.querySelector('[data-x]').onclick = closeModal;
   });
@@ -405,7 +405,7 @@ function endRound() {
       <li class="sum"><span>${L('합계', '合計')}</span><i></i><span>${r.ev.total}${L('점', '点')}</span></li></ul>`;
   } else html = `<h2>${L('유국', '流局')}</h2>`;
   html += `<ul class="toc pay">${G.names.map((n, i) => `<li><span>${n}</span><i></i><span class="${pay[i] > 0 ? 'plus' : pay[i] < 0 ? 'minus' : ''}">${pay[i] > 0 ? '+' : pay[i] < 0 ? '−' : '±'}${Math.abs(pay[i])}</span><span class="tot">${num(G.scores[i])}</span></li>`).join('')}</ul>`;
-  html += `<div class="row"><button type="button" class="tb primary" data-next>${last ? L('판 끝', '終わり') : L('다음 국', '次の局')}</button></div>`;
+  html += `<div class="row"><button type="button" class="tb primary" data-next>${last ? L('종국', '終わり') : L('다음 국', '次の局')}</button></div>`;
   setTimeout(() => modal(html, (el) => {
     el.querySelector('[data-next]').onclick = () => {
       closeModal();
@@ -420,7 +420,7 @@ function showFinal() {
   const order = G.names.map((n, i) => ({ n, s: G.scores[i] })).sort((a, b) => b.s - a.s);
   const top = order[0].s;
   const winners = order.filter((o) => o.s === top).map((o) => o.n);
-  modal(`<h2>${L('판 끝', '終わり')}</h2><p class="sub">${L(`${winners.join(', ')} 승리`, `${winners.join('、')}の勝ち`)}</p>
+  modal(`<h2>${L('종국', '終わり')}</h2><p class="sub">${L(`${winners.join(', ')} 승리`, `${winners.join('、')}の勝ち`)}</p>
     <ul class="toc">${order.map((o, i) => `<li><span>${i + 1}. ${o.n}</span><i></i><span>${num(o.s)}${L('점', '点')}</span></li>`).join('')}</ul>
     <div class="row"><button type="button" class="tb primary" data-again>${L('한 판 더', 'もう一度')}</button><button type="button" class="tb" data-menu>${L('처음으로', '最初に戻る')}</button></div>`, (el) => {
     el.querySelector('[data-again]').onclick = () => { closeModal(); startMatch(G.N); };

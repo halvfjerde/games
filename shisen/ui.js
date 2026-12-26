@@ -7,10 +7,10 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>같은 패 둘을 골라 걷어 낸다. 모두 걷어 내면 이긴다.</li>
-  <li>둘 사이를 빈칸으로만 지나는 선으로, 두 번까지 꺾어 이을 수 있어야 한다. 선은 판의 바깥으로 돌아가도 된다.</li>
-  <li>이을 수 있는 짝이 하나도 없으면 남은 패를 저절로 다시 섞는다.</li>
-  <li>처음 놓인 판에는 반드시 끝까지 풀리는 길이 있다.</li>
+  <li>같은 패 둘을 선택해 제거한다. 모두 제거하면 승리한다.</li>
+  <li>두 패를 빈칸만 통과하는 선으로, 두 번 이하로 꺾어 연결할 수 있어야 한다. 선은 판의 바깥을 통과해도 된다.</li>
+  <li>연결할 수 있는 짝이 하나도 없으면 남은 패를 자동으로 다시 섞는다.</li>
+  <li>처음의 배열에는 반드시 끝까지 풀 수 있는 방법이 있다.</li>
 </ul>`, `<ul>
   <li>同じ牌を二つ選んで取り除く。すべて取り除けば勝ち。</li>
   <li>二つの間を、空いた所だけを通る線で、二回まで曲げて結べなければならない。線は盤の外側を回ってもよい。</li>
@@ -44,7 +44,7 @@ function render() {
   $('#left').textContent = L(`남은 패 ${st.left}`, `残り ${st.left}`);
   buttons($('#bar'), [
     [L('무르기', '戻す'), undo, { off: !G.hist.length || G.busy }],
-    [L('도움', 'ヒント'), hint, { off: !st.left || G.busy, tip: L('걷어 낼 수 있는 짝을 짚어 준다', '取り除ける組を示す') }],
+    [L('힌트', 'ヒント'), hint, { off: !st.left || G.busy, tip: L('제거할 수 있는 짝을 표시한다', '取り除ける組を示す') }],
     [L('섞기', '混ぜる'), () => mix(), { off: !st.left || G.busy, tip: L('남은 패를 다시 섞는다', '残りの牌を混ぜ直す') }],
     [L('새 판', '新しく'), S.menu],
   ]);
@@ -75,7 +75,7 @@ async function press(i) {
   wire(null); G.busy = false;
   for (const x of [a, i]) cell(x).classList.remove('out');
   render();
-  if (!st.left) { G.hist = []; return S.done(true, { title: L('다 걷어 냈다', 'すべて取り除いた') }); }
+  if (!st.left) { G.hist = []; return S.done(true, { title: L('전부 제거', 'すべて取り除いた') }); }
   S.keep(st);
   if (!E.pair(st)) mix(true);
 }
@@ -85,7 +85,7 @@ function mix(auto = false) {
   G.sel = -1;
   S.keep(G.st);
   render();
-  if (auto) { $('#left').textContent = L('이을 짝이 없어 다시 섞었다', '結べる組がないので混ぜ直した'); G.hist = []; }
+  if (auto) { $('#left').textContent = L('연결할 짝이 없어 다시 섞었다', '結べる組がないので混ぜ直した'); G.hist = []; }
   $('#wall').animate([{ opacity: .2 }, { opacity: 1 }], 260);
 }
 function hint() {

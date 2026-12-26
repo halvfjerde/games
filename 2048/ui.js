@@ -6,10 +6,10 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>판을 밀면 모든 칸이 그쪽 끝까지 미끄러진다. 같은 수 둘이 부딪치면 하나로 합쳐진다.</li>
-  <li>한 번 밀 때마다 빈칸에 2나 4가 하나 생긴다.</li>
-  <li>2048을 만들면 이긴다. 그 뒤로도 이어서 할 수 있다.</li>
-  <li>빈칸이 없고 합칠 것도 없으면 끝난다.</li>
+  <li>판을 밀면 모든 숫자가 그 방향의 끝까지 이동한다. 같은 숫자 둘이 만나면 하나로 합쳐진다.</li>
+  <li>한 번 밀 때마다 빈칸에 2 또는 4가 하나 생긴다.</li>
+  <li>2048을 만들면 승리한다. 이후에도 계속할 수 있다.</li>
+  <li>빈칸이 없고 합칠 숫자도 없으면 종료된다.</li>
 </ul>`, `<ul>
   <li>盤を押しやると、すべてのマスがその端まで滑る。同じ数が二つぶつかると一つに合わさる。</li>
   <li>一度動かすたびに、空いたマスに2か4が一つ現れる。</li>
@@ -71,8 +71,8 @@ function push(d) {
   const top = !was.won && E.top(G.st) >= 2048;
   if (top) G.st.won = true;
   render(r);
-  if (G.st.over) S.done(false, { title: L('더 밀 수 없다', 'もう動かせない'), body: table(), again: G.st.won });
-  else if (top) { S.done(true, { title: '2048', sub: L('판 보기를 누르면 이어서 할 수 있다', '「盤面を見る」で続けられる'), body: table() }); S.keep(G.st); } else S.keep(G.st);
+  if (G.st.over) S.done(false, { title: L('종료', 'もう動かせない'), body: table(), again: G.st.won });
+  else if (top) { S.done(true, { title: '2048', sub: L('「판 보기」를 누르면 계속할 수 있다', '「盤面を見る」で続けられる'), body: table() }); S.keep(G.st); } else S.keep(G.st);
 }
 function undo() { if (!G.hist.length) return; G.st = G.hist.pop(); S.keep(G.st); render(); }
 

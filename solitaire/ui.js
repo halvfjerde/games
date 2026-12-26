@@ -8,11 +8,11 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>쌓는 곳에는 무늬마다 A부터 K까지 차례로 올린다. 넷을 다 쌓으면 이긴다.</li>
-  <li>일곱 줄에는 색을 번갈아 하나씩 작은 수를 붙인다. 앞면이 이어진 카드는 한꺼번에 옮길 수 있다.</li>
-  <li>빈 줄에는 K만 놓는다.</li>
-  <li>남은 패는 눌러서 넘긴다. 다 넘기면 처음부터 다시 넘길 수 있다.</li>
-  <li>끌어서 옮기거나, 누르면 갈 수 있는 곳으로 간다.</li>
+  <li>무늬가 표시된 칸에 무늬별로 A부터 K까지 순서대로 쌓는다. 네 무늬를 모두 완성하면 승리한다.</li>
+  <li>일곱 줄에서는 색이 다르고 숫자가 하나 작은 카드를 이어 붙인다. 앞면으로 연속된 카드는 한 번에 이동할 수 있다.</li>
+  <li>빈 줄에는 K만 놓을 수 있다.</li>
+  <li>남은 패는 눌러서 넘긴다. 모두 넘기면 처음부터 다시 넘길 수 있다.</li>
+  <li>카드를 끌어서 이동하거나, 누르면 가능한 위치로 자동으로 이동한다.</li>
 </ul>`, `<ul>
   <li>組札には、マークごとにAからKまで順に積む。四つともそろえば勝ち。</li>
   <li>七つの列には、色を交互にして一つずつ小さい数を重ねる。表向きに続いたカードはまとめて動かせる。</li>
@@ -47,8 +47,8 @@ function render() {
   $('#count').textContent = L(`${st.moves}수`, `${st.moves}手`);
   buttons($('#bar'), [
     [L('무르기', '戻す'), undo, { off: !G.hist.length || G.busy }],
-    [L('도움', 'ヒント'), () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: L('옮길 수 있는 카드 하나를 짚어 준다', '動かせるカードを一つ示す') }],
-    E.open(st) ? [L('모두 쌓기', 'すべて積む'), finish, { off: G.busy }] : null,
+    [L('힌트', 'ヒント'), () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: L('이동할 수 있는 카드 하나를 표시한다', '動かせるカードを一つ示す') }],
+    E.open(st) ? [L('자동 완성', 'すべて積む'), finish, { off: G.busy }] : null,
     [L('새 판', '新しく'), S.menu],
   ]);
 }
@@ -62,7 +62,7 @@ function act(fn) {
   if (G.hist.length > 400) G.hist.shift();
   S.run(true);
   render();
-  if (E.won(G.st)) { G.hist = []; S.done(true, { title: L('다 쌓았다', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) }); render(); } else S.keep(G.st);
+  if (E.won(G.st)) { G.hist = []; S.done(true, { title: L('완성', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) }); render(); } else S.keep(G.st);
   return true;
 }
 function undo() { if (!G.hist.length) return; const m = G.st.moves; G.st = G.hist.pop(); G.st.moves = m + 1; S.keep(G.st); render(); }
@@ -79,7 +79,7 @@ async function finish() {
   G.busy = false;
   G.hist = [];
   render();
-  if (E.won(G.st)) S.done(true, { title: L('다 쌓았다', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) });
+  if (E.won(G.st)) S.done(true, { title: L('완성', 'すべて積んだ'), sub: L(`${G.st.moves}수`, `${G.st.moves}手`) });
 }
 
 felt($('#felt'), G, E, { act, render, tap: (at) => at === 's' && (act((st) => E.flip(st)), true) });

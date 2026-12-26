@@ -57,7 +57,7 @@ export function play(st, m, rnd) {
     st.ply++;
     st.last = { t: 'throw' };
     st.log.push({ s, n });
-    if (!st.rolls && !moves(st).length) st.note = L(`${NAME[n]}. 물러날 말이 없어 차례가 넘어간다`, `${NAME[n]}。下がる馬がないので番が移る`);
+    if (!st.rolls && !moves(st).length) st.note = L(`${NAME[n]}. 후퇴할 말이 없어 차례가 넘어간다`, `${NAME[n]}。下がる馬がないので番が移る`);
     settle(st);
     return st;
   }
@@ -70,7 +70,7 @@ export function play(st, m, rnd) {
   if (caught.length) st.rolls++;
   st.last = { t: 'go', from: m.from, to: p, path, s, caught: caught.length };
   st.log.push({ s, go: m.n, from: m.from, to: p, caught: caught.length, many: go.length });
-  if (mine.every((x) => x.p === OUT)) { st.result = { winner: s, how: L('말 넷이 모두 났다', '四つとも上がった') }; st.rolls = 0; st.pool = []; }
+  if (mine.every((x) => x.p === OUT)) { st.result = { winner: s, how: L('말 넷이 모두 완주했다', '四つとも上がった') }; st.rolls = 0; st.pool = []; }
   settle(st);
   return st;
 }

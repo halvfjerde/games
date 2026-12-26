@@ -8,11 +8,11 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>쉰두 장이 모두 앞면으로 놓여 있다. 쌓는 곳에 무늬마다 A부터 K까지 올리면 이긴다.</li>
-  <li>여덟 줄에는 색을 번갈아 하나씩 작은 수를 붙인다. 빈 줄에는 무엇이든 놓는다.</li>
-  <li>왼쪽 위의 빈칸 넷에는 카드를 한 장씩 잠시 두어 둘 수 있다.</li>
-  <li>이어진 카드는 빈칸과 빈 줄이 있는 만큼 한꺼번에 옮길 수 있다.</li>
-  <li>끌어서 옮기거나, 누르면 갈 수 있는 곳으로 간다. 같은 번호의 판은 언제나 같다.</li>
+  <li>카드 52장이 모두 앞면으로 배열된다. 무늬가 표시된 칸에 무늬별로 A부터 K까지 쌓으면 승리한다.</li>
+  <li>여덟 줄에서는 색이 다르고 숫자가 하나 작은 카드를 이어 붙인다. 빈 줄에는 어떤 카드든 놓을 수 있다.</li>
+  <li>왼쪽 위의 빈칸 넷에는 카드를 한 장씩 임시로 보관할 수 있다.</li>
+  <li>연속된 카드는 빈칸과 빈 줄의 수에 따라 한 번에 이동할 수 있다.</li>
+  <li>카드를 끌어서 이동하거나, 누르면 가능한 위치로 자동으로 이동한다. 번호가 같은 판은 배열이 항상 동일하다.</li>
 </ul>`, `<ul>
   <li>52枚がすべて表向きに並んでいる。組札にマークごとにAからKまで積めば勝ち。</li>
   <li>八つの列には、色を交互にして一つずつ小さい数を重ねる。空いた列には何でも置ける。</li>
@@ -22,7 +22,7 @@ rules(L(`<ul>
 </ul>`));
 
 const G = { st: null, hist: [], tip: null, busy: false };
-const S = solo({ id: 'freecell', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { r: L('아무 판', 'おまかせ'), d: L('오늘의 판', '今日の盤面') } });
+const S = solo({ id: 'freecell', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { r: L('무작위', 'おまかせ'), d: L('오늘의 판', '今日の盤面') } });
 /** 날마다 하나. 풀리지 않는 11982 번은 건너뛴다 */
 const today = () => { const d = new Date(), n = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 7919 % 32000 + 1; return n === 11982 ? 1 : n; };
 const any = () => { let n; do n = 1 + ((Math.random() * 32000) | 0); while (n === 11982); return n; };
@@ -44,13 +44,13 @@ function render() {
   $('#count').textContent = L(`${st.moves}수`, `${st.moves}手`);
   buttons($('#bar'), [
     [L('무르기', '戻す'), undo, { off: !G.hist.length || G.busy }],
-    [L('도움', 'ヒント'), () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: L('옮길 만한 카드 하나를 짚어 준다', '動かせそうなカードを一つ示す') }],
-    E.open(st) ? [L('모두 쌓기', 'すべて積む'), finish, { off: G.busy }] : [L('처음부터', '最初から'), () => { G.hist = []; G.st = E.deal(st.no); S.keep(G.st); render(); }, { off: !st.moves || G.busy, tip: L('같은 판을 처음부터', '同じ盤面を最初から') }],
+    [L('힌트', 'ヒント'), () => { G.tip = E.hint(st); if (G.tip) render(); }, { off: G.busy || E.won(st), tip: L('이동할 만한 카드 하나를 표시한다', '動かせそうなカードを一つ示す') }],
+    E.open(st) ? [L('자동 완성', 'すべて積む'), finish, { off: G.busy }] : [L('재시작', '最初から'), () => { G.hist = []; G.st = E.deal(st.no); S.keep(G.st); render(); }, { off: !st.moves || G.busy, tip: L('같은 판을 다시 시작한다', '同じ盤面を最初から') }],
     [L('새 판', '新しく'), S.menu],
   ]);
 }
 
-function end() { G.hist = []; S.done(true, { title: L('다 쌓았다', 'すべて積んだ'), sub: L(`${G.st.no}번 판, ${G.st.moves}수`, `${G.st.no}番、${G.st.moves}手`) }); render(); }
+function end() { G.hist = []; S.done(true, { title: L('완성', 'すべて積んだ'), sub: L(`${G.st.no}번 판, ${G.st.moves}수`, `${G.st.no}番、${G.st.moves}手`) }); render(); }
 function act(fn) {
   if (G.busy) return false;
   const was = E.clone(G.st);

@@ -93,7 +93,7 @@ export function duel(def) {
   }
   function message() {
     const st = G.st;
-    if (st.result) return st.result.winner ? L(`${name(st.result.winner)} 승리`, `${name(st.result.winner)}の勝ち`) + ` — ${st.result.how}` : `${L('비김', '引き分け')} — ${st.result.how}`;
+    if (st.result) return st.result.winner ? L(`${name(st.result.winner)} 승리`, `${name(st.result.winner)}の勝ち`) + ` — ${st.result.how}` : `${L('무승부', '引き分け')} — ${st.result.how}`;
     if (G.busy) return L(`${josa(name(st.turn), '이가')} 생각하는 중…`, `${name(st.turn)}が考え中…`);
     return (def.msg && def.msg(st, G.sel, G)) || (twice && G.sel != null ? L('한 번 더 누르면 놓는다', 'もう一度押すと打つ') : L(`${name(st.turn)}의 차례`, `${name(st.turn)}の番`));
   }
@@ -109,7 +109,7 @@ export function duel(def) {
     buttons($('#acts'), st.result ? [[L('한 판 더', 'もう一局'), () => begin(G.mode), { cls: 'primary' }], [L('처음으로', '最初に戻る'), menu]]
       : canAct() ? [twice && G.sel != null && [L('놓기', '打つ'), () => tap(G.sel), { cls: 'primary' }], ...(def.acts ? def.acts(st, G, move) : [])] : [], 'tb');
     buttons($('#bar'), [
-      !def.luck && [L('무르기', '待った'), undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? L('한 수 무른다', '一手戻す') : L('내가 둔 수와 CPU 의 수를 무른다', '自分の手とCPUの手を戻す') }],
+      !def.luck && [L('무르기', '待った'), undo, { off: !G.hist.length || G.busy, tip: G.mode === '2' ? L('한 수 무른다', '一手戻す') : L('자신의 수와 CPU의 수를 무른다', '自分の手とCPUの手を戻す') }],
       ...(def.bar ? def.bar(st, G, render) : []),
       [L('기록', '棋譜'), () => { G.logOpen = !G.logOpen; render(); }, { on: G.logOpen }],
       [L('새 판', '新規対局'), menu],
@@ -172,7 +172,7 @@ export function duel(def) {
     const me = G.mode !== '2' && r.winner ? ` · ${human(r.winner) ? L('나', 'あなた') : 'CPU'}` : '';
     setTimeout(() => {
       if (G.st !== st) return;
-      modal(`<h2>${r.winner ? L(`${name(r.winner)} 승리`, `${name(r.winner)}の勝ち`) : L('비겼다', '引き分け')}</h2><p class="sub">${o.sub || r.how}${me}</p>${o.body || ''}
+      modal(`<h2>${r.winner ? L(`${name(r.winner)} 승리`, `${name(r.winner)}の勝ち`) : L('무승부', '引き分け')}</h2><p class="sub">${o.sub || r.how}${me}</p>${o.body || ''}
         <div class="row"><button type="button" class="tb primary" data-again>${L('한 판 더', 'もう一局')}</button><button type="button" class="tb" data-x>${L('판 보기', '盤を見る')}</button><button type="button" class="tb" data-menu>${L('처음으로', '最初に戻る')}</button></div>`,
       (el) => { $('[data-again]', el).onclick = () => begin(G.mode); $('[data-menu]', el).onclick = menu; }, { lock: true });
     }, FAST ? 0 : 750);

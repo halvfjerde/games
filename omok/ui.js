@@ -9,9 +9,9 @@ const STARS = [3, 7, 11].flatMap((y) => [3, 7, 11].map((x) => y * E.N + x)).filt
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>가로, 세로, 대각선으로 꼭 다섯을 먼저 이으면 이긴다. 여섯 이상은 치지 않는다.</li>
-  <li>열린 셋을 한꺼번에 둘 만드는 자리(쌍삼)에는 흑도 백도 놓지 못한다. 그 수로 다섯이 되면 놓을 수 있다.</li>
-  <li>열린 셋이란 한 점을 더하면 양쪽이 뚫린 넷이 되는 셋이다.</li>
+  <li>가로, 세로, 대각선으로 정확히 다섯을 먼저 연결하면 승리한다. 여섯 이상은 인정하지 않는다.</li>
+  <li>열린 셋을 동시에 둘 만드는 자리(쌍삼)는 흑과 백 모두 금지된다. 그 수로 다섯이 완성되면 허용된다.</li>
+  <li>열린 셋이란 한 점을 추가하면 양쪽이 열린 넷이 되는 셋이다.</li>
 </ul>`, `<ul>
   <li>縦・横・斜めのどれかに、ちょうど五つを先に並べれば勝ち。六つ以上は数えない。</li>
   <li>開いた三を同時に二つ作る所（三三）には、黒も白も打てない。その手で五つになるなら打てる。</li>
@@ -41,7 +41,7 @@ window.omok = duel({
     this.warn = '';
     window.omok.no = null;
     if (st.b[i]) return {};
-    if (E.forbidden(st.b, i, st.turn)) { this.warn = L('쌍삼이라 놓지 못한다', '三三なので打てない'); window.omok.no = i; return {}; }
+    if (E.forbidden(st.b, i, st.turn)) { this.warn = L('쌍삼이므로 놓을 수 없다', '三三なので打てない'); window.omok.no = i; return {}; }
     return { move: i };
   },
   msg() { return this.warn && `<span class="warn">${this.warn}</span>`; },

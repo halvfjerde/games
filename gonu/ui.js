@@ -10,11 +10,11 @@ const xy = (i) => [MID + DX[i & 7] * S[i >> 3], MID + DY[i & 7] * S[i >> 3]];
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>놓기: 말 열둘씩을 번갈아 교차점에 하나씩 놓는다.</li>
-  <li>선 위에 내 말 셋이 나란하면 「꼰」이다. 상대의 말 하나를 골라 떼어 낸다.</li>
-  <li>놓는 동안 떼어 낸 자리에는 표를 해 두고, 아무도 놓지 못한다.</li>
-  <li>옮기기: 다 놓았으면 표를 치우고, 선을 따라 한 칸씩 옮긴다. 꼰이 될 때마다 떼어 낸다.</li>
-  <li>상대의 말이 둘만 남거나 옮길 말이 없으면 이긴다. ${E.QUIET}수 동안 떼지 못하면 비긴다.</li>
+  <li>배치: 말을 12개씩, 번갈아 교차점에 하나씩 놓는다.</li>
+  <li>선 위에 자신의 말 셋이 나란하면 「꼰」이다. 상대의 말 하나를 선택해 제거한다.</li>
+  <li>배치하는 동안 말이 제거된 자리는 표시해 두고, 아무도 놓을 수 없다.</li>
+  <li>이동: 배치가 끝나면 표시를 지우고, 선을 따라 한 칸씩 이동한다. 꼰이 될 때마다 상대의 말을 제거한다.</li>
+  <li>상대의 말이 둘만 남거나 이동할 말이 없으면 승리한다. ${E.QUIET}수 동안 제거한 말이 없으면 무승부이다.</li>
 </ul>`, `<ul>
   <li>置く：12個ずつの駒を、交互に交点へ一つずつ置く。</li>
   <li>線の上に自分の駒が三つ並べば「コン」。相手の駒を一つ選んで取る。</li>
@@ -56,7 +56,7 @@ window.gonu = duel({
     return st.b[i] === st.turn && !(sel && sel.from === i) ? { sel: { from: i } } : {};
   },
   who: (st, s) => (st.putting ? `<span class="hand ${s > 0 ? 'b' : 'w'}" aria-hidden="true">${'<i></i>'.repeat(st.hand[s > 0 ? 0 : 1])}</span>` : '') + `<span class="pt">${E.pieces(st.b, s)}<small>${L('판 위', '盤上')}</small></span>`,
-  msg: (st, sel) => (sel && sel.to != null ? L('꼰이다. 떼어 낼 말을 고른다', 'コン。取る駒を選ぶ') : st.putting ? '' : sel ? L('선을 따라 한 칸', '線に沿って1マス') : ''),
+  msg: (st, sel) => (sel && sel.to != null ? L('꼰이다. 제거할 말을 선택한다', 'コン。取る駒を選ぶ') : st.putting ? '' : sel ? L('선을 따라 한 칸', '線に沿って1マス') : ''),
   log: (r) => `${r.from < 24 ? `${E.coord(r.from)}–` : ''}${E.coord(r.to)}${r.cap < 24 ? ` ×${E.coord(r.cap)}` : ''}`,
 });
 function cells(ok) { const out = []; for (let i = 0; i < 24; i++) if (ok(i)) out.push(i); return out; }

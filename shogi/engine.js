@@ -140,7 +140,7 @@ export function play(st, m) {
   else if (at.length >= 4) {
     // 되풀이하는 동안 한쪽이 줄곧 장군을 불렀으면 그쪽이 진다
     const span = st.log.slice(at[0], st.ply), all = (x) => { const mine = span.filter((r) => r.s === x); return mine.length && mine.every((r) => r.check); };
-    st.result = all(s) ? { winner: -s, how: L('줄곧 장군을 불러 되풀이했다', '連続王手の千日手') } : all(-s) ? { winner: s, how: L('줄곧 장군을 불러 되풀이했다', '連続王手の千日手') } : { winner: 0, how: L('같은 모양이 네 번 나왔다', '千日手') };
+    st.result = all(s) ? { winner: -s, how: L('연속 장군으로 인한 반복', '連続王手の千日手') } : all(-s) ? { winner: s, how: L('연속 장군으로 인한 반복', '連続王手の千日手') } : { winner: 0, how: L('동일 국면 4회 반복', '千日手') };
   } else if (st.ply >= LONG) st.result = { winner: 0, how: L(`${LONG}수가 넘었다`, `${LONG}手を超えた`) };
   return st;
 }

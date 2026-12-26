@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>遊戲</title>
 <script src="lang.js?v=1"></script>
-<script src="games.js?v=3"></script>
-<script src="shell.js?v=6"></script>
+<script src="games.js?v=4"></script>
+<script src="shell.js?v=7"></script>
 <style>
 /* 目錄: 갈래마다 한 절. 넓은 화면은 세 칸에 표지 아래 글, 좁은 화면은 표지 옆에 글 */
 body { max-width: 46rem; }
@@ -44,7 +44,7 @@ body { max-width: 46rem; }
 <script>Shell.mast(); Shell.list(); Shell.end('將棋五目數獨楚漢');</script>
 <script type="module">
 // 표지는 놀이마다 plate.js 가 그린다. 화면 폭에 따라 칸의 모양이 바뀌면 다시
-const draw = () => { for (const el of document.querySelectorAll('[data-plate]')) import(`./${el.dataset.plate}/plate.js?v=3`).then((m) => m.drawPlate(el, el.clientWidth > 3 * el.clientHeight)); };
+const draw = () => { for (const el of document.querySelectorAll('[data-plate]')) import(`./${el.dataset.plate}/plate.js?v=4`).then((m) => m.drawPlate(el, el.clientWidth > 3 * el.clientHeight)); };
 draw();
 matchMedia('(min-width: 561px)').addEventListener('change', draw);
 </script>

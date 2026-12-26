@@ -126,7 +126,7 @@ function renderRing() {
   const heaped = h && h.phase === 'bet' ? total - h.bet.reduce((a, b) => a + b, 0) : total;
   const forced = [t.bb && `${L('블라인드', 'ブラインド')} ${fmt(t.sb)} / ${fmt(t.bb)}`, t.ante && `${L('앤티', 'アンティ')} ${fmt(t.ante)}`].filter(Boolean).join(' · ');
   const lbl = t.kind === 'pay' ? (t.hands ? L(`${t.hands}판`, `${t.hands}回`) : GAME[t.game]) : !h ? (t.every ? GAME[t.game] : forced || GAME[t.game])
-    : h.phase === 'over' ? (t.carry ? L('넘어온 팟', '持ち越しのポット') : L(`${t.hands}번째 판 끝`, `${t.hands}回目が終了`)) : h.phase === 'show' ? L('승부', '勝負') : `${h.again ? L('재경기 · ', '再戦 · ') : ''}${streetName(h.street)}`;
+    : h.phase === 'over' ? (t.carry ? L('이월된 팟', '持ち越しのポット') : L(`${t.hands}번째 판 종료`, `${t.hands}回目が終了`)) : h.phase === 'show' ? L('승부', '勝負') : `${h.again ? L('재경기 · ', '再戦 · ') : ''}${streetName(h.street)}`;
   const shown = h && (h.phase !== 'over' || t.carry);
   s += `<div class="pot">${shown && heaped ? piles(heaped, ds) : ''}<span class="lbl">${lbl}</span>${shown ? `<b>${fmt(total)}</b>` : ''}${t.every ? '<span class="clock" id="clock"></span>' : ''}</div>`;
   $('#ring').innerHTML = s;
@@ -171,17 +171,17 @@ function renderBet() {
   const callTxt = o.call ? `<span>${o.callAllIn ? L('올인 콜', 'オールインコール') : ACT.call}</span><small>${fmt(o.call)}</small>` : `<span>${ACT.check}</span>`;
   const to = h.bet[o.i] + o.call + by;
   const up = o.bet ? ACT.raise : ACT.bet, from = (n) => L(`${fmt(n)}부터`, `${fmt(n)}から`);
-  let raiseTxt = `<span>${up}</span><small>${r ? from(r.min) : L('할 수 없음', 'できない')}</small>`;
+  let raiseTxt = `<span>${up}</span><small>${r ? from(r.min) : L('불가', 'できない')}</small>`;
   if (by) raiseTxt = by < r.min ? `<span>${up}</span><small>+${fmt(by)} · ${from(r.min)}</small>`
-    : `<span>${all ? L('올인', 'オールイン') : up}</span><small>${o.bet ? `+${fmt(by)} · ${L('모두', '計')} ${fmt(to)}` : fmt(by)}</small>`;
+    : `<span>${all ? L('올인', 'オールイン') : up}</span><small>${o.bet ? `+${fmt(by)} · ${L('합계', '計')} ${fmt(to)}` : fmt(by)}</small>`;
   const can = r && by >= r.min;
   const leadable = t.game !== 'sutda' && t.players.some((_, i) => P.canLead(t, i));
   $('#panel').innerHTML = who(o.i, by ? L(`${fmt(p.stack - o.call - by)} 남음`, `残り ${fmt(p.stack - o.call - by)}`) : fmt(p.stack))
-    + `<div class="tray">${ds.map((d, k) => `<button type="button" data-chip="${d}" aria-label="${L(`${fmt(d)} 얹기`, `${fmt(d)}を足す`)}"${r && by < r.max && d <= r.max ? '' : ' disabled'}>${chipTop(k, d)}</button>`).join('')}</div>`
+    + `<div class="tray">${ds.map((d, k) => `<button type="button" data-chip="${d}" aria-label="${L(`${fmt(d)} 추가`, `${fmt(d)}を足す`)}"${r && by < r.max && d <= r.max ? '' : ' disabled'}>${chipTop(k, d)}</button>`).join('')}</div>`
     + `<div class="quick">${r ? quicks(o).map(([k, label]) => `<button type="button" class="tb" data-by="${k}"${k === 'clear' && !by ? ' disabled' : ''}>${label}</button>`).join('') : ''}</div>`
     + `<div class="do"><button type="button" data-act="fold">${W().fold}</button><button type="button" data-act="${o.call ? 'call' : 'check'}"${can ? '' : ' class="set"'}>${callTxt}</button>`
     + `<button type="button" data-act="raise"${can ? ' class="set"' : ' disabled'}>${raiseTxt}</button></div>`
-    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p>${L('죽은 사람도 자기 자리를 눌러 다시 낄 수 있다.', '降りた人も、自分の席を押せばまた入れる。')}</p>` : leadable ? `<p>${L('먼저 할 사람이 따로 있으면 그 자리를 누른다.', '先に賭ける人が別にいれば、その席を押す。')}</p>` : '');
+    + (t.players.some((_, i) => P.canRejoin(t, i)) ? `<p>${L('포기한 사람도 자신의 자리를 눌러 다시 참가할 수 있다.', '降りた人も、自分の席を押せばまた入れる。')}</p>` : leadable ? `<p>${L('먼저 할 사람이 따로 있으면 그 자리를 누른다.', '先に賭ける人が別にいれば、その席を押す。')}</p>` : '');
 }
 
 /** 승부: 팟마다 이긴 사람을 고른다. 앞의 팟에서 고른 사람은 다음 팟에도 미리 골라 둔다 */
@@ -190,11 +190,11 @@ function renderShow() {
   if (!G.win) G.win = ps.map((p) => ({ set: p.who.length === 1 ? p.who.slice() : [], own: false }));
   const ok = G.win.every((w) => w.set.length);
   const runout = t.streets && h.street < t.streets.length - 1;
-  $('#panel').innerHTML = `<h2>${L('누가 이겼나', '勝ったのは誰')}</h2><p>${runout ? L('더 걸 칩이 없다. 남은 공유 카드를 모두 펼친 뒤 고른다. ', 'もう賭けるチップがない。残りの共通カードをすべて開いてから選ぶ。') : ''}${L('비겼으면 여럿을 고른다.', '引き分けなら何人か選ぶ。')}</p>`
+  $('#panel').innerHTML = `<h2>${L('승자 선택', '勝ったのは誰')}</h2><p>${runout ? L('더 베팅할 칩이 없다. 남은 공유 카드를 모두 공개한 뒤 선택한다. ', 'もう賭けるチップがない。残りの共通カードをすべて開いてから選ぶ。') : ''}${L('무승부이면 여러 명을 선택한다.', '引き分けなら何人か選ぶ。')}</p>`
     + ps.map((p, k) => `<div class="potpick"><div class="who"><span class="nm">${ps.length === 1 ? L('팟', 'ポット') : k ? `${L('사이드 팟', 'サイドポット')}${ps.length > 2 ? ` ${k}` : ''}` : L('메인 팟', 'メインポット')}</span><span class="lead-dots"></span><span class="pt">${fmt(p.amount)}</span></div>`
       + `<div class="winners">${p.who.map((i) => `<button type="button" data-pot="${k}" data-win="${i}" aria-pressed="${G.win[k].set.includes(i)}"${p.who.length === 1 ? ' disabled' : ''}>${nm(i)}</button>`).join('')}</div></div>`).join('')
     + `<button type="button" class="go stay" data-do="settle"${ok ? '' : ' disabled'}>${L('팟 가져가기', 'ポットを渡す')}</button>`
-    + (t.game === 'holdem' ? '' : `<div class="quick"><button type="button" class="tb" data-do="replay">${L('남은 사람끼리 다시', '残った人でやり直す')}</button><button type="button" class="tb" data-do="carry">${L('팟 넘기고 모두 다시', '持ち越して全員で')}</button></div>`);
+    + (t.game === 'holdem' ? '' : `<div class="quick"><button type="button" class="tb" data-do="replay">${L('남은 사람끼리 재경기', '残った人でやり直す')}</button><button type="button" class="tb" data-do="carry">${L('팟 이월, 전원 재경기', '持ち越して全員で')}</button></div>`);
 }
 
 function pickWinner(k, i) {
@@ -214,11 +214,11 @@ function renderIdle() {
   const won = h ? h.winners : [];
   const broke = t.players.map((_, i) => i).filter((i) => !t.players[i].stack && !t.players[i].away);
   $('#panel').innerHTML = `<h2>${!h ? L('첫 판', '最初の回') : h.drawn ? L('무승부', '引き分け') : L(`${won.map(nm).join(', ')} 승리`, `${won.map(nm).join('、')}の勝ち`)}</h2>`
-    + (!h ? `<p>${L(`자리를 누르면 이름과 칩, ${W().obj} 바꿀 수 있다.`, `席を押すと、名前とチップと${W().obj}変えられる。`)}</p>` : h.drawn ? `<p>${L(`팟 ${fmt(t.carry)}은 다음 판으로 넘어간다.`, `ポット ${fmt(t.carry)}は次の回に持ち越す。`)}</p>` : '')
+    + (!h ? `<p>${L(`자리를 누르면 이름과 칩, ${W().obj} 변경할 수 있다.`, `席を押すと、名前とチップと${W().obj}変えられる。`)}</p>` : h.drawn ? `<p>${L(`팟 ${fmt(t.carry)}은 다음 판으로 이월된다.`, `ポット ${fmt(t.carry)}は次の回に持ち越す。`)}</p>` : '')
     + `<ul class="toc">${won.map((i) => `<li><span>${nm(i)}</span><i></i><span class="plus">+${fmt(h.won[i])}</span></li>`).join('')}`
-    + `${broke.map((i) => `<li><span>${nm(i)} <small>${L('칩 없음', 'チップなし')}</small></span><i></i><button type="button" class="tb" data-rebuy="${i}">${L(`${fmt(t.start)} 더하기`, `${fmt(t.start)}を足す`)}</button></li>`).join('')}</ul>`
-    + `<button type="button" class="go stay" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? L('다음 판', '次の回') : L('시작', '開始')} · ${W().lead} ${nm(d)}` : L('칩이 있는 사람이 둘은 있어야 한다', 'チップのある人が二人は必要')}</button>`
-    + `<div class="quick">${h ? `<button type="button" class="tb" data-do="side">${L('따로 주고받기', '別にやり取りする')}</button>` : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">${L('차례인 사람 쪽으로 화면 돌리기', '番の人へ画面を向ける')}: ${G.face ? L('켬', 'オン') : L('끔', 'オフ')}</button>`}</div>`;
+    + `${broke.map((i) => `<li><span>${nm(i)} <small>${L('칩 없음', 'チップなし')}</small></span><i></i><button type="button" class="tb" data-rebuy="${i}">${L(`${fmt(t.start)} 추가`, `${fmt(t.start)}を足す`)}</button></li>`).join('')}</ul>`
+    + `<button type="button" class="go stay" data-do="start"${ok ? '' : ' disabled'}>${ok ? `${h ? L('다음 판', '次の回') : L('시작', '開始')} · ${W().lead} ${nm(d)}` : L('칩이 있는 사람이 2명 이상 필요하다', 'チップのある人が二人は必要')}</button>`
+    + `<div class="quick">${h ? `<button type="button" class="tb" data-do="side">${L('별도 정산', '別にやり取りする')}</button>` : `<button type="button" class="tb" data-do="face" aria-pressed="${G.face}">${L('차례인 사람 쪽으로 화면 회전', '番の人へ画面を向ける')}: ${G.face ? L('켬', 'オン') : L('끔', 'オフ')}</button>`}</div>`;
 }
 
 /**
@@ -237,14 +237,14 @@ function renderPay(el, done) {
   let purse = s.who == null ? 0 : t.players[s.who].stack;
   const real = Object.fromEntries(rest.map((i) => { const x = Math.min(want(i), s.dir > 0 ? t.players[i].stack : purse); if (s.dir < 0) purse -= x; return [i, x]; }));
   const sum = rest.reduce((a, i) => a + real[i], 0);
-  el.innerHTML = `${done ? `<h2>${L('따로 주고받기', '別のやり取り')}</h2>` : s.who == null ? `<h2>${L('주고받기', 'やり取り')}</h2>` : ''}
+  el.innerHTML = `${done ? `<h2>${L('별도 정산', '別のやり取り')}</h2>` : s.who == null ? `<h2>${L('칩 이동', 'やり取り')}</h2>` : ''}
     <div class="winners">${here.map((i) => `<button type="button" data-p="who" data-i="${i}" aria-pressed="${s.who === i}">${nm(i)}</button>`).join('')}</div>
-    ${s.who == null ? `<p>${L('받거나 낼 한 사람을 고른다.', '受け取る、または払う人を一人選ぶ。')}</p>` : `
+    ${s.who == null ? `<p>${L('받거나 낼 사람 한 명을 선택한다.', '受け取る、または払う人を一人選ぶ。')}</p>` : `
     <div class="do two dir"><button type="button" data-p="dir" data-i="1"${s.dir > 0 ? ' class="set"' : ''}>${L('받는다', '受け取る')}</button><button type="button" data-p="dir" data-i="-1"${s.dir < 0 ? ' class="set"' : ''}>${L('낸다', '払う')}</button></div>
-    <div class="who each"><span class="nm">${L('한 사람당', '一人あたり')}</span><span class="lead-dots"></span><span class="pt">${fmt(s.each)}</span><button type="button" class="tb" data-p="clear"${s.each ? '' : ' disabled'}>${L('지우기', '消す')}</button></div>
-    <div class="tray">${ds.map((d, k) => `<button type="button" data-p="chip" data-i="${d}" aria-label="${L(`${fmt(d)} 얹기`, `${fmt(d)}を足す`)}">${chipTop(k, d)}</button>`).join('')}</div>
-    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} <b>${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : L('뺌', '除く')}</b></button>${real[i] < want(i) ? `<small>${L('있는 만큼', 'ある分だけ')}</small>` : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
-    <button type="button" class="go stay" data-p="ok"${sum ? '' : ' disabled'}>${sum ? `${nm(s.who)} ${s.dir > 0 ? '+' : '−'}${fmt(sum)}` : L('칩을 얹는다', 'チップを足す')}</button>`}
+    <div class="who each"><span class="nm">${L('1인당', '一人あたり')}</span><span class="lead-dots"></span><span class="pt">${fmt(s.each)}</span><button type="button" class="tb" data-p="clear"${s.each ? '' : ' disabled'}>${L('지우기', '消す')}</button></div>
+    <div class="tray">${ds.map((d, k) => `<button type="button" data-p="chip" data-i="${d}" aria-label="${L(`${fmt(d)} 추가`, `${fmt(d)}を足す`)}">${chipTop(k, d)}</button>`).join('')}</div>
+    <ul class="toc">${rest.map((i) => `<li><button type="button" class="tb" data-p="mul" data-i="${i}">${nm(i)} <b>${TIMES[s.mul[i] || 0] ? `×${TIMES[s.mul[i] || 0]}` : L('제외', '除く')}</b></button>${real[i] < want(i) ? `<small>${L('보유 전액', 'ある分だけ')}</small>` : ''}<i></i>${deltaHTML(-s.dir * real[i]) || '<span>0</span>'}</li>`).join('')}</ul>
+    <button type="button" class="go stay" data-p="ok"${sum ? '' : ' disabled'}>${sum ? `${nm(s.who)} ${s.dir > 0 ? '+' : '−'}${fmt(sum)}` : L('칩 추가', 'チップを足す')}</button>`}
     ${done ? `<div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button></div>` : ''}`;
   el.onclick = (e) => {
     const b = e.target.closest('[data-p]');
@@ -273,7 +273,7 @@ function renderPanel() {
   if (idle()) return renderIdle();
   if (h.phase === 'show') return renderShow();
   if (h.phase === 'between') {
-    $('#panel').innerHTML = `<h2>${L(`${streetName(h.street)} 끝`, `${streetName(h.street)}が終了`)}</h2><p>${L('패를 돌렸으면 다음 베팅으로, 다 돌렸으면 승부로.', '札を配ったら次のベットへ、配り終えたら勝負へ。')}</p>`
+    $('#panel').innerHTML = `<h2>${L(`${streetName(h.street)} 종료`, `${streetName(h.street)}が終了`)}</h2><p>${L('패를 돌렸으면 다음 베팅으로, 다 돌렸으면 승부로.', '札を配ったら次のベットへ、配り終えたら勝負へ。')}</p>`
       + `<div class="do two"><button type="button" data-do="next">${L('다음 베팅', '次のベット')}</button><button type="button" data-do="show">${L('승부', '勝負')}</button></div>`;
     return;
   }
@@ -290,14 +290,14 @@ function logModal() {
   const now = h && t.kind === 'pot' ? h.log.map((r) => {
     const head = r.street !== st ? `<li class="st">${streetName(r.street)}</li>` : '';
     st = r.street;
-    const amt = r.t === 'raise' ? ` +${fmt(r.amount)} · ${L('모두', '計')} ${fmt(r.to)}` : r.amount ? ` ${fmt(r.amount)}` : '';
+    const amt = r.t === 'raise' ? ` +${fmt(r.amount)} · ${L('합계', '計')} ${fmt(r.to)}` : r.amount ? ` ${fmt(r.amount)}` : '';
     return `${head}<li><b>${nm(r.i)}</b> ${actName(r.t)}${amt}${r.allin ? ` · ${L('올인', 'オールイン')}` : ''}</li>`;
   }).join('') : '';
-  const past = t.past.slice().reverse().map((x) => `<li><span class="at">${x.side ? L('따로', '別') : x.at}</span><span>${x.delta.map((d, i) => (d ? `<b>${nm(i)}</b>&nbsp;${deltaHTML(d)}` : '')).filter(Boolean).join(' ') || '±0'}</span></li>`).join('');
+  const past = t.past.slice().reverse().map((x) => `<li><span class="at">${x.side ? L('별도', '別') : x.at}</span><span>${x.delta.map((d, i) => (d ? `<b>${nm(i)}</b>&nbsp;${deltaHTML(d)}` : '')).filter(Boolean).join(' ') || '±0'}</span></li>`).join('');
   modal(`<h2>${L('기록', '記録')}</h2>
     ${now ? `<h3>${idle() ? L('마지막 판', '最後の回') : L('이번 판', 'この回')}</h3><ul class="hist">${now}</ul>` : ''}
     ${past ? `<h3>${L('지난 판', '前の回')}</h3><ul class="hist past">${past}</ul>` : ''}
-    ${now || past ? '' : `<p>${L('아직 아무것도 없다.', 'まだ何もない。')}</p>`}
+    ${now || past ? '' : `<p>${L('아직 기록이 없다.', 'まだ何もない。')}</p>`}
     <div class="row"><button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button></div>`);
 }
 
@@ -364,11 +364,11 @@ function seatModal(i) {
   const more = P.canRebuy(t, i) ? [t.start / 2, t.start, t.start * 2].map((x) => Math.round(x)) : [];
   modal(`<h2>${esc(p.name)}</h2><p class="sub">${L('칩', 'チップ')} ${fmt(p.stack)}</p>
     ${field(L('이름', '名前'), 'name', p.name, false)}
-    ${more.length ? `<h3>${L('칩 더하기', 'チップを足す')}</h3><div class="quick">${more.map((x) => `<button type="button" class="tb" data-add="${x}">+${fmt(x)}</button>`).join('')}</div>` : ''}
-    <div class="acts">${P.canLead(t, i) ? act('lead', L('이 사람부터 베팅', 'この人から賭ける')) : ''}${P.canRejoin(t, i) ? act('rejoin', L(`${fmt(P.rejoinCost(t))} 내고 다시 낀다`, `${fmt(P.rejoinCost(t))}を払ってまた入る`)) : ''}
+    ${more.length ? `<h3>${L('칩 추가', 'チップを足す')}</h3><div class="quick">${more.map((x) => `<button type="button" class="tb" data-add="${x}">+${fmt(x)}</button>`).join('')}</div>` : ''}
+    <div class="acts">${P.canLead(t, i) ? act('lead', L('이 사람부터 베팅', 'この人から賭ける')) : ''}${P.canRejoin(t, i) ? act('rejoin', L(`${fmt(P.rejoinCost(t))} 내고 다시 참가`, `${fmt(P.rejoinCost(t))}を払ってまた入る`)) : ''}
       ${t.kind === 'pot' && idle() && !p.away && p.stack && P.dealerNext(t) !== i ? act('dealer', L(`다음 판의 ${W().to}`, `次の回の${W().to}`)) : ''}
-      ${playing ? '' : act('away', p.away ? L('돌아왔다', '戻ってきた') : L('자리를 비운다', '席を外す'))}</div>
-    ${playing ? `<p>${L('판이 도는 동안에는 칩을 더하거나 자리를 비울 수 없다.', '回の途中では、チップを足したり席を外したりできない。')}</p>` : ''}
+      ${playing ? '' : act('away', p.away ? L('복귀', '戻ってきた') : L('자리를 비운다', '席を外す'))}</div>
+    ${playing ? `<p>${L('판이 진행되는 동안에는 칩을 추가하거나 자리를 비울 수 없다.', '回の途中では、チップを足したり席を外したりできない。')}</p>` : ''}
     <div class="row"><button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button></div>`, (el) => {
     // 이름은 칸을 벗어나면 바로 바뀐다 (무르기에는 들지 않는다)
     el.querySelector('[name=name]').onchange = (e) => { p.name = e.target.value.trim() || p.name; save(); render(); };
@@ -387,13 +387,13 @@ function seatModal(i) {
 
 const pick = (label, name, value, opts) => `<label class="field"><span>${label}</span><i></i><select name="${name}">${opts.map(([v, x]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
 function rulesHTML(game, r) {
-  if (r.kind === 'pay') return field(L('가장 작은 칩', '最小のチップ'), 'min', r.min);
+  if (r.kind === 'pay') return field(L('최소 칩', '最小のチップ'), 'min', r.min);
   const free = game === 'free', blind = free || game === 'holdem';
   return (blind ? field(L('스몰 블라인드', 'スモールブラインド'), 'sb', r.sb) + field(L('빅 블라인드', 'ビッグブラインド'), 'bb', r.bb) : '') + field(L('앤티', 'アンティ'), 'ante', r.ante)
-    + (free ? field(L('가장 작은 베팅', '最小のベット'), 'min', r.min) : '')
-    + pick(L('한 번에 거는 한도', '一度に賭ける上限'), 'limit', r.limit, [[0, L('없음', 'なし')], [0.5, L('하프', 'ハーフ')], [1, L('팟', 'ポット')]])
+    + (free ? field(L('최소 베팅', '最小のベット'), 'min', r.min) : '')
+    + pick(L('1회 베팅 한도', '一度に賭ける上限'), 'limit', r.limit, [[0, L('없음', 'なし')], [0.5, L('하프', 'ハーフ')], [1, L('팟', 'ポット')]])
     + (free ? pick(L('첫 베팅', '最初のベット'), 'first', r.first, [['self', L('선부터', '親から')], ['next', L('선 다음 사람부터', '親の次の人から')]]) : '')
-    + (game === 'holdem' ? '' : pick(L('다음 판의 선', '次の回の親'), 'next', r.next, [['winner', L('이긴 사람', '勝った人')], ['turn', L('시계 방향으로', '時計回りに')]]))
+    + (game === 'holdem' ? '' : pick(L('다음 판의 선', '次の回の親'), 'next', r.next, [['winner', L('승자', '勝った人')], ['turn', L('시계 방향으로', '時計回りに')]]))
     + pick(blind ? L('블라인드 올리기', 'ブラインドを上げる') : L('앤티 올리기', 'アンティを上げる'), 'every', r.every, [[0, L('없음', 'なし')], ...[10, 15, 20, 30].map((m) => [m, L(`${m}분마다`, `${m}分ごと`)])]);
 }
 /** 칸에서 규칙을 읽는다. 말이 안 되면 { bad: 까닭 } */
@@ -405,7 +405,7 @@ function readRules(el, base) {
   if (r.kind === 'pot' && !el.querySelector('[name=min]')) r.min = r.bb || r.ante;
   if (r.bb < r.sb) return { bad: L('빅 블라인드는 스몰 블라인드보다 작을 수 없다.', 'ビッグブラインドはスモールブラインドより小さくできない。') };
   if (r.bb && r.min < r.bb) r.min = r.bb;
-  if (!r.min) return { bad: r.bb === 0 && el.querySelector('[name=sb]') && !el.querySelector('[name=min]') ? L('블라인드를 적는다.', 'ブラインドを書く。') : el.querySelector('[name=min]') ? L('0보다 큰 수를 적는다.', '0より大きい数を書く。') : L('앤티를 적는다.', 'アンティを書く。') };
+  if (!r.min) return { bad: r.bb === 0 && el.querySelector('[name=sb]') && !el.querySelector('[name=min]') ? L('블라인드를 입력한다.', 'ブラインドを書く。') : el.querySelector('[name=min]') ? L('0보다 큰 수를 입력한다.', '0より大きい数を書く。') : L('앤티를 입력한다.', 'アンティを書く。') };
   return r;
 }
 const RULE_KEYS = ['sb', 'bb', 'ante', 'min', 'limit', 'first', 'next', 'every'];
@@ -415,11 +415,11 @@ function configModal() {
   const t = G.t, cur = { kind: t.kind, ...rulesOf(t), ...G.next };
   modal(`<h2>${L('설정', '設定')}</h2><p class="sub">${L('다음 판부터', '次の回から')}</p>
     ${rulesHTML(t.game, cur)}
-    ${t.players.length < 10 ? field(L('새로 앉는 사람', '新しく座る人'), 'join', '', false) : ''}
-    ${t.kind === 'pot' ? pick(L('차례인 사람 쪽으로 화면을', '番の人へ画面を'), 'face', G.face ? 1 : 0, [[0, L('그대로', 'そのまま')], [1, L('돌린다', '向ける')]]) : ''}
+    ${t.players.length < 10 ? field(L('새 참가자', '新しく座る人'), 'join', '', false) : ''}
+    ${t.kind === 'pot' ? pick(L('차례인 사람 쪽으로 화면을', '番の人へ画面を'), 'face', G.face ? 1 : 0, [[0, L('고정', 'そのまま')], [1, L('회전', '向ける')]]) : ''}
     <p class="err"></p>
-    <div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button><button type="button" class="tb primary" data-ok>${L('바꾸기', '変える')}</button></div>
-    <div class="acts"><button type="button" class="tb" data-end>${L('이 탁자를 끝낸다', 'この卓を終える')}</button></div>`, (el) => {
+    <div class="row"><button type="button" class="tb" data-x>${L('닫기', '閉じる')}</button><button type="button" class="tb primary" data-ok>${L('변경', '変える')}</button></div>
+    <div class="acts"><button type="button" class="tb" data-end>${L('게임 종료', 'この卓を終える')}</button></div>`, (el) => {
     el.querySelector('[data-ok]').onclick = () => {
       const nx = readRules(el, cur);
       if (nx.bad) { el.querySelector('.err').textContent = nx.bad; return; }
@@ -459,11 +459,11 @@ function settleModal(end = false) {
   const rows = t.players.map((p, i) => ({ name: esc(p.name), buyin: p.buyin, now: p.stack + (h && h.phase !== 'over' ? (h.put[i] || 0) + (h.sunk[i] || 0) : 0) }))
     .sort((a, b) => (b.now - b.buyin) - (a.now - a.buyin));
   const pays = settleUp(rows.map((r) => ({ name: r.name, d: r.now - r.buyin })));
-  modal(`<h2>${end ? L('탁자를 끝낸다', '卓を終える') : L('정산', '精算')}</h2><p class="sub">${t.hands}${L('판', '回')}${idle() ? '' : L(' · 도는 판에 낸 칩은 낸 사람의 것으로 셈', ' · 途中の回に出したチップは、出した人の分として数える')}${left ? L(` · 넘긴 팟 ${fmt(left)}은 따로`, ` · 持ち越しのポット ${fmt(left)}は別`) : ''}</p>
+  modal(`<h2>${end ? L('게임 종료', '卓を終える') : L('정산', '精算')}</h2><p class="sub">${t.hands}${L('판', '回')}${idle() ? '' : L(' · 진행 중인 판에 낸 칩은 낸 사람의 것으로 계산', ' · 途中の回に出したチップは、出した人の分として数える')}${left ? L(` · 이월된 팟 ${fmt(left)}은 별도`, ` · 持ち越しのポット ${fmt(left)}は別`) : ''}</p>
     <ul class="toc">${rows.map((r) => { const d = r.now - r.buyin; return `<li><span>${r.name} <small>${fmt(r.buyin)} → ${fmt(r.now)}</small></span><i></i><span class="${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}">${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}</span></li>`; }).join('')}</ul>
-    ${pays.length ? `<h3>${L('주고받을 것', 'やり取り')}</h3><ul class="toc">${pays.map((x) => `<li><span>${x.from} → ${x.to}</span><i></i><span>${fmt(x.amount)}</span></li>`).join('')}</ul>
+    ${pays.length ? `<h3>${L('정산 내역', 'やり取り')}</h3><ul class="toc">${pays.map((x) => `<li><span>${x.from} → ${x.to}</span><i></i><span>${fmt(x.amount)}</span></li>`).join('')}</ul>
     <div class="acts"><button type="button" class="tb" data-send>${L('정산 보내기', '精算を送る')}</button></div>` : ''}
-    <div class="row">${end ? `<button type="button" class="tb" data-x>${L('그만두기', 'やめる')}</button><button type="button" class="tb primary" data-end>${L('끝내기', '終える')}</button>` : `<button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button>`}</div>`, (el) => {
+    <div class="row">${end ? `<button type="button" class="tb" data-x>${L('취소', 'やめる')}</button><button type="button" class="tb primary" data-end>${L('종료', '終える')}</button>` : `<button type="button" class="tb primary" data-x>${L('닫기', '閉じる')}</button>`}</div>`, (el) => {
     const send = el.querySelector('[data-send]');
     if (send) send.onclick = async () => {
       const sign = (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}`;
@@ -471,8 +471,8 @@ function settleModal(end = false) {
       const text = plain([`${L('칩 정산', 'チップの精算')} · ${t.game === 'free' ? '' : `${GAME[t.game]} `}${t.hands}${L('판', '回')}`, ...rows.map((r) => `${r.name} ${sign(r.now - r.buyin)}`), '', ...pays.map((x) => `${x.from} → ${x.to} ${fmt(x.amount)}`)].join('\n'));
       try {
         if (navigator.share) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); send.textContent = L('복사했다', 'コピーした'); }
-      } catch (e) { if (e.name !== 'AbortError') send.textContent = L('보내지 못했다', '送れなかった'); }
+        else { await navigator.clipboard.writeText(text); send.textContent = L('복사 완료', 'コピーした'); }
+      } catch (e) { if (e.name !== 'AbortError') send.textContent = L('전송 실패', '送れなかった'); }
     };
     if (end) el.querySelector('[data-end]').onclick = () => { closeModal(); Object.assign(G, { t: null, hist: [], next: null, pay: null }); save(); show(false); };
   });
@@ -507,10 +507,10 @@ function lines() {
   const r = S.rules;
   const set = (o, k, v) => { const moved = o[k] !== v; o[k] = v; return moved; };
   const out = {
-    n: [L('사람', '人数'), L(`${S.n}명`, `${S.n}人`), (d) => set(S, 'n', Math.min(10, Math.max(2, S.n + d)))],
-    stack: [L('한 사람의 칩', '一人のチップ'), fmt(S.stack), (d) => set(S, 'stack', rung(STACKS, S.stack, d))],
+    n: [L('인원', '人数'), L(`${S.n}명`, `${S.n}人`), (d) => set(S, 'n', Math.min(10, Math.max(2, S.n + d)))],
+    stack: [L('1인당 칩', '一人のチップ'), fmt(S.stack), (d) => set(S, 'stack', rung(STACKS, S.stack, d))],
   };
-  if (r.kind === 'pay') out.min = [L('가장 작은 칩', '最小のチップ'), fmt(r.min), (d) => set(r, 'min', rung(BETS, r.min, d))];
+  if (r.kind === 'pay') out.min = [L('최소 칩', '最小のチップ'), fmt(r.min), (d) => set(r, 'min', rung(BETS, r.min, d))];
   else if (S.game === 'holdem') out.sb = [L('블라인드', 'ブラインド'), `${fmt(r.sb)} / ${fmt(r.bb)}`, (d) => { const m = set(r, 'sb', rung(BETS, r.sb, d)); r.bb = r.min = r.sb * 2; return m; }];
   else out.ante = [L('앤티', 'アンティ'), fmt(r.ante), (d) => { const m = set(r, 'ante', rung(S.game === 'free' ? [0, ...BETS] : BETS, r.ante, d)); if (S.game !== 'free') r.min = r.ante; return m; }];
   return out;
@@ -550,8 +550,8 @@ $('#namesBtn').onclick = () => modal(`<h2>${L('이름', '名前')}</h2><p class=
 function rulesModal(kind) {
   const r = kind ? { ...preset(S.game), kind } : S.rules;
   modal(`<h2>${GAME[S.game]}${L(S.game === 'free' ? ' 규칙' : '의 규칙', S.game === 'free' ? 'ルール' : 'のルール')}</h2>
-    ${S.game === 'free' ? pick(L('칩은', 'チップは'), 'kind', r.kind, [['pot', L('팟에 모은다', 'ポットに集める')], ['pay', L('사람끼리 주고받는다', '人どうしでやり取りする')]]) : ''}
-    ${field(L('한 사람의 칩', '一人のチップ'), 'stack', S.stack)}${rulesHTML(S.game, r)}
+    ${S.game === 'free' ? pick(L('칩은', 'チップは'), 'kind', r.kind, [['pot', L('팟에 모은다', 'ポットに集める')], ['pay', L('참가자끼리 정산한다', '人どうしでやり取りする')]]) : ''}
+    ${field(L('1인당 칩', '一人のチップ'), 'stack', S.stack)}${rulesHTML(S.game, r)}
     <p class="err"></p>
     <div class="row"><button type="button" class="tb" data-reset>${L('기본값으로', '初期値に')}</button><button type="button" class="tb primary" data-ok>${L('완료', '完了')}</button></div>`, (el) => {
     const k = el.querySelector('[name=kind]');
@@ -570,7 +570,7 @@ $('#rulesBtn').onclick = () => rulesModal();
 
 $('#setup').onsubmit = (e) => {
   e.preventDefault();
-  if (S.stack < Math.max(S.rules.min, S.rules.ante)) { $('#setupErr').textContent = L('한 사람의 칩이 첫 베팅보다 적다.', '一人のチップが最初のベットより少ない。'); return; }
+  if (S.stack < Math.max(S.rules.min, S.rules.ante)) { $('#setupErr').textContent = L('1인당 칩이 첫 베팅보다 적다.', '一人のチップが最初のベットより少ない。'); return; }
   Object.assign(G, { t: P.newTable({ game: S.game, ...S.rules, stack: S.stack, names: S.names.slice(0, S.n).map((n, i) => n || L(`${i + 1}번`, `${i + 1}番`)) }), hist: [], next: null, add: 0, win: null, pay: null });
   save();
   show(true);

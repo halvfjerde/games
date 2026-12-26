@@ -1,4 +1,4 @@
-/* 혼자 하는 놀이의 틀: 시계, 기록(이긴 판·가장 빠른 때), 하던 판 이어 하기, 끝난 창 */
+/* 혼자 하는 놀이의 틀: 시계, 기록(승리·최단 시간), 하던 판 이어 하기, 끝난 창 */
 import { $, store, modal, closeModal, show, starts, FAST } from './kit.js';
 
 export const mmss = (s) => `${(s / 60) | 0}:${String((s | 0) % 60).padStart(2, '0')}`;
@@ -23,8 +23,8 @@ export function solo({ id, begin, resume, tick, names }) {
       const b = api.best(), first = win && (!b.t || sec < b.t);
       if (!again) store.set(key(level), { n: b.n + 1, win: b.win + (win ? 1 : 0), t: win ? (b.t ? Math.min(b.t, sec) : sec) : b.t });
       const now = api.best();
-      setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>${L('걸린 때', '時間')}</span><i></i><span>${mmss(sec)}</span></li>` : ''}
-        ${now.t ? `<li><span>${L('가장 빠른 때', '最短')}${first && b.t ? ` <small>${L('새 기록', '新記録')}</small>` : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} ${L('이긴 판', '勝ち')}</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
+      setTimeout(() => modal(`<h2>${title}</h2><p class="sub">${sub}</p>${body}<ul class="toc">${win ? `<li><span>${L('소요 시간', '時間')}</span><i></i><span>${mmss(sec)}</span></li>` : ''}
+        ${now.t ? `<li><span>${L('최단 시간', '最短')}${first && b.t ? ` <small>${L('신기록', '新記録')}</small>` : ''}</span><i></i><span>${mmss(now.t)}</span></li>` : ''}<li><span>${names[level] || ''} ${L('승리', '勝ち')}</span><i></i><span>${now.win} / ${now.n}</span></li></ul>
         <div class="row"><button type="button" class="tb primary" data-again>${L('한 판 더', 'もう一度')}</button><button type="button" class="tb" data-x>${L('판 보기', '盤面を見る')}</button><button type="button" class="tb" data-menu>${L('처음으로', '最初に戻る')}</button></div>`,
       (el) => { $('[data-again]', el).onclick = () => begin(level); $('[data-menu]', el).onclick = api.menu; }, { lock: true }), FAST ? 0 : 500);
     },

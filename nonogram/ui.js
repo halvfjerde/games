@@ -7,11 +7,11 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>줄 앞의 수는 그 줄에서 이어서 칠할 칸의 길이다. 수가 여럿이면 적힌 차례대로, 사이를 한 칸 이상 띄운다.</li>
-  <li>모든 줄의 수에 맞게 칠하면 그림이 나온다.</li>
-  <li>칠하지 않을 칸에는 「×」를 켜고 표를 해 둔다. 오른쪽 단추로 눌러도 된다.</li>
-  <li>끌면 한 줄을 이어서 칠한다. 다 맞춘 줄의 수는 흐려진다.</li>
-  <li>찍지 않고 한 줄씩 따지기만 해도 끝까지 풀린다.</li>
+  <li>줄 앞의 숫자는 그 줄에서 연속으로 칠할 칸의 수이다. 숫자가 여러 개이면 적힌 순서대로, 사이를 한 칸 이상 비운다.</li>
+  <li>모든 줄을 숫자에 맞게 칠하면 그림이 완성된다.</li>
+  <li>칠하지 않을 칸에는 「×」를 켜고 표시한다. 마우스 오른쪽 버튼을 눌러도 된다.</li>
+  <li>끌면 한 줄을 연속으로 칠한다. 완성된 줄의 숫자는 흐려진다.</li>
+  <li>추측하지 않고 한 줄씩 확인하기만 해도 끝까지 풀 수 있다.</li>
 </ul>`, `<ul>
   <li>列の前の数は、その列で続けて塗るマスの長さ。数がいくつかあれば書かれた順に、間を1マス以上あける。</li>
   <li>すべての列の数に合うように塗ると絵が出てくる。</li>
@@ -21,7 +21,7 @@ rules(L(`<ul>
 </ul>`));
 
 const G = { st: null, hist: [], cross: false };
-const S = solo({ id: 'nonogram', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { p: L('그림', '絵'), 10: L('무늬 10 × 10', '模様 10 × 10'), 15: L('무늬 15 × 15', '模様 15 × 15') } });
+const S = solo({ id: 'nonogram', begin, resume, tick: (s) => { $('#clock').textContent = mmss(s); }, names: { p: L('그림', '絵'), 10: L('무작위 10 × 10', '模様 10 × 10'), 15: L('무작위 15 × 15', '模様 15 × 15') } });
 
 function open(st, level, sec) { G.hist = []; G.cross = false; G.st = S.open(level, st, sec); if (sec) S.run(true); build(); render(); }
 function begin(level) {
@@ -56,8 +56,8 @@ function render() {
   $('#left').textContent = st.done ? (st.pic == null ? '' : PICTURES[st.pic].name) : L(`칠한 칸 ${st.v.filter((x) => x === 1).length} / ${st.sol.filter(Boolean).length}`, `塗ったマス ${st.v.filter((x) => x === 1).length} / ${st.sol.filter(Boolean).length}`);
   buttons($('#bar'), [
     [L('무르기', '戻す'), undo, { off: !G.hist.length || st.done }],
-    ['×', () => { G.cross = !G.cross; render(); }, { on: G.cross, off: st.done, tip: L('켜 두면 칠하지 않을 칸에 표를 한다', '入れておくと、塗らないマスに印を付ける') }],
-    [L('도움', 'ヒント'), hint, { off: st.done, tip: L('틀린 칸이 있으면 짚어 주고, 없으면 확실한 칸 하나를 채운다', '間違いがあれば示し、なければ確実なマスを一つ埋める') }],
+    ['×', () => { G.cross = !G.cross; render(); }, { on: G.cross, off: st.done, tip: L('켜면 칠하지 않을 칸에 표시한다', '入れておくと、塗らないマスに印を付ける') }],
+    [L('힌트', 'ヒント'), hint, { off: st.done, tip: L('틀린 칸이 있으면 표시하고, 없으면 확실한 칸 하나를 채운다', '間違いがあれば示し、なければ確実なマスを一つ埋める') }],
     [L('새 판', '新しく'), S.menu],
   ]);
 }
@@ -67,7 +67,7 @@ function after() {
     st.done = true; G.hist = [];
     if (st.pic != null) store.set('nonogram.seen', [...new Set([...store.get('nonogram.seen', []), st.pic])]);
     render();
-    S.done(true, { title: st.pic == null ? L('다 풀었다', '解けた') : PICTURES[st.pic].name });
+    S.done(true, { title: st.pic == null ? L('완성', '解けた') : PICTURES[st.pic].name });
   } else { S.keep(st); render(); }
 }
 function undo() { if (!G.hist.length) return; G.st.v = G.hist.pop(); S.keep(G.st); render(); }

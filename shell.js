@@ -24,7 +24,7 @@
   document.title = game ? game.name : '遊戲';
 
   /** 점수: 이름, 다섯 점, 뜻. 누르면 기준을 모두 보인다 (kit.js) */
-  const dots = (n) => `<span class="dots" role="img" aria-label="${L(`5점에 ${n}점`, `5点中${n}点`)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>`;
+  const dots = (n) => `<span class="dots" role="img" aria-label="${L(`5점 만점에 ${n}점`, `5点中${n}点`)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>`;
   const scoreTable = (g) => (!g.score ? '' : `<section class="scores"><h2>${L('점수', '評価')}<span>${L('누르면 기준', '押すと基準')}</span></h2>${scores.map((s, k) =>
     `<button type="button" data-score="${k}"><span class="k">${s.name}</span>${dots(g.score[k])}<span class="v">${s.means[g.score[k]]}</span></button>`).join('')}</section>`);
   const scoreLine = (g) => (!g.score ? '' : scores.map((s, k) => `<span>${s.name} <b>${g.score[k]}</b></span>`).join(''));
@@ -51,7 +51,7 @@
         <a class="side" href="https://halv.kr/">halv.kr</a>
         <h1 class="brand">遊戲</h1>
         ${rule}
-        <nav aria-label="${L('갈래', '種類')}">${cats.map((c) => `<a href="#${c.id}">${c.name}</a>`).join('')}</nav>
+        <nav aria-label="${L('분류', '種類')}">${cats.map((c) => `<a href="#${c.id}">${c.name}</a>`).join('')}</nav>
       </header>`);
       const b = document.getElementById('langBtn');
       if (b) b.onclick = () => { location.search = `?lang=${L('ja', 'ko')}`; };
@@ -96,7 +96,7 @@
     list() {
       w(cats.map((c) => {
         const gs = list.filter((g) => g.cat === c.id);
-        return `<section class="part" id="${c.id}"><h2>${c.name}<span>${gs.length}${L('가지', '種')}</span></h2><ol class="games">${gs.map((g) =>
+        return `<section class="part" id="${c.id}"><h2>${c.name}<span>${gs.length}${L('종', '種')}</span></h2><ol class="games">${gs.map((g) =>
           `<li class="game" style="--h:${g.h}"><a href="${g.id}/"><div class="table plate" data-plate="${g.id}"></div>`
           + `<div><h3 class="name">${nameOf(g)}</h3><p class="desc">${g.desc}</p><p class="count"><span>${g.count}</span>${scoreLine(g)}</p></div></a></li>`).join('')}</ol></section>`;
       }).join(''));

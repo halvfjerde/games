@@ -103,7 +103,7 @@ export function play(st, m) {
   if (none && check) { st.result = { winner: s, how: L('체크메이트', 'チェックメイト') }; san += '#'; }
   else if (check) san += '+';
   if (!st.result) {
-    const draw = none ? L('스테일메이트', 'ステイルメイト') : bare(st.b) ? L('이길 수 있는 말이 없다', '勝てる駒がない') : st.quiet >= 100 ? L('50수 동안 잡거나 폰을 움직이지 않았다', '50手のあいだ、取りもポーンの動きもなかった') : st.seen[key] >= 3 ? L('같은 모양이 세 번 나왔다', '同じ局面が三回現れた') : '';
+    const draw = none ? L('스테일메이트', 'ステイルメイト') : bare(st.b) ? L('기물 부족', '勝てる駒がない') : st.quiet >= 100 ? L('50수 동안 잡은 기물과 폰의 이동이 없었다', '50手のあいだ、取りもポーンの動きもなかった') : st.seen[key] >= 3 ? L('동일 국면 3회 반복', '同じ局面が三回現れた') : '';
     if (draw) st.result = { winner: 0, how: draw };
   }
   st.log.push({ s, san });

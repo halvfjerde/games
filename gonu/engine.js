@@ -65,9 +65,9 @@ export function verdict(st) {
   if (st.putting) return null;
   const t = st.turn;
   if (pieces(st.b, t) < 3) return { winner: -t, how: L('말이 둘만 남았다', '駒が二つだけになった') };
-  if (!steps(st).length) return steps(st, -t).length ? { winner: -t, how: L('옮길 말이 없다', '動かせる駒がない') } : { winner: 0, how: L('둘 다 옮길 수 없다', '二人とも動かせない') };
+  if (!steps(st).length) return steps(st, -t).length ? { winner: -t, how: L('이동할 말이 없다', '動かせる駒がない') } : { winner: 0, how: L('쌍방 이동 불가', '二人とも動かせない') };
   if (pieces(st.b, -t) < 3) return { winner: t, how: L('말이 둘만 남았다', '駒が二つだけになった') };
-  if (st.quiet >= QUIET) return { winner: 0, how: L(`${QUIET}수 동안 떼지 못했다`, `${QUIET}手のあいだ取れなかった`) };
+  if (st.quiet >= QUIET) return { winner: 0, how: L(`${QUIET}수 동안 제거한 말이 없었다`, `${QUIET}手のあいだ取れなかった`) };
   return null;
 }
 export function play(st, m) {

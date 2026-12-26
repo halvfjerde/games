@@ -6,10 +6,10 @@ import { drawPlate } from './plate.js';
 
 drawPlate($('#plate'));
 rules(L(`<ul>
-  <li>숫자는 둘레 여덟 칸에 묻힌 지뢰의 수다. 지뢰가 없는 칸을 모두 열면 이긴다.</li>
-  <li>처음 여는 칸과 그 둘레에는 지뢰가 없다.</li>
-  <li>지뢰가 있는 칸에는 깃발을 꽂는다. 길게 누르거나, 오른쪽 단추를 누르거나, 「깃발」을 켜 두고 누른다.</li>
-  <li>둘레에 깃발이 그 수만큼 꽂힌 숫자를 누르면 나머지 칸이 한꺼번에 열린다.</li>
+  <li>숫자는 주위 8칸에 있는 지뢰의 수이다. 지뢰가 없는 칸을 모두 열면 승리한다.</li>
+  <li>처음 여는 칸과 그 주위에는 지뢰가 없다.</li>
+  <li>지뢰가 있는 칸에는 깃발을 설치한다. 길게 누르거나, 마우스 오른쪽 버튼을 누르거나, 「깃발」을 켜고 누른다.</li>
+  <li>주위에 그 수만큼 깃발이 설치된 숫자를 누르면 나머지 칸이 한 번에 열린다.</li>
 </ul>`, `<ul>
   <li>数字は、まわり8マスに埋まった地雷の数。地雷のないマスをすべて開ければ勝ち。</li>
   <li>最初に開くマスとそのまわりには地雷がない。</li>
@@ -42,8 +42,8 @@ function render() {
   });
   $('#left').textContent = L(`남은 지뢰 ${E.left(st)}`, `残り ${E.left(st)}`);
   buttons($('#bar'), [
-    [L('깃발', '旗'), () => { G.flagging = !G.flagging; render(); }, { on: G.flagging, off: !!st.over, tip: L('켜 두면 누를 때마다 깃발을 꽂거나 뽑는다', '入れておくと、押すたびに旗を立てたり抜いたりする') }],
-    [L('다시', 'やり直す'), () => begin(S.level)],
+    [L('깃발', '旗'), () => { G.flagging = !G.flagging; render(); }, { on: G.flagging, off: !!st.over, tip: L('켜면 누를 때마다 깃발을 설치하거나 제거한다', '入れておくと、押すたびに旗を立てたり抜いたりする') }],
+    [L('재시작', 'やり直す'), () => begin(S.level)],
     [L('새 판', '新しく'), S.menu],
   ]);
 }
@@ -52,7 +52,7 @@ function act(i, flag) {
   if (st.over || !(flag && !st.seen[i] ? E.mark(st, i) : E.dig(st, i))) return;
   if (st.mine) S.run(true);
   render();
-  if (st.over) S.done(st.over > 0, { title: st.over > 0 ? L('다 찾았다', 'すべて見つけた') : L('지뢰를 밟았다', '地雷を踏んだ') });
+  if (st.over) S.done(st.over > 0, { title: st.over > 0 ? L('성공', 'すべて見つけた') : L('지뢰를 밟았다', '地雷を踏んだ') });
   else S.keep(st);
 }
 

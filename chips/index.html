@@ -12,8 +12,8 @@
 <title>칩</title>
 <!-- 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
 <script src="../lang.js?v=1"></script>
-<script src="../games.js?v=3"></script>
-<script src="../shell.js?v=6" data-game="chips" data-ts="no"></script>
+<script src="../games.js?v=4"></script>
+<script src="../shell.js?v=7" data-game="chips" data-ts="no"></script>
 <script>document.write(`<link rel="manifest" href="${L('app', 'app.ja')}.webmanifest"><meta name="apple-mobile-web-app-title" content="${L('칩', 'チップ')}">`)</script>
 <link rel="stylesheet" href="style.css?v=8">
 </head>
@@ -26,7 +26,7 @@
   <p class="cap"><span data-ja="ベット">베팅</span><span data-ja="2〜10人">2~10인</span></p>
   <p id="resume" hidden><button type="button" class="tb" id="resumeBtn"></button></p>
   <form id="setup">
-    <div class="seg" role="radiogroup" aria-label="놀이" data-ja-label="ゲーム">
+    <div class="seg" role="radiogroup" aria-label="게임" data-ja-label="ゲーム">
       <label><input type="radio" name="game" value="holdem"><span data-ja="ホールデム">홀덤</span></label>
       <label><input type="radio" name="game" value="seven"><span data-ja="セブン">세븐카드</span></label>
       <label><input type="radio" name="game" value="sutda"><span data-ja="ソッタ">섯다</span></label>
@@ -35,11 +35,11 @@
     </div>
     <p id="about" aria-live="polite"></p>
     <div id="lines"></div>
-    <div class="pair"><button type="button" class="tb" id="namesBtn" data-ja="名前を書く">이름 적기</button><button type="button" class="tb" id="rulesBtn" data-ja="ほかのルール">다른 규칙</button></div>
+    <div class="pair"><button type="button" class="tb" id="namesBtn" data-ja="名前を書く">이름 입력</button><button type="button" class="tb" id="rulesBtn" data-ja="ほかのルール">세부 규칙</button></div>
     <div class="dock"><p class="err" id="setupErr" role="alert"></p><button type="submit" class="go" data-ja="開始">시작</button></div>
   </form>
-  <p class="lead" data-ja="札は本物で遊び、チップはここで数える。電話一台を真ん中に置き、番の人が押す。">패는 진짜로 치고, 칩은 여기서 센다. 전화기 하나를 가운데 두고 차례인 사람이 누른다.</p>
-  <p class="lead" id="install" hidden data-ja="ホーム画面に追加しておくと、アプリのように開き、インターネットがなくても使える。">홈 화면에 추가해 두면 앱처럼 열리고, 인터넷이 없어도 된다.</p>
+  <p class="lead" data-ja="札は本物で遊び、チップはここで数える。電話一台を真ん中に置き、番の人が押す。">패는 실물로 치고, 칩은 여기서 계산한다. 휴대전화 하나를 가운데 두고 차례인 사람이 누른다.</p>
+  <p class="lead" id="install" hidden data-ja="ホーム画面に追加しておくと、アプリのように開き、インターネットがなくても使える。">홈 화면에 추가하면 앱처럼 실행되고, 인터넷 없이도 사용할 수 있다.</p>
 </section>
 
 <main id="table" hidden>
@@ -49,6 +49,6 @@
 </main>
 
 <script>Shell.end()</script>
-<script type="module" src="ui.js?v=6"></script>
+<script type="module" src="ui.js?v=7"></script>
 </body>
 </html>
